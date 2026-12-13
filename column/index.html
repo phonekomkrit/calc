@@ -1,0 +1,2139 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>รายการคำนวณเสาชะลูด (ACI 318-25)</title>
+<meta name="description" content="รายการคำนวณตรวจสอบเสาคอนกรีตเสริมเหล็กรับแรงอัดและดัด 2 แกน โครงไม่เซและโครงเซ ตาม ACI 318-25 พร้อมพิมพ์รายงาน A4">
+<style>
+:root{
+  --bg:#f6f7f9;--card:#fff;--ink:#1d2433;--mute:#667085;--line:#e1e4ea;
+  --accent:#1f5fbf;--yel:#fff6d6;
+  --ok:#0a7a3e;--okbg:#dff5e8;
+  --bad:#b42318;--badbg:#fde4e1;
+  --warn:#9a6700;--warnbg:#fff1cc;
+  --ax-x:#1f5fbf;--ax-y:#c92a2a;--dim:#475467;
+  --critbg:#edf4ff;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#12151b;--card:#1b2029;--ink:#e8ebf1;--mute:#9aa4b5;--line:#2c3340;
+    --accent:#6aa5ff;--yel:#3a3416;
+    --ok:#6fdc9c;--okbg:#12361f;
+    --bad:#ff8a80;--badbg:#42191a;
+    --warn:#ffd166;--warnbg:#3b3012;
+    --ax-x:#6aa5ff;--ax-y:#ff7b72;--dim:#aab3c5;
+    --critbg:#1d2c44;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Sarabun","Noto Sans Thai","Leelawadee UI",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px 28px}
+#statusbar{
+  position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;
+  gap:8px 14px;flex-wrap:wrap;margin:0 -16px 10px;padding:10px 16px;
+  background:var(--card);border-bottom:2px solid var(--line);font-weight:700;cursor:pointer;min-height:44px;
+}
+#statusbar.ok{border-bottom-color:var(--ok);background:var(--okbg);color:var(--ok)}
+#statusbar.bad{border-bottom-color:var(--bad);background:var(--badbg);color:var(--bad)}
+#statusbar.warn{border-bottom-color:var(--warn);background:var(--warnbg);color:var(--warn)}
+#statusbar small{font-weight:400;color:var(--ink);font-size:13.5px}
+.backlink{
+  display:inline-flex;align-items:center;min-height:44px;padding:4px 2px;
+  color:var(--accent);text-decoration:none;font-weight:600;font-size:15px;
+}
+.backlink:hover{text-decoration:underline}
+.pghead{
+  display:flex;justify-content:space-between;align-items:flex-end;gap:8px;flex-wrap:wrap;
+  border-bottom:2px solid var(--ink);padding-bottom:6px;margin-bottom:10px;
+}
+.pghead h1{font-size:23px;margin:0}
+.pghead .sm{font-size:14px;color:var(--dim)}
+h2{font-size:18px;margin:0 0 10px}
+h3{font-size:16px;margin:12px 0 8px}
+.sub{color:var(--mute);font-size:14px;margin:0 0 10px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+button{
+  min-height:44px;padding:0 16px;font:inherit;font-size:15.5px;font-weight:600;
+  border-radius:8px;border:1px solid var(--accent);background:var(--card);color:var(--accent);cursor:pointer;
+}
+button.main{background:var(--accent);color:#fff}
+button.danger{border-color:var(--bad);color:var(--bad)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:12px;
+  padding:14px;margin:12px 0;min-width:0;
+}
+.warnbox{
+  border:2px solid var(--warn);background:var(--warnbg);color:var(--warn);
+  border-radius:12px;padding:12px 14px;margin:10px 0;font-size:14.5px;
+}
+.warnbox b{display:block;margin-bottom:2px}
+.err{padding:12px 14px;border-radius:10px;background:var(--badbg);color:var(--bad);margin:10px 0;font-weight:600}
+.banner{padding:10px 12px;border-radius:10px;background:var(--warnbg);color:var(--warn);margin:10px 0;font-size:14.5px}
+.projgrid{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:680px){.projgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.projgrid label,.fgrp label{display:flex;flex-direction:column;gap:4px;font-size:14.5px;font-weight:600;min-width:0}
+input[type=text],input[type=number],select{
+  width:100%;min-width:0;min-height:44px;font:inherit;font-size:16px;padding:6px 10px;
+  border:1px solid var(--line);border-radius:8px;background:var(--yel);color:var(--ink);font-weight:400;
+}
+input[readonly]{background:var(--bg);color:var(--mute)}
+.two-col{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
+@media(min-width:920px){.two-col{grid-template-columns:minmax(0,1.1fr) minmax(0,0.9fr)}}
+.two-eq{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
+@media(min-width:780px){.two-eq{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.fgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:8px 12px}
+@media(min-width:520px){.fgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.fgrp{min-width:0}
+.fgrp .row{display:flex;gap:6px;align-items:center}
+.fgrp .u{flex:none;color:var(--mute);font-size:13.5px;min-width:44px}
+.hint{font-size:12.5px;color:var(--mute);font-weight:400;margin-top:2px}
+.chkrow{
+  display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;
+  font-size:14.5px;font-weight:600;padding:4px 0;
+}
+.chkrow input[type=checkbox]{width:22px;height:22px;min-height:22px;flex:none;margin:0;accent-color:var(--accent)}
+.axbox{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:12px;background:var(--card)}
+.axbox.ay{border-left-color:var(--ax-y)}
+.axbox h3{margin:0 0 8px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
+.axtag{font-size:12.5px;font-weight:700;padding:2px 8px;border-radius:999px}
+.axtag.x{background:rgba(31,95,191,.14);color:var(--ax-x)}
+.axtag.y{background:rgba(201,42,42,.14);color:var(--ax-y)}
+.secstat{
+  margin-top:10px;padding:10px 12px;border-radius:8px;background:var(--bg);
+  border:1px solid var(--line);font-size:14px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;
+}
+.secstat.bad{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+.svgbox{display:flex;justify-content:center;align-items:center;width:100%;overflow:hidden}
+.svgbox svg{width:100%;max-width:420px;height:auto;display:block}
+.chartbox{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.chartbox svg{width:100%;min-width:460px;max-width:740px;height:auto;display:block;margin:0 auto}
+@media(min-width:540px){.chartbox svg{min-width:0}}
+.casecard{
+  border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0;
+  background:var(--bg);
+}
+.casehead{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.casehead .cnum{
+  flex:none;font-weight:700;font-size:14px;padding:4px 10px;border-radius:999px;
+  background:var(--accent);color:#fff;
+}
+.casehead input[type=text]{flex:1 1 180px}
+.casehead button{flex:none;padding:0 12px}
+.casemom{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:10px}
+@media(min-width:760px){.casemom{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.cmbox{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--ax-x);border-radius:8px;padding:10px}
+.cmbox.ay{border-left-color:var(--ax-y)}
+.cmbox .cmtitle{font-weight:700;font-size:14px;margin-bottom:6px;display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.cmbox .fgrp label{font-size:13.5px}
+.mgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+details.advopt{margin-top:8px;border-top:1px dashed var(--line);padding-top:4px}
+details.advopt summary{
+  min-height:44px;display:flex;align-items:center;cursor:pointer;
+  color:var(--accent);font-size:13.5px;font-weight:600;
+}
+.badge{
+  display:inline-block;padding:2px 10px;border-radius:999px;
+  font-weight:700;font-size:13px;white-space:nowrap;line-height:1.45;
+}
+.badge.pass{background:var(--okbg);color:var(--ok)}
+.badge.fail{background:var(--badbg);color:var(--bad)}
+.badge.warn{background:var(--warnbg);color:var(--warn)}
+.badge.info{background:var(--bg);color:var(--mute);border:1px solid var(--line)}
+.critbar{
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;
+  padding:10px 12px;border-radius:10px;margin-bottom:10px;font-weight:700;
+  background:var(--okbg);color:var(--ok);border:1px solid var(--ok);
+}
+.critbar.bad{background:var(--badbg);color:var(--bad);border-color:var(--bad)}
+.critbar.warn{background:var(--warnbg);color:var(--warn);border-color:var(--warn)}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;width:100%}
+.tblhint{display:none;font-size:12.5px;color:var(--mute);margin-bottom:4px}
+@media(max-width:720px){.tblhint{display:block}}
+table.sumtbl,table.steptbl{width:100%;border-collapse:collapse;font-size:14px}
+table.sumtbl th,table.sumtbl td,table.steptbl th,table.steptbl td{
+  border:1px solid var(--line);padding:7px 8px;text-align:right;vertical-align:top;
+}
+table.sumtbl th,table.steptbl th{background:var(--bg);font-weight:700;text-align:center;white-space:nowrap}
+table.sumtbl td.l,table.sumtbl th.l,table.steptbl td.l,table.steptbl th.l{text-align:left}
+table.sumtbl td.c,table.steptbl td.c{text-align:center}
+table.sumtbl tbody tr{cursor:pointer}
+table.sumtbl tbody tr:hover{background:var(--bg)}
+table.sumtbl tbody tr.crit{background:var(--critbg);font-weight:600}
+table.steptbl{min-width:780px;font-size:13.5px}
+table.steptbl td.fm{font-family:Consolas,"Cascadia Mono",monospace;font-size:12.5px;text-align:left;word-break:break-word}
+table.steptbl tr.secrow td{
+  background:var(--bg);font-weight:700;text-align:left;color:var(--accent);
+  font-size:14.5px;padding:8px 10px;
+}
+table.steptbl tr.secrow.ay td{color:var(--ax-y)}
+table.steptbl tr.failrow td{background:rgba(180,35,24,.06)}
+table.steptbl tr.warnrow td{background:rgba(154,103,0,.07)}
+.stephead{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:10px}
+.stephead h2{margin:0}
+.stephead .selwrap{display:flex;align-items:center;gap:8px;flex:1 1 240px;max-width:420px}
+.stephead label{font-weight:600;white-space:nowrap;font-size:14.5px}
+.printonly{display:none}
+.print-meta{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;font-size:10pt;margin:6px 0 8px}
+.print-meta div{border-bottom:1px dotted #9ca3af;padding:2px 0}
+.print-sec-tbl{width:100%;border-collapse:collapse;font-size:9pt;margin:6px 0 8px}
+.print-sec-tbl th,.print-sec-tbl td{border:1px solid #c7ccd4;padding:3px 6px;text-align:left}
+.print-sec-tbl th{background:#f1f3f7;font-weight:700;width:22%}
+.print-sign{display:flex;justify-content:flex-end;margin-top:16px}
+.print-sign>div{width:76mm;text-align:center;font-size:9.5pt}
+.print-sign .sl{height:16mm;border-bottom:1px solid #111827;margin-bottom:4px}
+.footnote{font-size:13px;color:var(--mute);margin-top:14px}
+
+@page{size:A4 portrait;margin:12mm 12mm 13mm 15mm}
+@media print{
+  :root{
+    --bg:#f8f9fb;--card:#fff;--ink:#111827;--mute:#4b5563;--line:#c7ccd4;
+    --accent:#1f5fbf;--ok:#0a6b36;--okbg:#dcf3e5;--bad:#b42318;--badbg:#fde4e1;
+    --warn:#9a6700;--warnbg:#fff1cc;--ax-x:#1f5fbf;--ax-y:#c92a2a;--dim:#4b5563;
+    --critbg:#edf4ff;
+  }
+  html,body{background:#fff!important;color:#111827!important;font-size:9.5pt;line-height:1.35;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .wrap{max-width:none;padding:0}
+  .noprint{display:none!important}
+  .printonly{display:block!important}
+  span.printonly{display:inline!important}
+  .card{border:1px solid #c7ccd4;border-radius:6px;padding:8px 10px;margin:6px 0;background:#fff!important}
+  .pghead{margin-bottom:6px;padding-bottom:4px}
+  .pghead h1{font-size:15pt}
+  h2{font-size:11.5pt;margin:0 0 6px}
+  .warnbox{padding:6px 10px;margin:6px 0;font-size:8.8pt;border-radius:6px;border-width:1.5px}
+  .two-col{display:block}
+  #secSvgCard,#chartCard{break-inside:avoid;page-break-inside:avoid}
+  .svgbox svg{max-width:100%;max-height:70mm}
+  .chartbox{overflow:visible}
+  .chartbox svg{min-width:0!important;max-width:100%;max-height:76mm}
+  .tblwrap{overflow:visible}
+  .tblhint{display:none!important}
+  table.sumtbl{font-size:8.5pt}
+  table.sumtbl th,table.sumtbl td{padding:3px 4px}
+  table.steptbl{min-width:0;width:100%;font-size:8pt}
+  table.steptbl th,table.steptbl td{padding:2.5px 4px}
+  table.steptbl td.fm{font-size:7.3pt}
+  table.steptbl tr.secrow td{font-size:8.8pt;padding:4px 6px}
+  table,tr,thead,tbody{break-inside:auto}
+  tr{break-inside:avoid!important;page-break-inside:avoid!important}
+  thead{display:table-header-group}
+  #summaryCard{break-inside:avoid}
+  #stepsCard{break-before:auto}
+  .badge{font-size:7.8pt;padding:1px 6px}
+  .critbar{padding:5px 8px;font-size:9.2pt;margin-bottom:6px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="statusbar" class="noprint" role="status" aria-live="polite" title="กดเพื่อเลื่อนไปดูตารางสรุป"></div>
+
+  <a class="backlink noprint" href="../">← รายการคำนวณทั้งหมด</a>
+  <div class="pghead">
+    <h1>รายการคำนวณเสาชะลูด</h1>
+    <span class="sm">เสาคอนกรีตเสริมเหล็กรับแรงอัดและดัด 2 แกน (ACI 318-25)</span>
+  </div>
+
+  <div class="bar noprint">
+    <button type="button" class="main" id="btnPrint">พิมพ์ / บันทึก PDF</button>
+    <button type="button" id="btnReset">คืนค่าตัวอย่าง</button>
+  </div>
+
+  <div class="warnbox">
+    <b>ข้อควรระวัง</b>
+    เครื่องมือช่วยตรวจสอบเบื้องต้น ต้องให้วิศวกรผู้มีใบอนุญาตตรวจสอบและรับรองก่อนนำไปใช้งานจริง
+  </div>
+
+  <!-- พิมพ์เท่านั้น: ข้อมูลโครงการ + ข้อมูลวัสดุและหน้าตัด -->
+  <div id="printHeader" class="printonly"></div>
+
+  <!-- ข้อมูลโครงการ (หน้าจอ) -->
+  <div class="card noprint" id="projCard">
+    <h2>ข้อมูลโครงการ</h2>
+    <div class="projgrid">
+      <label>ชื่อโครงการ<input id="pj_proj" type="text" autocomplete="off" placeholder="เว้นว่างได้"></label>
+      <label>ผู้คำนวณ<input id="pj_by" type="text" autocomplete="off" placeholder="เว้นว่างได้"></label>
+      <label>เลขใบอนุญาต<input id="pj_lic" type="text" autocomplete="off" placeholder="เว้นว่างได้"></label>
+    </div>
+  </div>
+
+  <!-- วัสดุและหน้าตัด + รูปหน้าตัด -->
+  <div class="two-col" id="secBlock">
+    <div class="card noprint" id="matCard">
+      <h2>วัสดุและหน้าตัด</h2>
+      <div class="fgrid">
+        <div class="fgrp"><label>กำลังอัดคอนกรีต f'c<div class="row"><input id="in_fc" type="number" inputmode="decimal" step="any" min="1"><span class="u">ksc</span></div></label></div>
+        <div class="fgrp"><label>กำลังครากเหล็ก fy<div class="row"><input id="in_fy" type="number" inputmode="decimal" step="any" min="1"><span class="u">ksc</span></div></label></div>
+        <div class="fgrp"><label>โมดูลัสเหล็ก Es (ค่าคงที่)<div class="row"><input id="in_Es" type="text" value="2,040,000" readonly tabindex="-1"><span class="u">ksc</span></div></label></div>
+        <div class="fgrp"><label>βdns (สัดส่วนน้ำหนักค้างถาวร)<div class="row"><input id="in_bdns" type="number" inputmode="decimal" step="0.05" min="0" max="1"><span class="u">–</span></div></label><div class="hint">ค่าแนะนำ 0.6</div></div>
+        <div class="fgrp"><label>b (ด้านขนานแกน x)<div class="row"><input id="in_b" type="number" inputmode="decimal" step="any" min="1"><span class="u">ซม.</span></div></label></div>
+        <div class="fgrp"><label>h (ด้านขนานแกน y)<div class="row"><input id="in_h" type="number" inputmode="decimal" step="any" min="1"><span class="u">ซม.</span></div></label></div>
+        <div class="fgrp"><label>ระยะหุ้มถึงผิวเหล็กปลอก<div class="row"><input id="in_cover" type="number" inputmode="decimal" step="any" min="0"><span class="u">ซม.</span></div></label></div>
+        <div class="fgrp"><label>Ø เหล็กปลอก<div class="row"><input id="in_tie" type="number" inputmode="decimal" step="any" min="1"><span class="u">มม.</span></div></label></div>
+        <div class="fgrp"><label>Ø เหล็กยืน<div class="row"><input id="in_bar" type="number" inputmode="decimal" step="any" min="1"><span class="u">มม.</span></div></label></div>
+        <div class="fgrp"><label>เหล็กยืนทั้งหมด (2nb + 2nh − 4)<div class="row"><input id="out_nbars" type="text" readonly tabindex="-1"><span class="u">เส้น</span></div></label></div>
+        <div class="fgrp"><label>nb จำนวนเหล็กบนด้าน b ต่อด้าน<div class="row"><input id="in_nb" type="number" inputmode="numeric" step="1" min="2"><span class="u">เส้น</span></div></label><div class="hint">นับเหล็กมุม (≥ 2)</div></div>
+        <div class="fgrp"><label>nh จำนวนเหล็กบนด้าน h ต่อด้าน<div class="row"><input id="in_nh" type="number" inputmode="numeric" step="1" min="2"><span class="u">เส้น</span></div></label><div class="hint">นับเหล็กมุม (≥ 2)</div></div>
+      </div>
+      <div id="secQuick" class="secstat"></div>
+    </div>
+
+    <div class="card" id="secSvgCard">
+      <h2>รูปหน้าตัดเสา</h2>
+      <div class="svgbox" id="secSvgWrap"></div>
+      <div id="secSvgCap" class="sub" style="text-align:center;margin:6px 0 0"></div>
+    </div>
+  </div>
+
+  <!-- เงื่อนไขต่อแกน -->
+  <div class="card noprint" id="axesCard">
+    <h2>เงื่อนไขความชะลูดและประเภทโครง (แยกตามแกน)</h2>
+    <div class="two-eq">
+      <div class="axbox" id="axBox_x">
+        <h3><span>แกน x (ดัดรอบแกน x)</span><span class="axtag x">ลึก h · กว้าง b</span></h3>
+        <div class="fgrid">
+          <div class="fgrp"><label>ประเภทโครง<select id="ax_x_frame"><option value="nonsway">โครงไม่เซ (Non-sway)</option><option value="sway">โครงเซ (Sway)</option></select></label></div>
+          <div class="fgrp"><label>ความสูงช่วงไม่มีค้ำ Lu<div class="row"><input id="ax_x_Lu" type="number" inputmode="decimal" step="any" min="0.1"><span class="u">ม.</span></div></label></div>
+          <div class="fgrp"><label>ตัวคูณความยาว k<div class="row"><input id="ax_x_k" type="number" inputmode="decimal" step="0.05" min="0.1"><span class="u">–</span></div></label><div class="hint" id="ax_x_khint">โครงไม่เซแนะนำ 1.0</div></div>
+          <div class="fgrp" id="ax_x_Qwrap"><label>ดัชนีเสถียรภาพชั้น Q<div class="row"><input id="ax_x_Q" type="number" inputmode="decimal" step="any" min="0" placeholder="ว่างได้"><span class="u">–</span></div></label><div class="hint">Q ≤ 0.05 เป็นโครงไม่เซ</div></div>
+          <div class="fgrp" id="ax_x_nwrap" style="display:none"><label>จำนวนเสาในชั้น n<div class="row"><input id="ax_x_nCols" type="number" inputmode="numeric" step="1" min="1"><span class="u">ต้น</span></div></label><div class="hint">ใช้คำนวณ ΣPc ค่าเริ่มต้น</div></div>
+          <div class="fgrp" id="ax_x_bdswrap" style="display:none"><label>βds (สัดส่วนแรงเฉือนค้างถาวร)<div class="row"><input id="ax_x_bds" type="number" inputmode="decimal" step="0.05" min="0" max="1"><span class="u">–</span></div></label><div class="hint">ค่าแนะนำ 0 สำหรับลม/แผ่นดินไหว</div></div>
+        </div>
+        <div id="ax_x_twrap" style="margin-top:6px">
+          <label class="chkrow"><input type="checkbox" id="ax_x_trans"><span>มีแรงกระทำด้านข้างระหว่างปลายเสา (ใช้ Cm = 1)</span></label>
+        </div>
+      </div>
+
+      <div class="axbox ay" id="axBox_y">
+        <h3><span>แกน y (ดัดรอบแกน y)</span><span class="axtag y">ลึก b · กว้าง h</span></h3>
+        <div class="fgrid">
+          <div class="fgrp"><label>ประเภทโครง<select id="ax_y_frame"><option value="nonsway">โครงไม่เซ (Non-sway)</option><option value="sway">โครงเซ (Sway)</option></select></label></div>
+          <div class="fgrp"><label>ความสูงช่วงไม่มีค้ำ Lu<div class="row"><input id="ax_y_Lu" type="number" inputmode="decimal" step="any" min="0.1"><span class="u">ม.</span></div></label></div>
+          <div class="fgrp"><label>ตัวคูณความยาว k<div class="row"><input id="ax_y_k" type="number" inputmode="decimal" step="0.05" min="0.1"><span class="u">–</span></div></label><div class="hint" id="ax_y_khint">โครงเซแนะนำ 1.2</div></div>
+          <div class="fgrp" id="ax_y_Qwrap"><label>ดัชนีเสถียรภาพชั้น Q<div class="row"><input id="ax_y_Q" type="number" inputmode="decimal" step="any" min="0" placeholder="ว่างได้"><span class="u">–</span></div></label><div class="hint">Q ≤ 0.05 เป็นโครงไม่เซ</div></div>
+          <div class="fgrp" id="ax_y_nwrap" style="display:none"><label>จำนวนเสาในชั้น n<div class="row"><input id="ax_y_nCols" type="number" inputmode="numeric" step="1" min="1"><span class="u">ต้น</span></div></label><div class="hint">ใช้คำนวณ ΣPc ค่าเริ่มต้น</div></div>
+          <div class="fgrp" id="ax_y_bdswrap" style="display:none"><label>βds (สัดส่วนแรงเฉือนค้างถาวร)<div class="row"><input id="ax_y_bds" type="number" inputmode="decimal" step="0.05" min="0" max="1"><span class="u">–</span></div></label><div class="hint">ค่าแนะนำ 0 สำหรับลม/แผ่นดินไหว</div></div>
+        </div>
+        <div id="ax_y_twrap" style="margin-top:6px">
+          <label class="chkrow"><input type="checkbox" id="ax_y_trans"><span>มีแรงกระทำด้านข้างระหว่างปลายเสา (ใช้ Cm = 1)</span></label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- กรณีแรง -->
+  <div class="card noprint" id="casesCard">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+      <h2 style="margin:0">กรณีแรง (แรงคูณตัวคูณแล้ว)</h2>
+      <button type="button" class="main" id="btnAddCase">+ เพิ่มกรณี</button>
+    </div>
+    <p class="sub">ใส่โมเมนต์ปลายเสาตามเครื่องหมายไดอะแกรมโมเมนต์ (เครื่องหมายเหมือนกัน = โค้งทางเดียว, ต่างกัน = โค้งสองทาง)</p>
+    <div id="casesList"></div>
+  </div>
+
+  <!-- แจ้งเตือนข้อมูลผิดพลาด -->
+  <div id="valMsg"></div>
+
+  <!-- กราฟ Interaction -->
+  <div class="card" id="chartCard">
+    <h2>กราฟ Interaction (φMn – φPn)</h2>
+    <div class="tblhint">← เลื่อนซ้าย-ขวาเพื่อดูกราฟเต็มความกว้าง →</div>
+    <div class="chartbox" id="chartWrap"></div>
+  </div>
+
+  <!-- ตารางสรุปทุกกรณี -->
+  <div class="card" id="summaryCard">
+    <h2>ตารางสรุปผลการตรวจสอบทุกกรณี</h2>
+    <div id="critSummary"></div>
+    <div class="tblhint">← เลื่อนตารางซ้าย-ขวาเพื่อดูคอลัมน์ทั้งหมด →</div>
+    <div class="tblwrap" id="summaryWrap"></div>
+  </div>
+
+  <!-- ขั้นตอนทีละขั้น -->
+  <div class="card" id="stepsCard">
+    <div class="stephead">
+      <h2>ขั้นตอนการคำนวณทีละขั้น <span id="stepCasePrintTitle" class="printonly" style="font-weight:400;font-size:10pt"></span></h2>
+      <div class="selwrap noprint">
+        <label for="stepCaseSel">เลือกกรณี:</label>
+        <select id="stepCaseSel"></select>
+      </div>
+    </div>
+    <div class="tblhint">← เลื่อนตารางซ้าย-ขวาเพื่อดูรายละเอียดทุกคอลัมน์ →</div>
+    <div class="tblwrap" id="stepsWrap"></div>
+  </div>
+
+  <!-- พิมพ์เท่านั้น: ช่องลงนาม -->
+  <div id="printFooter" class="printonly"></div>
+
+  <p class="footnote noprint">ค่าที่กรอกบันทึกอยู่ในเบราว์เซอร์ของคุณเท่านั้น · อ้างอิงเลขข้อมาตรฐาน ACI 318-25</p>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ============================================================================
+   1. โมดูลคำนวณหลัก (แยกจากหน้าจอ 100%) — เปิดใช้งานที่ window.ColumnCalc
+   ============================================================================ */
+const ES = 2040000; // โมดูลัสยืดหยุ่นเหล็ก (ksc)
+
+function isNum(v){
+  return typeof v === 'number' && Number.isFinite(v);
+}
+
+function optNum(v){
+  if (v === null || v === undefined || v === '') return null;
+  const x = Number(v);
+  return Number.isFinite(x) ? x : null;
+}
+
+function defaults(){
+  return {
+    fc: 240,
+    fy: 4000,
+    b: 50,
+    h: 40,
+    cover: 4,
+    tie: 10,
+    bar: 28,
+    nb: 2,
+    nh: 2,
+    bdns: 0.6,
+    axes: {
+      x: { frame: 'nonsway', Lu: 4.0, k: 1.0, Q: null, transverse: false, nCols: 5, bds: 0 },
+      y: { frame: 'sway',    Lu: 4.0, k: 1.2, Q: null, transverse: false, nCols: 5, bds: 0 }
+    },
+    cases: [
+      {
+        name: '1.2D+1.6L',
+        Pu: 180,
+        SPu: 900,
+        x: { Mt: 5, Mb: -4, Mst: 0, Msb: 0, SPc: null, ds: null },
+        y: { Mt: 3, Mb: -2, Mst: 0, Msb: 0, SPc: null, ds: null }
+      },
+      {
+        name: '1.2D+1.0L+1.0W +Y',
+        Pu: 150,
+        SPu: 750,
+        x: { Mt: 4, Mb: -3, Mst: 0, Msb: 0, SPc: null, ds: null },
+        y: { Mt: 2, Mb: -2, Mst: 7, Msb: -6, SPc: null, ds: null }
+      },
+      {
+        name: '0.9D+1.0W -Y',
+        Pu: 40,
+        SPu: 400,
+        x: { Mt: 2, Mb: -1, Mst: 0, Msb: 0, SPc: null, ds: null },
+        y: { Mt: 1, Mb: -1, Mst: -7, Msb: 6, SPc: null, ds: null }
+      }
+    ]
+  };
+}
+
+function buildSectionBase(inp){
+  const fc = Number(inp.fc);
+  const fy = Number(inp.fy);
+  const b  = Number(inp.b);
+  const h  = Number(inp.h);
+  const cover = Number(inp.cover);
+  const tie   = Number(inp.tie);
+  const bar   = Number(inp.bar);
+  const nb = Math.round(Number(inp.nb));
+  const nh = Math.round(Number(inp.nh));
+
+  const Ec = 15100 * Math.sqrt(fc);
+  const ey = fy / ES;
+  const beta1 = Math.max(0.65, Math.min(0.85, 0.85 - 0.05 * (fc - 280) / 70));
+  const Ab = Math.PI * Math.pow(bar / 10, 2) / 4;
+  const nBars = 2 * nb + 2 * nh - 4;
+  const As = Ab * nBars;
+  const Ag = b * h;
+  const rho = As / Ag;
+  const rhoOk = (rho >= 0.01 && rho <= 0.08);
+  const dp = cover + tie / 10 + bar / 20;
+  const Po = (0.85 * fc * (Ag - As) + fy * As) / 1000;
+  const Pmax = 0.80 * 0.65 * Po;
+  const P01 = 0.1 * fc * Ag / 1000;
+
+  function makeLayers(axis){
+    const D = axis === 'x' ? h : b;
+    const W = axis === 'x' ? b : h;
+    const nEdge = axis === 'x' ? nb : nh;
+    const nSide = axis === 'x' ? nh : nb;
+    const layers = [];
+    layers.push({ d: dp, As: nEdge * Ab });
+    const midCount = nSide - 2;
+    if (midCount > 0){
+      const span = D - 2 * dp;
+      for (let j = 1; j <= midCount; j++){
+        layers.push({ d: dp + j * span / (nSide - 1), As: 2 * Ab });
+      }
+    }
+    layers.push({ d: D - dp, As: nEdge * Ab });
+    return { D, W, dt: D - dp, layers };
+  }
+
+  const layX = makeLayers('x');
+  const layY = makeLayers('y');
+
+  function rawStateAtC(c, geom){
+    const a = Math.min(beta1 * c, geom.D);
+    const Cc = 0.85 * fc * a * geom.W / 1000;
+    let sumF = 0;
+    let sumFM = 0;
+    const halfD = geom.D / 2;
+    for (let i = 0; i < geom.layers.length; i++){
+      const L = geom.layers[i];
+      const esi = 0.003 * (c - L.d) / c;
+      let fsi = ES * esi;
+      if (fsi > fy) fsi = fy;
+      else if (fsi < -fy) fsi = -fy;
+      const effStress = fsi - (L.d < a ? 0.85 * fc : 0);
+      const Fi = L.As * effStress / 1000;
+      sumF += Fi;
+      sumFM += Fi * (halfD - L.d);
+    }
+    const Pn = Cc + sumF;
+    const Mn = (Cc * (halfD - a / 2) + sumFM) / 100;
+    const et = 0.003 * (geom.dt - c) / c;
+    return { c, a, Pn, Mn, et };
+  }
+
+  const cbX = layX.dt * 0.003 / (0.003 + ey);
+  const cbY = layY.dt * 0.003 / (0.003 + ey);
+  const PbalX = rawStateAtC(cbX, layX).Pn;
+  const PbalY = rawStateAtC(cbY, layY).Pn;
+
+  function stateAtC(c, axis){
+    const geom = axis === 'x' ? layX : layY;
+    const Pbal = axis === 'x' ? PbalX : PbalY;
+    const raw = rawStateAtC(c, geom);
+    let phi;
+    if (raw.et <= ey) phi = 0.65;
+    else if (raw.et >= ey + 0.003) phi = 0.90;
+    else phi = 0.65 + 0.25 * (raw.et - ey) / 0.003;
+
+    // ข้อ 21.2.2.3
+    if (Pbal > P01 && raw.Pn >= P01 && raw.Pn <= Pbal){
+      const phiCap = 0.90 - 0.25 * (raw.Pn - P01) / (Pbal - P01);
+      if (phiCap < phi) phi = phiCap;
+    }
+
+    const phiPnRaw = phi * raw.Pn;
+    const phiPn = Math.min(phiPnRaw, Pmax);
+    const phiMn = phi * raw.Mn;
+    return { c, Pn: raw.Pn, Mn: raw.Mn, et: raw.et, phi, phiPnRaw, phiPn, phiMn };
+  }
+
+  return {
+    fc, fy, b, h, cover, tie, bar, nb, nh,
+    Ec, ey, beta1, Ab, nBars, As, Ag, rho, rhoOk, dp, Po, Pmax, P01, PbalX, PbalY,
+    layX, layY, rawStateAtC, stateAtC
+  };
+}
+
+function solvePhiMnAt(sec, axis, Pu){
+  if (Pu > sec.Pmax) return 0;
+  const D = axis === 'x' ? sec.h : sec.b;
+  let lo = 0.01;
+  let hi = 1.5 * D;
+  for (let i = 0; i < 100; i++){
+    const mid = 0.5 * (lo + hi);
+    const st = sec.stateAtC(mid, axis);
+    if (st.phiPn < Pu) lo = mid;
+    else hi = mid;
+  }
+  return sec.stateAtC(0.5 * (lo + hi), axis).phiMn;
+}
+
+// หาแรงอัดออกแบบบนเส้นแกน (ไม่ตัดที่ φPn,max) ณ ความเยื้องศูนย์ e = M/Pu (ม.)
+function solvePhiPnAtEcc(sec, axis, e){
+  const phiPo = 0.65 * sec.Po;
+  if (!(e > 0)) return phiPo;
+  const geom = axis === 'x' ? sec.layX : sec.layY;
+  const D = geom.D;
+
+  // หา c0 ที่ Pn = 0 (ขอบล่างของช่วงรับแรงอัด)
+  let c0Lo = 1e-6, c0Hi = D;
+  for (let i = 0; i < 80; i++){
+    const mid = 0.5 * (c0Lo + c0Hi);
+    if (sec.rawStateAtC(mid, geom).Pn < 0) c0Lo = mid;
+    else c0Hi = mid;
+  }
+  const c0 = 0.5 * (c0Lo + c0Hi);
+
+  // ขยายขอบบนจนกว่า Mn(hi) <= e * Pn(hi)
+  let lo = c0;
+  let hi = 2 * D;
+  for (let k = 0; k < 40; k++){
+    const st = sec.rawStateAtC(hi, geom);
+    if (st.Pn > 0 && st.Mn <= e * st.Pn) break;
+    hi *= 2;
+  }
+
+  for (let i = 0; i < 100; i++){
+    const mid = 0.5 * (lo + hi);
+    const st = sec.rawStateAtC(mid, geom);
+    if (st.Mn > e * st.Pn) lo = mid;
+    else hi = mid;
+  }
+  const res = sec.stateAtC(0.5 * (lo + hi), axis);
+  return Math.min(res.phiPnRaw, phiPo);
+}
+
+function calcEndRatio(mA, mB){
+  const absA = Math.abs(mA);
+  const absB = Math.abs(mB);
+  const M2 = Math.max(absA, absB);
+  if (M2 === 0) return { M2: 0, m: -1 };
+  let m;
+  if (absA >= absB) m = -(mB / mA);
+  else m = -(mA / mB);
+  if (m === 0) m = 0; // กัน -0
+  return { M2, m };
+}
+
+function computeAxis(sec, inp, axis, cObj){
+  const ax = inp.axes[axis];
+  const cm = cObj[axis] || {};
+  const frame = ax.frame === 'sway' ? 'sway' : 'nonsway';
+  const D = axis === 'x' ? sec.h : sec.b;
+  const W = axis === 'x' ? sec.b : sec.h;
+  const Lu = Number(ax.Lu);
+  const k  = Number(ax.k);
+  const bdns = Number(inp.bdns);
+  const Pu = Number(cObj.Pu);
+
+  const r = D / Math.sqrt(12);
+  const Ig = W * Math.pow(D, 3) / 12;
+  const M2min = Pu * (15 + 0.03 * D * 10) / 1000;
+  const phiMn = solvePhiMnAt(sec, axis, Pu);
+  const pmaxOk = (Pu <= sec.Pmax);
+
+  if (frame === 'nonsway'){
+    const Q = optNum(ax.Q);
+    const qOk = (Q === null) ? true : (Q <= 0.05);
+    const kl = k * Lu * 100 / r;
+    const Mt = Number(cm.Mt) || 0;
+    const Mb = Number(cm.Mb) || 0;
+    const endR = calcEndRatio(Mt, Mb);
+    const M2 = endR.M2;
+    const m  = endR.m;
+    const lim = Math.min(34 + 12 * m, 40);
+    const shortCol = (kl <= lim);
+    const EI = 0.4 * sec.Ec * Ig / (1 + bdns) / 1000;
+    const Pc = Math.PI * Math.PI * EI / Math.pow(k * Lu * 100, 2);
+    const buckleOk = (Pu < 0.75 * Pc);
+
+    let Cm;
+    if (ax.transverse) Cm = 1;
+    else if (M2 < M2min) Cm = 1;
+    else Cm = 0.6 - 0.4 * m;
+
+    let delta;
+    if (shortCol) delta = 1;
+    else if (!buckleOk) delta = null;
+    else delta = Math.max(1, Cm / (1 - Pu / (0.75 * Pc)));
+
+    const M = shortCol ? M2 : Math.max(M2, M2min);
+    const Mc = (delta === null) ? null : delta * M;
+    const r14 = (Mc === null) ? null : (M === 0 ? 1 : Mc / M);
+    const r14Ok = (r14 !== null && r14 <= 1.4);
+    const ur = (Mc === null || phiMn <= 0) ? null : (Mc / phiMn);
+    const urOk = (ur !== null && ur <= 1);
+
+    const fails = [];
+    if (!qOk) fails.push('เป็นโครงเซ');
+    if (!buckleOk) fails.push('เสาโก่งเดาะ');
+    if (delta !== null && !r14Ok) fails.push('Mc/M > 1.4');
+    if (!pmaxOk) fails.push('Pu > φPn,max');
+    if (pmaxOk && delta !== null && !urOk) fails.push('Mc/φMn > 1');
+
+    const status = fails.length ? ('ไม่ผ่าน: ' + fails.join(', ')) : 'ผ่าน';
+
+    return {
+      frame: 'nonsway',
+      r, kl, m, lim, short: shortCol, Ig, EI, Pc,
+      M2, M2min, Cm, delta, M, Mc, r14, phiMn, ur,
+      SPc: null, ds: null, Mtop: null, Mbot: null, M1st: null, klStory: null,
+      status, warn: null
+    };
+  }
+
+  // โครงเซ (sway)
+  const klStory = k * Lu * 100 / r;
+  const nCols = Math.max(1, Number(ax.nCols) || 1);
+  const bds = Number(ax.bds) || 0;
+  const EIstory = 0.4 * sec.Ec * Ig / (1 + bds) / 1000;
+  const SPcDefault = nCols * Math.PI * Math.PI * EIstory / Math.pow(k * Lu * 100, 2);
+  const SPcCustom = optNum(cm.SPc);
+  const SPc = (SPcCustom !== null) ? SPcCustom : SPcDefault;
+
+  const dsCustom = optNum(cm.ds);
+  const SPu = optNum(cObj.SPu);
+  const warns = [];
+
+  let ds;
+  let storyStable = true;
+  if (dsCustom !== null){
+    ds = dsCustom;
+  } else if (SPu === null){
+    ds = 1;
+    warns.push('ไม่ได้กรอก ΣPu ใช้ δs = 1');
+  } else if (SPu >= 0.75 * SPc){
+    ds = null;
+    storyStable = false;
+  } else {
+    ds = Math.max(1, 1 / (1 - SPu / (0.75 * SPc)));
+  }
+
+  if (ds !== null && ds > 1.5){
+    warns.push('ตรวจเพิ่ม: δs > 1.5 ควรวิเคราะห์ P-Delta');
+  }
+
+  const Mt  = Number(cm.Mt)  || 0;
+  const Mb  = Number(cm.Mb)  || 0;
+  const Mst = Number(cm.Mst) || 0;
+  const Msb = Number(cm.Msb) || 0;
+  const M1st = Math.max(Math.abs(Mt + Mst), Math.abs(Mb + Msb), M2min);
+
+  const EI = 0.4 * sec.Ec * Ig / (1 + bdns) / 1000;
+  const Pc = Math.PI * Math.PI * EI / Math.pow(Lu * 100, 2); // k = 1 สำหรับเสาต้นนี้
+  const buckleOk = (Pu < 0.75 * Pc);
+
+  if (!storyStable){
+    return {
+      frame: 'sway',
+      r, kl: null, m: null, lim: null, short: null, Ig, EI, Pc,
+      M2: null, M2min, Cm: null, delta: null, M: null, Mc: null, r14: null, phiMn, ur: null,
+      SPc, ds: null, Mtop: null, Mbot: null, M1st, klStory,
+      status: 'ไม่ผ่าน: ชั้นไม่เสถียร',
+      warn: warns.length ? warns.join(' · ') : null
+    };
+  }
+
+  const Mtop = Mt + ds * Mst;
+  const Mbot = Mb + ds * Msb;
+  const endR = calcEndRatio(Mtop, Mbot);
+  const M2 = endR.M2;
+  const m  = endR.m;
+  const Cm = (M2 >= M2min) ? (0.6 - 0.4 * m) : 1;
+  const delta = buckleOk ? Math.max(1, Cm / (1 - Pu / (0.75 * Pc))) : null;
+  const M = Math.max(M2, M2min);
+  const Mc = (delta === null) ? null : delta * M;
+  const r14 = (Mc === null) ? null : (M1st === 0 ? 1 : Mc / M1st);
+  const r14Ok = (r14 !== null && r14 <= 1.4);
+  const ur = (Mc === null || phiMn <= 0) ? null : (Mc / phiMn);
+  const urOk = (ur !== null && ur <= 1);
+
+  const fails = [];
+  if (!buckleOk) fails.push('เสาโก่งเดาะ');
+  if (delta !== null && !r14Ok) fails.push('Mc/Mลำดับแรก > 1.4');
+  if (!pmaxOk) fails.push('Pu > φPn,max');
+  if (pmaxOk && delta !== null && !urOk) fails.push('Mc/φMn > 1');
+
+  let status;
+  if (fails.length) status = 'ไม่ผ่าน: ' + fails.join(', ');
+  else if (ds > 1.5) status = 'ตรวจเพิ่ม: δs > 1.5 ควรวิเคราะห์ P-Delta';
+  else status = 'ผ่าน';
+
+  return {
+    frame: 'sway',
+    r, kl: null, m, lim: null, short: null, Ig, EI, Pc,
+    M2, M2min, Cm, delta, M, Mc, r14, phiMn, ur,
+    SPc, ds, Mtop, Mbot, M1st, klStory,
+    status,
+    warn: warns.length ? warns.join(' · ') : null
+  };
+}
+
+function compute(inp){
+  const sec = buildSectionBase(inp);
+  const sectionOut = {
+    Ec: sec.Ec,
+    As: sec.As,
+    rho: sec.rho,
+    rhoOk: sec.rhoOk,
+    dp: sec.dp,
+    beta1: sec.beta1,
+    Ag: sec.Ag,
+    Po: sec.Po,
+    Pmax: sec.Pmax,
+    P01: sec.P01,
+    PbalX: sec.PbalX,
+    PbalY: sec.PbalY,
+    nBars: sec.nBars
+  };
+
+  const casesIn = Array.isArray(inp.cases) ? inp.cases : [];
+  const casesOut = casesIn.map(function(cObj){
+    const Pu = Number(cObj.Pu);
+    const rx = computeAxis(sec, inp, 'x', cObj);
+    const ry = computeAxis(sec, inp, 'y', cObj);
+
+    const useRecip = (Pu >= sec.P01);
+    let biax;
+    if (useRecip){
+      const phiPo = 0.65 * sec.Po;
+      if (rx.Mc === null || ry.Mc === null || Pu <= 0){
+        biax = { method: 'reciprocal', phiPnx: null, phiPny: null, phiPo, phiPni: null, ratio: null };
+      } else {
+        const ex = rx.Mc / Pu;
+        const ey = ry.Mc / Pu;
+        const phiPnx = (rx.Mc === 0) ? phiPo : solvePhiPnAtEcc(sec, 'x', ex);
+        const phiPny = (ry.Mc === 0) ? phiPo : solvePhiPnAtEcc(sec, 'y', ey);
+        const denom = (1 / phiPnx) + (1 / phiPny) - (1 / phiPo);
+        const phiPni = (denom > 0) ? (1 / denom) : null;
+        const ratio = (phiPni !== null && phiPni > 0) ? (Pu / phiPni) : null;
+        biax = { method: 'reciprocal', phiPnx, phiPny, phiPo, phiPni, ratio };
+      }
+    } else {
+      if (rx.Mc === null || ry.Mc === null || !(rx.phiMn > 0) || !(ry.phiMn > 0)){
+        biax = { method: 'contour', phiPnx: null, phiPny: null, phiPo: null, phiPni: null, ratio: null };
+      } else {
+        const ratio = (rx.Mc / rx.phiMn) + (ry.Mc / ry.phiMn);
+        biax = { method: 'contour', phiPnx: null, phiPny: null, phiPo: null, phiPni: null, ratio };
+      }
+    }
+
+    const axXFail = rx.status.indexOf('ไม่ผ่าน') === 0;
+    const axYFail = ry.status.indexOf('ไม่ผ่าน') === 0;
+    const biaxFail = (biax.ratio === null || !Number.isFinite(biax.ratio) || biax.ratio > 1);
+    const pmaxFail = (Pu < 0 || Pu > sec.Pmax);
+    const pass = sec.rhoOk && !pmaxFail && !axXFail && !axYFail && !biaxFail;
+
+    const hasWarn = (rx.ds !== null && rx.ds > 1.5) || (ry.ds !== null && ry.ds > 1.5);
+    const status = !pass ? 'ไม่ผ่าน' : (hasWarn ? 'ตรวจเพิ่ม' : 'ผ่าน');
+
+    const rVals = [rx.ur, ry.ur, biax.ratio].filter(isNum);
+    const ratio = rVals.length ? Math.max.apply(null, rVals) : null;
+
+    return {
+      name: String(cObj.name || ''),
+      Pu,
+      x: rx,
+      y: ry,
+      biax,
+      ratio,
+      pass,
+      status
+    };
+  });
+
+  // หา index กรณีวิกฤต (อัตราส่วนใช้งานสูงสุด; ถ้ามีกรณีคำนวณไม่ได้ให้ถือว่าวิกฤตสุด)
+  let critical = casesOut.length ? 0 : -1;
+  let bestScore = -1;
+  for (let i = 0; i < casesOut.length; i++){
+    const c = casesOut[i];
+    const score = (c.ratio === null) ? Infinity : c.ratio;
+    if (score > bestScore){
+      bestScore = score;
+      critical = i;
+    }
+  }
+
+  return { section: sectionOut, cases: casesOut, critical };
+}
+
+function phiMnAt(inp, axis, Pu){
+  const sec = buildSectionBase(inp);
+  return solvePhiMnAt(sec, axis === 'y' ? 'y' : 'x', Number(Pu));
+}
+
+function curve(inp, axis){
+  const ax = axis === 'y' ? 'y' : 'x';
+  const sec = buildSectionBase(inp);
+  const D = ax === 'x' ? sec.h : sec.b;
+  const N = 180;
+  const pts = [];
+  for (let i = 0; i < N; i++){
+    const frac = 0.02 + (1.6 - 0.02) * i / (N - 1);
+    const c = D * frac;
+    const st = sec.stateAtC(c, ax);
+    pts.push({
+      c: st.c,
+      Pn: st.Pn,
+      Mn: st.Mn,
+      et: st.et,
+      phi: st.phi,
+      phiPn: st.phiPn,
+      phiMn: st.phiMn
+    });
+  }
+  return pts;
+}
+
+window.ColumnCalc = { defaults, compute, phiMnAt, curve };
+
+/* ============================================================================
+   2. การจัดการสถานะ หน้าจอ SVG และรายงานพิมพ์ A4
+   ============================================================================ */
+const STATE_KEY = 'col_aci318_25_state_v1';
+const META_KEY  = 'col_aci318_25_meta_v1';
+
+let state = loadState();
+let meta  = loadMeta();
+let selectedCaseIdx = null; // null = ตามกรณีวิกฤตอัตโนมัติ
+
+function esc(s){
+  return String(s === null || s === undefined ? '' : s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function fmt(x, d){
+  if (!isNum(x)) return '–';
+  const dec = (d === undefined) ? 2 : d;
+  return x.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+}
+
+function fmtInt(x){
+  if (!isNum(x)) return '–';
+  return Math.round(x).toLocaleString('en-US');
+}
+
+function fmtClean(x, d){
+  if (!isNum(x)) return '–';
+  const dec = (d === undefined) ? 2 : d;
+  return Number(x.toFixed(dec)).toLocaleString('en-US', { maximumFractionDigits: dec });
+}
+
+function loadState(){
+  const def = defaults();
+  try {
+    const raw = localStorage.getItem(STATE_KEY);
+    if (!raw) return def;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || !parsed.axes || !Array.isArray(parsed.cases) || !parsed.cases.length){
+      return def;
+    }
+    const merged = Object.assign({}, def, parsed);
+    ['fc','fy','b','h','cover','tie','bar','nb','nh','bdns'].forEach(function(k){
+      if (merged[k] === null || merged[k] === undefined || merged[k] === '') merged[k] = def[k];
+      else merged[k] = Number(merged[k]);
+    });
+    merged.axes = {
+      x: Object.assign({}, def.axes.x, parsed.axes.x || {}),
+      y: Object.assign({}, def.axes.y, parsed.axes.y || {})
+    };
+    ['x','y'].forEach(function(axName){
+      const a = merged.axes[axName];
+      const d = def.axes[axName];
+      a.frame = (a.frame === 'sway') ? 'sway' : 'nonsway';
+      a.Lu = optNum(a.Lu) !== null ? Number(a.Lu) : d.Lu;
+      a.k  = optNum(a.k)  !== null ? Number(a.k)  : d.k;
+      a.Q  = optNum(a.Q);
+      a.transverse = !!a.transverse;
+      a.nCols = optNum(a.nCols) !== null ? Number(a.nCols) : d.nCols;
+      a.bds = optNum(a.bds) !== null ? Number(a.bds) : d.bds;
+    });
+    merged.cases = parsed.cases.map(function(c, idx){
+      return {
+        name: typeof c.name === 'string' ? c.name : ('กรณีที่ ' + (idx + 1)),
+        Pu: c.Pu === '' || c.Pu === null || c.Pu === undefined ? 0 : Number(c.Pu),
+        SPu: optNum(c.SPu),
+        x: {
+          Mt: Number((c.x && c.x.Mt) || 0),
+          Mb: Number((c.x && c.x.Mb) || 0),
+          Mst: Number((c.x && c.x.Mst) || 0),
+          Msb: Number((c.x && c.x.Msb) || 0),
+          SPc: optNum(c.x && c.x.SPc),
+          ds: optNum(c.x && c.x.ds)
+        },
+        y: {
+          Mt: Number((c.y && c.y.Mt) || 0),
+          Mb: Number((c.y && c.y.Mb) || 0),
+          Mst: Number((c.y && c.y.Mst) || 0),
+          Msb: Number((c.y && c.y.Msb) || 0),
+          SPc: optNum(c.y && c.y.SPc),
+          ds: optNum(c.y && c.y.ds)
+        }
+      };
+    });
+    return merged;
+  } catch (e){
+    return def;
+  }
+}
+
+function saveState(){
+  try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (e){}
+}
+
+function loadMeta(){
+  try {
+    const m = JSON.parse(localStorage.getItem(META_KEY) || '{}');
+    return {
+      proj: typeof m.proj === 'string' ? m.proj : '',
+      by:   typeof m.by   === 'string' ? m.by   : '',
+      lic:  typeof m.lic  === 'string' ? m.lic  : ''
+    };
+  } catch (e){
+    return { proj: '', by: '', lic: '' };
+  }
+}
+
+function saveMeta(){
+  try { localStorage.setItem(META_KEY, JSON.stringify(meta)); } catch (e){}
+}
+
+function validateInput(inp){
+  const errs = [];
+  if (!(inp.fc > 0)) errs.push("f'c ต้องมากกว่า 0");
+  if (!(inp.fy > 0)) errs.push('fy ต้องมากกว่า 0');
+  if (!(inp.b > 0)) errs.push('b ต้องมากกว่า 0');
+  if (!(inp.h > 0)) errs.push('h ต้องมากกว่า 0');
+  if (!(inp.cover >= 0)) errs.push('ระยะหุ้มต้องไม่ติดลบ');
+  if (!(inp.tie > 0)) errs.push('Ø เหล็กปลอกต้องมากกว่า 0');
+  if (!(inp.bar > 0)) errs.push('Ø เหล็กยืนต้องมากกว่า 0');
+  if (!Number.isInteger(inp.nb) || inp.nb < 2) errs.push('nb ต้องเป็นจำนวนเต็มตั้งแต่ 2 ขึ้นไป');
+  if (!Number.isInteger(inp.nh) || inp.nh < 2) errs.push('nh ต้องเป็นจำนวนเต็มตั้งแต่ 2 ขึ้นไป');
+  if (!(inp.bdns >= 0)) errs.push('βdns ต้องไม่ติดลบ');
+
+  if (inp.b > 0 && inp.h > 0 && inp.cover >= 0 && inp.tie > 0 && inp.bar > 0){
+    const dp = inp.cover + inp.tie / 10 + inp.bar / 20;
+    if (2 * dp >= Math.min(inp.b, inp.h)){
+      errs.push("ระยะหุ้มและขนาดเหล็กใหญ่เกินหน้าตัด (2d' ≥ ด้านสั้นของเสา)");
+    }
+  }
+
+  ['x', 'y'].forEach(function(axName){
+    const ax = inp.axes[axName];
+    const lbl = 'แกน ' + axName;
+    if (!(ax.Lu > 0)) errs.push('Lu (' + lbl + ') ต้องมากกว่า 0');
+    if (!(ax.k > 0)) errs.push('k (' + lbl + ') ต้องมากกว่า 0');
+    if (ax.frame === 'nonsway'){
+      if (ax.Q !== null && ax.Q < 0) errs.push('Q (' + lbl + ') ต้องไม่ติดลบ');
+    } else {
+      if (!(ax.nCols >= 1)) errs.push('จำนวนเสาในชั้น n (' + lbl + ') ต้อง ≥ 1');
+      if (!(ax.bds >= 0)) errs.push('βds (' + lbl + ') ต้องไม่ติดลบ');
+    }
+  });
+
+  if (!inp.cases.length){
+    errs.push('ต้องมีอย่างน้อย 1 กรณีแรง');
+  } else {
+    inp.cases.forEach(function(c, i){
+      const nm = c.name ? ('กรณี ' + (i + 1) + ' (' + c.name + ')') : ('กรณี ' + (i + 1));
+      if (!isNum(c.Pu) || c.Pu < 0) errs.push('Pu ของ ' + nm + ' ต้อง ≥ 0');
+      if (c.SPu !== null && c.SPu < 0) errs.push('ΣPu ของ ' + nm + ' ต้อง ≥ 0');
+      ['x', 'y'].forEach(function(axName){
+        if (inp.axes[axName].frame === 'sway'){
+          const cm = c[axName] || {};
+          if (cm.SPc !== null && !(cm.SPc > 0)) errs.push('ΣPc กรอกเอง แกน ' + axName + ' (' + nm + ') ต้อง > 0');
+          if (cm.ds !== null && !(cm.ds > 0)) errs.push('δs กำหนดเอง แกน ' + axName + ' (' + nm + ') ต้อง > 0');
+        }
+      });
+    });
+  }
+  return errs;
+}
+
+/* ---------- วาดรูปหน้าตัดเสา (SVG) ---------- */
+function drawSectionSVG(inp){
+  const wrap = document.getElementById('secSvgWrap');
+  const cap  = document.getElementById('secSvgCap');
+  if (!wrap) return;
+  const b = Number(inp.b), h = Number(inp.h);
+  const cover = Number(inp.cover), tie = Number(inp.tie), bar = Number(inp.bar);
+  const nb = Math.max(2, Math.round(Number(inp.nb) || 2));
+  const nh = Math.max(2, Math.round(Number(inp.nh) || 2));
+
+  if (!(b > 0 && h > 0)){
+    wrap.innerHTML = '<div class="banner">กรอกขนาด b และ h มากกว่า 0 เพื่อแสดงรูปหน้าตัด</div>';
+    if (cap) cap.textContent = '';
+    return;
+  }
+
+  const dp = Math.max(0, cover) + Math.max(0, tie) / 10 + Math.max(0, bar) / 20;
+  const W = 396, H = 310;
+  const maxDrawW = 210, maxDrawH = 175;
+  const scale = Math.min(maxDrawW / b, maxDrawH / h);
+  const rw = b * scale;
+  const rh = h * scale;
+  const ox = (W - rw) / 2 + 4;
+  const oy = (H - rh) / 2 - 4;
+  const cx = ox + rw / 2;
+  const cy = oy + rh / 2;
+
+  const covPx = Math.min(Math.max(0, cover) * scale, Math.min(rw, rh) * 0.35);
+  const tiePx = Math.max(1.8, (tie / 10) * scale);
+  const barR  = Math.max(3.2, Math.min(11, (bar / 20) * scale));
+  const dpPx  = Math.min(dp * scale, Math.min(rw, rh) * 0.42);
+
+  // ตำแหน่งเหล็กยืนรอบขอบ
+  const pts = [];
+  const x0 = ox + dpPx, x1 = ox + rw - dpPx;
+  const y0 = oy + dpPx, y1 = oy + rh - dpPx;
+  for (let i = 0; i < nb; i++){
+    const tx = nb === 1 ? cx : (x0 + (x1 - x0) * i / (nb - 1));
+    pts.push([tx, y0]);
+    pts.push([tx, y1]);
+  }
+  for (let j = 1; j < nh - 1; j++){
+    const ty = y0 + (y1 - y0) * j / (nh - 1);
+    pts.push([x0, ty]);
+    pts.push([x1, ty]);
+  }
+
+  const tieX = ox + covPx + tiePx / 2;
+  const tieY = oy + covPx + tiePx / 2;
+  const tieW = Math.max(4, rw - 2 * covPx - tiePx);
+  const tieH = Math.max(4, rh - 2 * covPx - tiePx);
+  const tieRad = Math.min(barR + tiePx, tieW / 4, tieH / 4);
+
+  const dimBotY = oy + rh + 28;
+  const dimLeftX = ox - 28;
+  const nBars = 2 * nb + 2 * nh - 4;
+
+  let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="รูปหน้าตัดเสาคอนกรีตเสริมเหล็กขนาด ' + fmtClean(b) + ' คูณ ' + fmtClean(h) + ' ซม.">';
+  svg += '<defs>';
+  svg += '<marker id="arrD" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse">';
+  svg += '<path d="M0,1 L7,4 L0,7 Z" fill="var(--dim)"/></marker>';
+  svg += '</defs>';
+
+  // แกน x (แนวนอน สีน้ำเงิน) และแกน y (แนวตั้ง สีแดง)
+  svg += '<line x1="' + (ox - 20) + '" y1="' + cy + '" x2="' + (ox + rw + 28) + '" y2="' + cy + '" stroke="var(--ax-x)" stroke-width="1.5" stroke-dasharray="6,4"/>';
+  svg += '<text x="' + (ox + rw + 32) + '" y="' + (cy + 5) + '" fill="var(--ax-x)" font-size="14" font-weight="700">x</text>';
+  svg += '<line x1="' + cx + '" y1="' + (oy - 26) + '" x2="' + cx + '" y2="' + (oy + rh + 16) + '" stroke="var(--ax-y)" stroke-width="1.5" stroke-dasharray="6,4"/>';
+  svg += '<text x="' + cx + '" y="' + (oy - 31) + '" text-anchor="middle" fill="var(--ax-y)" font-size="14" font-weight="700">y</text>';
+
+  // หน้าตัดคอนกรีต
+  svg += '<rect x="' + ox.toFixed(1) + '" y="' + oy.toFixed(1) + '" width="' + rw.toFixed(1) + '" height="' + rh.toFixed(1) + '" fill="rgba(148,163,184,0.22)" stroke="var(--ink)" stroke-width="2.2"/>';
+
+  // เหล็กปลอก
+  svg += '<rect x="' + tieX.toFixed(1) + '" y="' + tieY.toFixed(1) + '" width="' + tieW.toFixed(1) + '" height="' + tieH.toFixed(1) + '" rx="' + tieRad.toFixed(1) + '" ry="' + tieRad.toFixed(1) + '" fill="none" stroke="var(--accent)" stroke-width="' + Math.min(3.5, tiePx).toFixed(1) + '"/>';
+  // ขอเกี่ยวปลอกมุมบนซ้าย
+  const hk = Math.min(12, Math.min(tieW, tieH) * 0.16);
+  svg += '<path d="M' + (tieX + tieRad).toFixed(1) + ',' + (tieY + tieRad).toFixed(1) + ' l' + hk.toFixed(1) + ',' + (hk * 0.7).toFixed(1) + ' M' + (tieX + tieRad).toFixed(1) + ',' + (tieY + tieRad).toFixed(1) + ' l' + (hk * 0.7).toFixed(1) + ',' + hk.toFixed(1) + '" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round"/>';
+
+  // เหล็กยืน
+  for (let i = 0; i < pts.length; i++){
+    svg += '<circle cx="' + pts[i][0].toFixed(1) + '" cy="' + pts[i][1].toFixed(1) + '" r="' + barR.toFixed(1) + '" fill="var(--ink)" stroke="var(--card)" stroke-width="1"/>';
+  }
+
+  // เส้นบอกขนาด b (ด้านล่าง)
+  svg += '<line x1="' + ox.toFixed(1) + '" y1="' + (oy + rh + 4).toFixed(1) + '" x2="' + ox.toFixed(1) + '" y2="' + (dimBotY + 6).toFixed(1) + '" stroke="var(--dim)" stroke-width="1"/>';
+  svg += '<line x1="' + (ox + rw).toFixed(1) + '" y1="' + (oy + rh + 4).toFixed(1) + '" x2="' + (ox + rw).toFixed(1) + '" y2="' + (dimBotY + 6).toFixed(1) + '" stroke="var(--dim)" stroke-width="1"/>';
+  svg += '<line x1="' + (ox + 4).toFixed(1) + '" y1="' + dimBotY.toFixed(1) + '" x2="' + (ox + rw - 4).toFixed(1) + '" y2="' + dimBotY.toFixed(1) + '" stroke="var(--dim)" stroke-width="1.3" marker-start="url(#arrD)" marker-end="url(#arrD)"/>';
+  svg += '<text x="' + cx.toFixed(1) + '" y="' + (dimBotY + 17).toFixed(1) + '" text-anchor="middle" fill="var(--ink)" font-size="13.5" font-weight="700">b = ' + fmtClean(b) + ' ซม. (' + nb + ' เส้น/ด้าน)</text>';
+
+  // เส้นบอกขนาด h (ด้านซ้าย)
+  svg += '<line x1="' + (ox - 4).toFixed(1) + '" y1="' + oy.toFixed(1) + '" x2="' + (dimLeftX - 6).toFixed(1) + '" y2="' + oy.toFixed(1) + '" stroke="var(--dim)" stroke-width="1"/>';
+  svg += '<line x1="' + (ox - 4).toFixed(1) + '" y1="' + (oy + rh).toFixed(1) + '" x2="' + (dimLeftX - 6).toFixed(1) + '" y2="' + (oy + rh).toFixed(1) + '" stroke="var(--dim)" stroke-width="1"/>';
+  svg += '<line x1="' + dimLeftX.toFixed(1) + '" y1="' + (oy + 4).toFixed(1) + '" x2="' + dimLeftX.toFixed(1) + '" y2="' + (oy + rh - 4).toFixed(1) + '" stroke="var(--dim)" stroke-width="1.3" marker-start="url(#arrD)" marker-end="url(#arrD)"/>';
+  svg += '<text x="' + (dimLeftX - 10).toFixed(1) + '" y="' + cy.toFixed(1) + '" text-anchor="middle" fill="var(--ink)" font-size="13.5" font-weight="700" transform="rotate(-90 ' + (dimLeftX - 10).toFixed(1) + ' ' + cy.toFixed(1) + ')">h = ' + fmtClean(h) + ' ซม. (' + nh + ' เส้น/ด้าน)</text>';
+
+  // ป้าย d' ด้านขวาบน
+  if (dpPx > 6 && dpPx < rh / 2){
+    const dx = ox + rw + 10;
+    svg += '<line x1="' + (ox + rw + 2).toFixed(1) + '" y1="' + oy.toFixed(1) + '" x2="' + (dx + 14).toFixed(1) + '" y2="' + oy.toFixed(1) + '" stroke="var(--dim)" stroke-width="0.9"/>';
+    svg += '<line x1="' + (ox + rw + 2).toFixed(1) + '" y1="' + y0.toFixed(1) + '" x2="' + (dx + 14).toFixed(1) + '" y2="' + y0.toFixed(1) + '" stroke="var(--dim)" stroke-width="0.9"/>';
+    svg += '<line x1="' + (dx + 6).toFixed(1) + '" y1="' + oy.toFixed(1) + '" x2="' + (dx + 6).toFixed(1) + '" y2="' + y0.toFixed(1) + '" stroke="var(--dim)" stroke-width="1.1"/>';
+    svg += '<text x="' + (dx + 10).toFixed(1) + '" y="' + ((oy + y0) / 2 + 4).toFixed(1) + '" fill="var(--dim)" font-size="11.5">d\'=' + fmt(dp) + '</text>';
+  }
+
+  svg += '</svg>';
+  wrap.innerHTML = svg;
+  if (cap){
+    cap.textContent = 'เหล็กยืน ' + nBars + '-DB' + fmtClean(bar, 0) + ' · เหล็กปลอก Ø' + fmtClean(tie, 0) + ' มม. · ระยะหุ้ม ' + fmtClean(cover) + ' ซม. · d\' = ' + fmt(dp) + ' ซม.';
+  }
+}
+
+/* ---------- วาดกราฟ Interaction (SVG) ---------- */
+function niceStep(maxVal, targetTicks){
+  if (!(maxVal > 0)) return 10;
+  const raw = maxVal / targetTicks;
+  const pow = Math.pow(10, Math.floor(Math.log10(raw)));
+  const frac = raw / pow;
+  let nice;
+  if (frac <= 1.2) nice = 1;
+  else if (frac <= 2.2) nice = 2;
+  else if (frac <= 2.8) nice = 2.5;
+  else if (frac <= 5.5) nice = 5;
+  else nice = 10;
+  return nice * pow;
+}
+
+function clipCurvePositiveP(pts, Pmax){
+  // คืนจุด (M, P) เฉพาะช่วง P >= 0 โดยแทรกจุดตัดแกน P = 0 และลากปิดด้านบนถึง (0, Pmax)
+  const out = [];
+  for (let i = 0; i < pts.length; i++){
+    const p = pts[i];
+    if (i > 0){
+      const prev = pts[i - 1];
+      if ((prev.phiPn < 0 && p.phiPn >= 0) || (prev.phiPn >= 0 && p.phiPn < 0)){
+        const t = (0 - prev.phiPn) / (p.phiPn - prev.phiPn);
+        out.push({ M: Math.max(0, prev.phiMn + t * (p.phiMn - prev.phiMn)), P: 0 });
+      }
+    }
+    if (p.phiPn >= 0){
+      out.push({ M: Math.max(0, p.phiMn), P: p.phiPn });
+    }
+  }
+  if (out.length){
+    out.push({ M: 0, P: Pmax });
+  }
+  return out;
+}
+
+function drawInteractionSVG(inp, res){
+  const wrap = document.getElementById('chartWrap');
+  if (!wrap) return;
+  const curveX = clipCurvePositiveP(curve(inp, 'x'), res.section.Pmax);
+  const curveY = clipCurvePositiveP(curve(inp, 'y'), res.section.Pmax);
+
+  let maxM = 1;
+  let maxP = res.section.Pmax;
+  curveX.forEach(function(pt){ if (pt.M > maxM) maxM = pt.M; if (pt.P > maxP) maxP = pt.P; });
+  curveY.forEach(function(pt){ if (pt.M > maxM) maxM = pt.M; if (pt.P > maxP) maxP = pt.P; });
+  res.cases.forEach(function(c){
+    if (isNum(c.Pu) && c.Pu > maxP) maxP = c.Pu;
+    if (isNum(c.x.Mc) && c.x.Mc > maxM) maxM = c.x.Mc;
+    if (isNum(c.y.Mc) && c.y.Mc > maxM) maxM = c.y.Mc;
+  });
+
+  const stepM = niceStep(maxM * 1.12, 6);
+  const stepP = niceStep(maxP * 1.12, 6);
+  const axisMaxM = Math.ceil((maxM * 1.08) / stepM) * stepM;
+  const axisMaxP = Math.ceil((maxP * 1.08) / stepP) * stepP;
+
+  const W = 680, H = 430;
+  const padL = 68, padR = 24, padT = 44, padB = 56;
+  const pw = W - padL - padR;
+  const ph = H - padT - padB;
+  const sx = function(m){ return padL + (m / axisMaxM) * pw; };
+  const sy = function(p){ return padT + ph - (p / axisMaxP) * ph; };
+
+  let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="กราฟความสัมพันธ์แรงอัดและโมเมนต์แกน x และแกน y">';
+  svg += '<rect x="' + padL + '" y="' + padT + '" width="' + pw + '" height="' + ph + '" fill="var(--card)" stroke="var(--line)" stroke-width="1"/>';
+
+  // เส้นตารางแนวตั้ง (φMn)
+  for (let mv = 0; mv <= axisMaxM + stepM * 1e-6; mv += stepM){
+    const x = sx(mv);
+    svg += '<line x1="' + x.toFixed(1) + '" y1="' + padT + '" x2="' + x.toFixed(1) + '" y2="' + (padT + ph) + '" stroke="var(--line)" stroke-width="' + (mv === 0 ? 1.5 : 0.9) + '"/>';
+    svg += '<text x="' + x.toFixed(1) + '" y="' + (padT + ph + 18) + '" text-anchor="middle" fill="var(--dim)" font-size="12">' + fmtClean(mv, 1) + '</text>';
+  }
+  // เส้นตารางแนวนอน (φPn)
+  for (let pv = 0; pv <= axisMaxP + stepP * 1e-6; pv += stepP){
+    const y = sy(pv);
+    svg += '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (padL + pw) + '" y2="' + y.toFixed(1) + '" stroke="var(--line)" stroke-width="' + (pv === 0 ? 1.5 : 0.9) + '"/>';
+    svg += '<text x="' + (padL - 8) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="end" fill="var(--dim)" font-size="12">' + fmtClean(pv, 0) + '</text>';
+  }
+
+  // เส้นแกนหลัก
+  svg += '<line x1="' + padL + '" y1="' + padT + '" x2="' + padL + '" y2="' + (padT + ph) + '" stroke="var(--ink)" stroke-width="1.6"/>';
+  svg += '<line x1="' + padL + '" y1="' + (padT + ph) + '" x2="' + (padL + pw) + '" y2="' + (padT + ph) + '" stroke="var(--ink)" stroke-width="1.6"/>';
+
+  // เส้นประแนวนอน φPn,max
+  const yMax = sy(res.section.Pmax);
+  svg += '<line x1="' + padL + '" y1="' + yMax.toFixed(1) + '" x2="' + (padL + pw) + '" y2="' + yMax.toFixed(1) + '" stroke="var(--dim)" stroke-width="1.5" stroke-dasharray="7,5"/>';
+  svg += '<text x="' + (padL + pw - 4) + '" y="' + (yMax - 6).toFixed(1) + '" text-anchor="end" fill="var(--dim)" font-size="12" font-weight="600">φPn,max = ' + fmt(res.section.Pmax) + ' ตัน</text>';
+
+  // เส้นกราฟแกน x (น้ำเงิน) และแกน y (แดง)
+  function polyPath(arr){
+    return arr.map(function(pt, i){
+      return (i === 0 ? 'M' : 'L') + sx(pt.M).toFixed(1) + ',' + sy(pt.P).toFixed(1);
+    }).join(' ');
+  }
+  if (curveX.length){
+    svg += '<path d="' + polyPath(curveX) + '" fill="none" stroke="var(--ax-x)" stroke-width="2.6" stroke-linejoin="round"/>';
+  }
+  if (curveY.length){
+    svg += '<path d="' + polyPath(curveY) + '" fill="none" stroke="var(--ax-y)" stroke-width="2.6" stroke-linejoin="round"/>';
+  }
+
+  // จุดแรงแต่ละกรณี
+  res.cases.forEach(function(c, idx){
+    const num = String(idx + 1);
+    const py = sy(Math.max(0, c.Pu));
+    if (isNum(c.x.Mc)){
+      const px = sx(Math.max(0, c.x.Mc));
+      svg += '<circle cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="5" fill="var(--ax-x)" stroke="var(--card)" stroke-width="1.5"/>';
+      svg += '<text x="' + (px + 7).toFixed(1) + '" y="' + (py - 5).toFixed(1) + '" fill="var(--ax-x)" font-size="12" font-weight="700">' + num + '</text>';
+    }
+    if (isNum(c.y.Mc)){
+      const px = sx(Math.max(0, c.y.Mc));
+      // สี่เหลี่ยมข้าวหลามตัดสีแดง เพื่อแยกง่ายแม้พิมพ์ขาวดำ
+      svg += '<polygon points="' + px.toFixed(1) + ',' + (py - 5.5).toFixed(1) + ' ' + (px + 5.5).toFixed(1) + ',' + py.toFixed(1) + ' ' + px.toFixed(1) + ',' + (py + 5.5).toFixed(1) + ' ' + (px - 5.5).toFixed(1) + ',' + py.toFixed(1) + '" fill="var(--ax-y)" stroke="var(--card)" stroke-width="1.4"/>';
+      const dxOff = (isNum(c.x.Mc) && Math.abs(sx(c.x.Mc) - px) < 16) ? 14 : 7;
+      svg += '<text x="' + (px + dxOff).toFixed(1) + '" y="' + (py + 13).toFixed(1) + '" fill="var(--ax-y)" font-size="12" font-weight="700">' + num + '</text>';
+    }
+  });
+
+  // ชื่อแกน
+  svg += '<text x="' + (padL + pw / 2) + '" y="' + (H - 12) + '" text-anchor="middle" fill="var(--ink)" font-size="13.5" font-weight="700">φMn (ตัน-ม.)</text>';
+  svg += '<text x="18" y="' + (padT + ph / 2) + '" text-anchor="middle" fill="var(--ink)" font-size="13.5" font-weight="700" transform="rotate(-90 18 ' + (padT + ph / 2) + ')">φPn (ตัน)</text>';
+
+  // คำอธิบายสัญลักษณ์ (Legend ด้านบน)
+  const ly = 20;
+  svg += '<line x1="' + padL + '" y1="' + ly + '" x2="' + (padL + 24) + '" y2="' + ly + '" stroke="var(--ax-x)" stroke-width="2.8"/>';
+  svg += '<circle cx="' + (padL + 12) + '" cy="' + ly + '" r="4" fill="var(--ax-x)"/>';
+  svg += '<text x="' + (padL + 30) + '" y="' + (ly + 4) + '" fill="var(--ink)" font-size="12.5" font-weight="600">แกน x และจุด (Mux, Pu)</text>';
+
+  const lx2 = padL + 215;
+  svg += '<line x1="' + lx2 + '" y1="' + ly + '" x2="' + (lx2 + 24) + '" y2="' + ly + '" stroke="var(--ax-y)" stroke-width="2.8"/>';
+  svg += '<polygon points="' + (lx2 + 12) + ',' + (ly - 4.5) + ' ' + (lx2 + 16.5) + ',' + ly + ' ' + (lx2 + 12) + ',' + (ly + 4.5) + ' ' + (lx2 + 7.5) + ',' + ly + '" fill="var(--ax-y)"/>';
+  svg += '<text x="' + (lx2 + 30) + '" y="' + (ly + 4) + '" fill="var(--ink)" font-size="12.5" font-weight="600">แกน y และจุด (Muy, Pu)</text>';
+
+  const lx3 = padL + 435;
+  svg += '<line x1="' + lx3 + '" y1="' + ly + '" x2="' + (lx3 + 24) + '" y2="' + ly + '" stroke="var(--dim)" stroke-width="1.6" stroke-dasharray="6,4"/>';
+  svg += '<text x="' + (lx3 + 30) + '" y="' + (ly + 4) + '" fill="var(--ink)" font-size="12.5">เส้นจำกัด φPn,max</text>';
+
+  svg += '</svg>';
+  wrap.innerHTML = svg;
+}
+
+/* ---------- สร้างตารางสรุปทุกกรณี ---------- */
+function badgeHTML(type, text){
+  return '<span class="badge ' + type + '">' + esc(text) + '</span>';
+}
+
+function renderSummary(inp, res){
+  const critBox = document.getElementById('critSummary');
+  const sumWrap = document.getElementById('summaryWrap');
+  const statusBar = document.getElementById('statusbar');
+
+  const nTotal = res.cases.length;
+  const nFail  = res.cases.filter(function(c){ return !c.pass; }).length;
+  const nWarn  = res.cases.filter(function(c){ return c.pass && c.status === 'ตรวจเพิ่ม'; }).length;
+  const critCase = (res.critical >= 0 && res.cases[res.critical]) ? res.cases[res.critical] : null;
+  const critLabel = critCase
+    ? ('กรณีที่ ' + (res.critical + 1) + ' (' + (critCase.name || 'ไม่ระบุชื่อ') + ') · อัตราส่วน ' + (isNum(critCase.ratio) ? fmt(critCase.ratio) : 'คำนวณไม่ได้'))
+    : '–';
+
+  // แถบสถานะด้านบน
+  if (statusBar){
+    let cls = 'ok', msg = '✓ ผ่านทั้งหมด (' + nTotal + ' กรณี)';
+    if (nFail > 0){
+      cls = 'bad';
+      msg = '✗ ไม่ผ่าน ' + nFail + ' กรณี (จาก ' + nTotal + ' กรณี)';
+    } else if (nWarn > 0){
+      cls = 'warn';
+      msg = '⚠ ผ่านเบื้องต้น · ตรวจเพิ่ม ' + nWarn + ' กรณี (δs > 1.5)';
+    }
+    statusBar.className = 'noprint ' + cls;
+    statusBar.innerHTML = '<span>' + esc(msg) + '</span><small>กรณีวิกฤต: ' + esc(critLabel) + '</small>';
+  }
+
+  // แถบสรุปกรณีวิกฤต
+  if (critBox){
+    const cls = nFail > 0 ? 'bad' : (nWarn > 0 ? 'warn' : '');
+    let rhoWarn = '';
+    if (!res.section.rhoOk){
+      rhoWarn = ' · อัตราส่วนเหล็กยืน ρ = ' + fmt(res.section.rho * 100) + '% อยู่นอกช่วง 1%–8%';
+    }
+    critBox.innerHTML =
+      '<div class="critbar ' + cls + '">' +
+        '<span>กรณีวิกฤต: ' + esc(critLabel) + esc(rhoWarn) + '</span>' +
+        badgeHTML(nFail > 0 ? 'fail' : (nWarn > 0 ? 'warn' : 'pass'),
+          nFail > 0 ? ('ไม่ผ่าน ' + nFail + '/' + nTotal + ' กรณี') : (nWarn > 0 ? 'ตรวจเพิ่ม (δs > 1.5)' : 'ผ่านทุกกรณี')) +
+      '</div>';
+  }
+
+  // ตารางสรุปทุกกรณี
+  let html = '<table class="sumtbl"><thead><tr>' +
+    '<th>#</th><th class="l">กรณี</th><th>Pu<br>(ตัน)</th><th>Mcx<br>(ตัน-ม.)</th><th>Mcy<br>(ตัน-ม.)</th>' +
+    '<th>φMnx<br>(ตัน-ม.)</th><th>φMny<br>(ตัน-ม.)</th><th class="c">วิธี 2 แกน</th><th>อัตราส่วน</th><th class="c">สถานะ</th>' +
+    '</tr></thead><tbody>';
+
+  res.cases.forEach(function(c, i){
+    const isCrit = (i === res.critical);
+    const methodTxt = c.biax.method === 'reciprocal' ? 'Reciprocal Load' : 'Load Contour';
+    const bType = !c.pass ? 'fail' : (c.status === 'ตรวจเพิ่ม' ? 'warn' : 'pass');
+    const stTxt = !c.pass ? '✗ ไม่ผ่าน' : (c.status === 'ตรวจเพิ่ม' ? '⚠ ตรวจเพิ่ม' : '✓ ผ่าน');
+    html += '<tr class="' + (isCrit ? 'crit' : '') + '" data-cidx="' + i + '" title="คลิกเพื่อดูขั้นตอนการคำนวณของกรณีนี้">' +
+      '<td class="c">' + (i + 1) + '</td>' +
+      '<td class="l">' + esc(c.name || ('กรณี ' + (i + 1))) + (isCrit ? ' <span class="badge info">★ วิกฤต</span>' : '') + '</td>' +
+      '<td>' + fmt(c.Pu) + '</td>' +
+      '<td>' + fmt(c.x.Mc) + '</td>' +
+      '<td>' + fmt(c.y.Mc) + '</td>' +
+      '<td>' + fmt(c.x.phiMn) + '</td>' +
+      '<td>' + fmt(c.y.phiMn) + '</td>' +
+      '<td class="c">' + esc(methodTxt) + '</td>' +
+      '<td><b>' + (isNum(c.ratio) ? fmt(c.ratio) : '–') + '</b></td>' +
+      '<td class="c">' + badgeHTML(bType, stTxt) + '</td>' +
+      '</tr>';
+  });
+  html += '</tbody></table>';
+  sumWrap.innerHTML = html;
+
+  sumWrap.querySelectorAll('tbody tr').forEach(function(tr){
+    tr.addEventListener('click', function(){
+      selectedCaseIdx = Number(tr.dataset.cidx);
+      renderSteps(inp, res);
+      const sc = document.getElementById('stepsCard');
+      if (sc) sc.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+}
+
+/* ---------- สร้างตารางขั้นตอนทีละขั้น ---------- */
+function stepRow(code, item, formula, sub, val, unit, chkHTML, aci, rowCls){
+  return '<tr class="' + (rowCls || '') + '">' +
+    '<td class="c">' + esc(code) + '</td>' +
+    '<td class="l">' + esc(item) + '</td>' +
+    '<td class="fm">' + esc(formula) + '</td>' +
+    '<td class="fm">' + esc(sub) + '</td>' +
+    '<td><b>' + esc(val) + '</b></td>' +
+    '<td class="c">' + esc(unit) + '</td>' +
+    '<td class="c">' + chkHTML + '</td>' +
+    '<td class="c">' + esc(aci || '–') + '</td>' +
+    '</tr>';
+}
+
+function buildAxisSteps(inp, res, cObj, cRes, axis){
+  const sec = res.section;
+  const ax  = inp.axes[axis];
+  const cm  = cObj[axis] || {};
+  const r   = cRes[axis];
+  const D   = axis === 'x' ? inp.h : inp.b;
+  const W   = axis === 'x' ? inp.b : inp.h;
+  const Pu  = cRes.Pu;
+  const rows = [];
+
+  if (r.frame === 'nonsway'){
+    const Q = optNum(ax.Q);
+    const qOk = (Q === null) ? null : (Q <= 0.05);
+    rows.push(stepRow(
+      '1', 'ดัชนีเสถียรภาพชั้น Q', 'Q ≤ 0.05 (ถ้ากรอก)',
+      Q === null ? 'ไม่ได้กรอกค่า Q' : ('Q = ' + fmtClean(Q, 4) + ' เทียบ 0.05'),
+      Q === null ? '–' : fmtClean(Q, 4), '–',
+      Q === null ? '–' : badgeHTML(qOk ? 'pass' : 'fail', qOk ? 'ผ่าน' : 'เป็นโครงเซ'),
+      '6.6.4.3', qOk === false ? 'failrow' : ''
+    ));
+
+    rows.push(stepRow(
+      '2', 'รัศมีไจเรชัน r', 'r = D / √12',
+      fmtClean(D) + ' / √12',
+      fmt(r.r), 'ซม.', '–', '6.2.5.2'
+    ));
+
+    rows.push(stepRow(
+      '3', 'อัตราส่วนความชะลูด kLu/r', 'k · Lu · 100 / r',
+      fmtClean(ax.k) + ' × ' + fmtClean(ax.Lu) + ' × 100 / ' + fmt(r.r),
+      fmt(r.kl), '–', '–', '6.2.5.1'
+    ));
+
+    const Mt = Number(cm.Mt) || 0, Mb = Number(cm.Mb) || 0;
+    const curvTxt = r.m < 0 ? 'โค้งทางเดียว' : (r.m > 0 ? 'โค้งสองทาง' : 'ปลายหนึ่งเป็น 0');
+    rows.push(stepRow(
+      '4', 'โมเมนต์ปลาย M2 และอัตราส่วน m', 'M2 = max(|Mบน|,|Mล่าง|), m = −(Mเล็ก/Mใหญ่)',
+      'Mบน=' + fmtClean(Mt) + ', Mล่าง=' + fmtClean(Mb) + ' → m = ' + fmt(r.m),
+      fmt(r.M2), 'ตัน-ม.', badgeHTML('info', curvTxt), '6.2.5.1'
+    ));
+
+    rows.push(stepRow(
+      '5', 'เกณฑ์ความชะลูดโครงไม่เซ', 'min(34 + 12m, 40)',
+      'min(34 + 12×(' + fmt(r.m) + '), 40)',
+      fmt(r.lim), '–', '–', '6.2.5.1(b)'
+    ));
+
+    rows.push(stepRow(
+      '6', 'จำแนกเสาสั้น / เสาชะลูด', 'kLu/r ≤ เกณฑ์ → เสาสั้น',
+      fmt(r.kl) + (r.short ? ' ≤ ' : ' > ') + fmt(r.lim),
+      r.short ? 'เสาสั้น' : 'เสาชะลูด', '–',
+      badgeHTML('info', r.short ? 'เสาสั้น (ไม่ขยาย)' : 'เสาชะลูด'),
+      '6.2.5.1(b)'
+    ));
+
+    rows.push(stepRow(
+      '7', 'โมเมนต์ความเฉื่อยรวม Ig', 'W · D³ / 12',
+      fmtClean(W) + ' × ' + fmtClean(D) + '³ / 12',
+      fmt(r.Ig), 'ซม.⁴', '–', '6.6.4.4.4'
+    ));
+
+    rows.push(stepRow(
+      '8', 'ความแกร่งดัดประสิทธิผล (EI)eff', '0.4 · Ec · Ig / (1 + βdns) / 1000',
+      '0.4×' + fmt(sec.Ec) + '×' + fmt(r.Ig) + ' / (1+' + fmtClean(inp.bdns) + ') / 1000',
+      fmt(r.EI), 'ตัน-ซม.²', '–', '6.6.4.4.4(a)'
+    ));
+
+    rows.push(stepRow(
+      '9', 'แรงโก่งเดาะวิกฤต Pc', 'π² · (EI)eff / (k · Lu · 100)²',
+      'π² × ' + fmt(r.EI) + ' / (' + fmtClean(ax.k) + '×' + fmtClean(ax.Lu * 100) + ')²',
+      fmt(r.Pc), 'ตัน', '–', '6.6.4.4.2'
+    ));
+
+    const bOk = Pu < 0.75 * r.Pc;
+    rows.push(stepRow(
+      '10', 'ตรวจการโก่งเดาะ Pu < 0.75Pc', 'Pu < 0.75 · Pc',
+      fmt(Pu) + (bOk ? ' < ' : ' ≥ ') + fmt(0.75 * r.Pc),
+      fmt(0.75 * r.Pc), 'ตัน',
+      badgeHTML(bOk ? 'pass' : 'fail', bOk ? 'ผ่าน' : 'เสาโก่งเดาะ'),
+      '6.6.4.5.2', bOk ? '' : 'failrow'
+    ));
+
+    rows.push(stepRow(
+      '11', 'โมเมนต์ขั้นต่ำ M2,min', 'Pu · (15 + 0.03·D·10) / 1000',
+      fmt(Pu) + ' × (15 + 0.03×' + fmtClean(D * 10) + ') / 1000',
+      fmt(r.M2min), 'ตัน-ม.', '–', '6.6.4.5.4'
+    ));
+
+    const cmSub = ax.transverse
+      ? 'มีแรงด้านข้างระหว่างปลาย → Cm = 1'
+      : (r.M2 < r.M2min ? ('M2 (' + fmt(r.M2) + ') < M2,min (' + fmt(r.M2min) + ') → Cm = 1') : ('0.6 − 0.4×(' + fmt(r.m) + ')'));
+    rows.push(stepRow(
+      '12', 'ตัวประกอบโมเมนต์ Cm', 'แรงกลาง หรือ M2<M2,min → 1, ไม่งั้น 0.6−0.4m',
+      cmSub, fmt(r.Cm), '–', '–', '6.6.4.5.3'
+    ));
+
+    const dSub = r.short
+      ? 'เสาสั้น → δ = 1.000'
+      : (r.delta === null ? 'Pu ≥ 0.75Pc → คำนวณไม่ได้' : ('max(1, ' + fmt(r.Cm) + ' / (1 − ' + fmt(Pu) + '/' + fmt(0.75 * r.Pc) + '))'));
+    rows.push(stepRow(
+      '13', 'ตัวคูณขยายโมเมนต์ δ', 'เสาสั้น=1, ไม่งั้น max(1, Cm/(1−Pu/0.75Pc))',
+      dSub, r.delta === null ? 'คำนวณไม่ได้' : fmt(r.delta, 3), '–',
+      r.delta === null ? badgeHTML('fail', 'คำนวณไม่ได้') : '–',
+      '6.6.4.5.2', r.delta === null ? 'failrow' : ''
+    ));
+
+    rows.push(stepRow(
+      '14', 'โมเมนต์ก่อนขยาย M', 'เสาสั้น=M2, เสาชะลูด=max(M2, M2,min)',
+      r.short ? ('เสาสั้น → M2 = ' + fmt(r.M2)) : ('max(' + fmt(r.M2) + ', ' + fmt(r.M2min) + ')'),
+      fmt(r.M), 'ตัน-ม.', '–', '6.6.4.5.4'
+    ));
+
+    rows.push(stepRow(
+      '15', 'โมเมนต์ออกแบบหลังขยาย Mc', 'δ · M',
+      r.delta === null ? '–' : (fmt(r.delta, 3) + ' × ' + fmt(r.M)),
+      fmt(r.Mc), 'ตัน-ม.', '–', '6.6.4.5.1'
+    ));
+
+    const r14Ok = (r.r14 !== null && r.r14 <= 1.4);
+    rows.push(stepRow(
+      '16', 'ตรวจสัดส่วนขยายโมเมนต์ Mc/M ≤ 1.4', 'Mc / M ≤ 1.4 (ถ้า M=0 ใช้ 1)',
+      r.r14 === null ? '–' : (r.M === 0 ? 'M = 0 → ใช้ 1.00' : (fmt(r.Mc) + ' / ' + fmt(r.M))),
+      fmt(r.r14), '–',
+      badgeHTML(r14Ok ? 'pass' : 'fail', r14Ok ? 'ผ่าน' : 'ไม่ผ่าน'),
+      '6.2.5.3', r14Ok ? '' : 'failrow'
+    ));
+
+    const pmaxOk = Pu <= sec.Pmax;
+    rows.push(stepRow(
+      '17', 'ตรวจแรงอัดสูงสุด Pu ≤ φPn,max', 'Pu ≤ φPn,max',
+      fmt(Pu) + (pmaxOk ? ' ≤ ' : ' > ') + fmt(sec.Pmax),
+      fmt(Pu), 'ตัน',
+      badgeHTML(pmaxOk ? 'pass' : 'fail', pmaxOk ? 'ผ่าน' : 'ไม่ผ่าน'),
+      '22.4.2.1', pmaxOk ? '' : 'failrow'
+    ));
+
+    rows.push(stepRow(
+      '18', 'กำลังดัดออกแบบ φMn ที่ Pu', 'สมดุลความเครียด + φ (21.2.2, 21.2.2.3)',
+      pmaxOk ? ('หาแกนสะเทิน c ที่ φPn(c) = ' + fmt(Pu) + ' ตัน') : 'Pu > φPn,max → 0',
+      fmt(r.phiMn), 'ตัน-ม.', '–', '22.4, 21.2.2, 21.2.2.3'
+    ));
+
+    const urOk = (r.ur !== null && r.ur <= 1 && pmaxOk);
+    rows.push(stepRow(
+      '19', 'ตรวจกำลังดัดแกนเดี่ยว Mc/φMn ≤ 1', 'Mc / φMn ≤ 1',
+      (r.Mc === null || !(r.phiMn > 0)) ? '–' : (fmt(r.Mc) + ' / ' + fmt(r.phiMn)),
+      fmt(r.ur), '–',
+      badgeHTML(urOk ? 'pass' : 'fail', urOk ? 'ผ่าน' : 'ไม่ผ่าน'),
+      '22.4', urOk ? '' : 'failrow'
+    ));
+
+    return rows.join('');
+  }
+
+  // โครงเซ (sway) — ขั้น 1 ถึง 13
+  const lowStory = r.klStory <= 22;
+  rows.push(stepRow(
+    '1', 'ความชะลูดของชั้น kLu/r', 'r = D/√12, k·Lu·100/r เทียบ 22',
+    'r = ' + fmt(r.r) + ' ซม., ' + fmtClean(ax.k) + '×' + fmtClean(ax.Lu * 100) + '/' + fmt(r.r),
+    fmt(r.klStory), '–',
+    badgeHTML('info', lowStory ? '≤ 22 ไม่ต้องคิดก็ได้ (คิดเผื่อไว้)' : '> 22 คิดผลโครงเซ'),
+    '6.2.5.1(a)'
+  ));
+
+  const SPcCustom = optNum(cm.SPc);
+  const spcSub = SPcCustom !== null
+    ? ('ค่า ΣPc ที่กรอกเอง = ' + fmt(SPcCustom))
+    : ('n=' + fmtInt(ax.nCols) + ', Ig=' + fmt(r.Ig, 0) + ', βds=' + fmtClean(ax.bds) + ', kLu=' + fmtClean(ax.k * ax.Lu * 100));
+  rows.push(stepRow(
+    '2', 'ผลรวมแรงวิกฤตของชั้น ΣPc', 'n·π²·[0.4EcIg/(1+βds)/1000]/(kLu·100)²',
+    spcSub, fmt(r.SPc), 'ตัน', '–', '6.6.4.6.2(b)'
+  ));
+
+  const dsCustom = optNum(cm.ds);
+  const SPu = optNum(cObj.SPu);
+  let dsSub, dsChk, dsCls = '';
+  if (dsCustom !== null){
+    dsSub = 'ใช้ค่า δs ที่กำหนดเอง = ' + fmt(dsCustom, 3);
+    dsChk = badgeHTML('info', 'กำหนดเอง');
+  } else if (SPu === null){
+    dsSub = 'ไม่ได้กรอก ΣPu → ใช้ δs = 1.000';
+    dsChk = badgeHTML('warn', 'ไม่ได้กรอก ΣPu ใช้ δs = 1');
+    dsCls = 'warnrow';
+  } else if (r.ds === null){
+    dsSub = 'ΣPu = ' + fmt(SPu) + ' ≥ 0.75ΣPc = ' + fmt(0.75 * r.SPc);
+    dsChk = badgeHTML('fail', 'ไม่ผ่าน: ชั้นไม่เสถียร');
+    dsCls = 'failrow';
+  } else {
+    dsSub = 'max(1, 1 / (1 − ' + fmt(SPu) + '/' + fmt(0.75 * r.SPc) + '))';
+    dsChk = badgeHTML('pass', 'ผ่าน');
+  }
+  rows.push(stepRow(
+    '3', 'ตัวคูณขยายโครงเซ δs', 'max(1, 1 / (1 − ΣPu/(0.75ΣPc)))',
+    dsSub, r.ds === null ? 'คำนวณไม่ได้' : fmt(r.ds, 3), '–', dsChk, '6.6.4.6.2', dsCls
+  ));
+
+  const Mt = Number(cm.Mt) || 0, Mb = Number(cm.Mb) || 0;
+  const Mst = Number(cm.Mst) || 0, Msb = Number(cm.Msb) || 0;
+  rows.push(stepRow(
+    '4', 'โมเมนต์ปลายหลังรวมเซ Mบน / Mล่าง', 'Mns + δs·Ms',
+    r.ds === null ? '–' : ('บน=' + fmtClean(Mt) + '+' + fmt(r.ds, 3) + '×(' + fmtClean(Mst) + '), ล่าง=' + fmtClean(Mb) + '+' + fmt(r.ds, 3) + '×(' + fmtClean(Msb) + ')'),
+    r.ds === null ? '–' : (fmt(r.Mtop) + ' / ' + fmt(r.Mbot)), 'ตัน-ม.', '–', '6.6.4.6.1'
+  ));
+
+  const curvTxtS = r.m === null ? '–' : (r.m < 0 ? 'โค้งทางเดียว' : (r.m > 0 ? 'โค้งสองทาง' : 'ปลายหนึ่งเป็น 0'));
+  rows.push(stepRow(
+    '5', 'โมเมนต์ปลายสูงสุด M2 และอัตราส่วน m', 'M2 = max(|Mบน|,|Mล่าง|), m = −(Mเล็ก/Mใหญ่)',
+    r.m === null ? '–' : ('M2 = ' + fmt(r.M2) + ', m = ' + fmt(r.m)),
+    fmt(r.M2), 'ตัน-ม.',
+    r.m === null ? '–' : badgeHTML('info', curvTxtS), '6.6.4.6.1'
+  ));
+
+  rows.push(stepRow(
+    '6', 'โมเมนต์ขั้นต่ำ M2,min', 'Pu · (15 + 0.03·D·10) / 1000',
+    fmt(Pu) + ' × (15 + 0.03×' + fmtClean(D * 10) + ') / 1000',
+    fmt(r.M2min), 'ตัน-ม.', '–', '6.6.4.5.4'
+  ));
+
+  rows.push(stepRow(
+    '7', 'ตัวประกอบโมเมนต์ Cm', 'M2 ≥ M2,min → 0.6 − 0.4m, ไม่งั้น 1',
+    r.Cm === null ? '–' : (r.M2 >= r.M2min ? ('0.6 − 0.4×(' + fmt(r.m) + ')') : ('M2 < M2,min → 1.00')),
+    fmt(r.Cm), '–', '–', '6.6.4.5.3'
+  ));
+
+  rows.push(stepRow(
+    '8', 'แรงวิกฤตของเสาต้นนี้ Pc (k = 1)', 'π²·[0.4EcIg/(1+βdns)/1000] / (Lu·100)²',
+    '(EI)eff = ' + fmt(r.EI) + ' ตัน-ซม.², Lu = ' + fmtClean(ax.Lu * 100) + ' ซม.',
+    fmt(r.Pc), 'ตัน', '–', '6.6.4.6.4, 6.6.4.4.2'
+  ));
+
+  const bOkS = Pu < 0.75 * r.Pc;
+  let dSubS, dChkS, dClsS = '';
+  if (!bOkS){
+    dSubS = 'Pu = ' + fmt(Pu) + ' ≥ 0.75Pc = ' + fmt(0.75 * r.Pc);
+    dChkS = badgeHTML('fail', 'ไม่ผ่าน: เสาโก่งเดาะ');
+    dClsS = 'failrow';
+  } else if (r.delta === null){
+    dSubS = 'คำนวณไม่ได้ (ชั้นไม่เสถียร)';
+    dChkS = badgeHTML('fail', 'คำนวณไม่ได้');
+    dClsS = 'failrow';
+  } else {
+    dSubS = 'max(1, ' + fmt(r.Cm) + ' / (1 − ' + fmt(Pu) + '/' + fmt(0.75 * r.Pc) + '))';
+    dChkS = badgeHTML('pass', 'ผ่าน');
+  }
+  rows.push(stepRow(
+    '9', 'ตัวคูณขยายตามลำเสา δ', 'Pu < 0.75Pc: max(1, Cm/(1−Pu/0.75Pc))',
+    dSubS, r.delta === null ? 'คำนวณไม่ได้' : fmt(r.delta, 3), '–', dChkS, '6.6.4.6.4, 6.6.4.5.2', dClsS
+  ));
+
+  rows.push(stepRow(
+    '10', 'โมเมนต์ออกแบบหลังขยาย Mc', 'δ · max(M2, M2,min)',
+    r.Mc === null ? '–' : (fmt(r.delta, 3) + ' × max(' + fmt(r.M2) + ', ' + fmt(r.M2min) + ')'),
+    fmt(r.Mc), 'ตัน-ม.', '–', '6.6.4.6.4'
+  ));
+
+  const r14OkS = (r.r14 !== null && r.r14 <= 1.4);
+  rows.push(stepRow(
+    '11', 'ตรวจ Mc / M ลำดับแรก ≤ 1.4', 'M1st = max(|Mns+Ms|บน, |Mns+Ms|ล่าง, M2,min)',
+    'M1st = ' + fmt(r.M1st) + (r.r14 === null ? '' : (', ' + fmt(r.Mc) + ' / ' + fmt(r.M1st))),
+    fmt(r.r14), '–',
+    badgeHTML(r14OkS ? 'pass' : 'fail', r14OkS ? 'ผ่าน' : 'ไม่ผ่าน'),
+    '6.2.5.3', r14OkS ? '' : 'failrow'
+  ));
+
+  const pmaxOkS = Pu <= sec.Pmax;
+  rows.push(stepRow(
+    '12a', 'ตรวจแรงอัดสูงสุด Pu ≤ φPn,max', 'Pu ≤ φPn,max',
+    fmt(Pu) + (pmaxOkS ? ' ≤ ' : ' > ') + fmt(sec.Pmax),
+    fmt(Pu), 'ตัน',
+    badgeHTML(pmaxOkS ? 'pass' : 'fail', pmaxOkS ? 'ผ่าน' : 'ไม่ผ่าน'),
+    '22.4.2.1', pmaxOkS ? '' : 'failrow'
+  ));
+
+  rows.push(stepRow(
+    '12b', 'กำลังดัดออกแบบ φMn ที่ Pu', 'สมดุลความเครียด + φ (21.2.2, 21.2.2.3)',
+    pmaxOkS ? ('หาแกนสะเทิน c ที่ φPn(c) = ' + fmt(Pu) + ' ตัน') : 'Pu > φPn,max → 0',
+    fmt(r.phiMn), 'ตัน-ม.', '–', '22.4, 21.2.2, 21.2.2.3'
+  ));
+
+  const urOkS = (r.ur !== null && r.ur <= 1 && pmaxOkS);
+  rows.push(stepRow(
+    '12c', 'ตรวจกำลังดัดแกนเดี่ยว Mc/φMn ≤ 1', 'Mc / φMn ≤ 1',
+    (r.Mc === null || !(r.phiMn > 0)) ? '–' : (fmt(r.Mc) + ' / ' + fmt(r.phiMn)),
+    fmt(r.ur), '–',
+    badgeHTML(urOkS ? 'pass' : 'fail', urOkS ? 'ผ่าน' : 'ไม่ผ่าน'),
+    '22.4', urOkS ? '' : 'failrow'
+  ));
+
+  const dsWarn = (r.ds !== null && r.ds > 1.5);
+  rows.push(stepRow(
+    '13', 'ตรวจเกณฑ์แนะนำ δs ≤ 1.5', 'ถ้า δs > 1.5 ควรวิเคราะห์ P-Delta',
+    r.ds === null ? '–' : ('δs = ' + fmt(r.ds, 3) + (dsWarn ? ' > 1.500' : ' ≤ 1.500')),
+    r.ds === null ? '–' : fmt(r.ds, 3), '–',
+    r.ds === null ? '–' : badgeHTML(dsWarn ? 'warn' : 'pass', dsWarn ? 'ตรวจเพิ่ม: δs > 1.5 ควรวิเคราะห์ P-Delta' : 'ผ่าน'),
+    '6.6.4.6.2', dsWarn ? 'warnrow' : ''
+  ));
+
+  return rows.join('');
+}
+
+function renderSteps(inp, res){
+  const sel = document.getElementById('stepCaseSel');
+  const wrap = document.getElementById('stepsWrap');
+  const pTitle = document.getElementById('stepCasePrintTitle');
+  if (!sel || !wrap) return;
+
+  const activeIdx = (selectedCaseIdx !== null && selectedCaseIdx >= 0 && selectedCaseIdx < res.cases.length)
+    ? selectedCaseIdx
+    : (res.critical >= 0 ? res.critical : 0);
+
+  sel.innerHTML = res.cases.map(function(c, i){
+    const critTag = (i === res.critical) ? ' ★ วิกฤต' : '';
+    return '<option value="' + i + '"' + (i === activeIdx ? ' selected' : '') + '>กรณีที่ ' + (i + 1) + ': ' + esc(c.name || ('กรณี ' + (i + 1))) + critTag + '</option>';
+  }).join('');
+
+  const cObj = inp.cases[activeIdx];
+  const cRes = res.cases[activeIdx];
+  const sec  = res.section;
+  if (!cObj || !cRes){
+    wrap.innerHTML = '';
+    return;
+  }
+  if (pTitle){
+    pTitle.textContent = '— กรณีที่ ' + (activeIdx + 1) + ': ' + (cRes.name || '') + (activeIdx === res.critical ? ' (กรณีวิกฤต)' : '');
+  }
+
+  const ey = inp.fy / ES;
+  const Ab = Math.PI * Math.pow(inp.bar / 10, 2) / 4;
+
+  let html = '<table class="steptbl"><thead><tr>' +
+    '<th>ขั้น</th><th class="l">รายการ</th><th class="l">สูตร</th><th class="l">แทนค่า</th>' +
+    '<th>ผล</th><th>หน่วย</th><th>ผลตรวจ</th><th>ข้อ ACI</th>' +
+    '</tr></thead><tbody>';
+
+  // ส่วนที่ 1: ค่าของหน้าตัด
+  html += '<tr class="secrow"><td colspan="8">ส่วนที่ 1: คุณสมบัติหน้าตัดและวัสดุ</td></tr>';
+  html += stepRow('A1', 'โมดูลัสยืดหยุ่นคอนกรีต Ec', "15,100 · √f'c", '15,100 × √' + fmtClean(inp.fc), fmt(sec.Ec), 'ksc', '–', '19.2.2.1');
+  html += stepRow('A2', 'ความเครียดครากเหล็ก εy', 'fy / Es', fmtClean(inp.fy) + ' / 2,040,000', fmt(ey, 5), '–', '–', '–');
+  html += stepRow('A3', 'ตัวประกอบบล็อกแรงอัด β1', "0.85 − 0.05(f'c−280)/70 [0.65–0.85]", '0.85 − 0.05(' + fmtClean(inp.fc) + '−280)/70', fmt(sec.beta1), '–', '–', '22.2.2.4.3');
+  html += stepRow('A4', 'พื้นที่เหล็กยืน 1 เส้น Ab', 'π(Ø/10)² / 4', 'π(' + fmtClean(inp.bar / 10) + ')² / 4', fmt(Ab), 'ซม.²', '–', '–');
+  html += stepRow('A5', 'พื้นที่เหล็กยืนรวม As', 'Ab × (2nb + 2nh − 4)', fmt(Ab) + ' × ' + sec.nBars + ' เส้น', fmt(sec.As), 'ซม.²', '–', '–');
+  html += stepRow('A6', 'อัตราส่วนเหล็กยืน ρ', 'As / (b · h) ต้องอยู่ในช่วง 1%–8%', fmt(sec.As) + ' / (' + fmtClean(inp.b) + '×' + fmtClean(inp.h) + ')', fmt(sec.rho * 100) + '%', '%', badgeHTML(sec.rhoOk ? 'pass' : 'fail', sec.rhoOk ? 'ผ่าน (1%–8%)' : 'ไม่ผ่าน (ต้อง 1%–8%)'), '10.6.1.1', sec.rhoOk ? '' : 'failrow');
+  html += stepRow('A7', "ระยะศูนย์กลางเหล็กถึงผิว d'", 'ระยะหุ้ม + Øปลอก/10 + Øเหล็กยืน/20', fmtClean(inp.cover) + ' + ' + fmtClean(inp.tie / 10) + ' + ' + fmtClean(inp.bar / 20), fmt(sec.dp), 'ซม.', '–', '–');
+  html += stepRow('A8', 'พื้นที่หน้าตัดรวม Ag', 'b · h', fmtClean(inp.b) + ' × ' + fmtClean(inp.h), fmt(sec.Ag), 'ซม.²', '–', '–');
+  html += stepRow('A9', 'กำลังรับแรงอัดศูนย์กลาง Po', "[0.85f'c(Ag − As) + fy·As] / 1000", '[0.85×' + fmtClean(inp.fc) + '×(' + fmt(sec.Ag) + '−' + fmt(sec.As) + ') + ' + fmtClean(inp.fy) + '×' + fmt(sec.As) + ']/1000', fmt(sec.Po), 'ตัน', '–', '22.4.2.2');
+  html += stepRow('A10', 'กำลังรับแรงอัดออกแบบสูงสุด φPn,max', '0.80 × 0.65 × Po', '0.80 × 0.65 × ' + fmt(sec.Po), fmt(sec.Pmax), 'ตัน', '–', '22.4.2.1');
+  html += stepRow('A11', "ขอบเขตแรงอัด P01 (0.1f'cAg)", "0.1 · f'c · Ag / 1000", '0.1 × ' + fmtClean(inp.fc) + ' × ' + fmt(sec.Ag) + ' / 1000', fmt(sec.P01), 'ตัน', '–', '21.2.2.3');
+  html += stepRow('A12', 'แรงอัดสมดุล Pn,bal (แกน x / แกน y)', 'Pn ที่ cb = dt·0.003/(0.003+εy)', 'แกน x (dt=' + fmt(inp.h - sec.dp) + ') / แกน y (dt=' + fmt(inp.b - sec.dp) + ')', fmt(sec.PbalX) + ' / ' + fmt(sec.PbalY), 'ตัน', '–', '21.2.2.3');
+
+  // ส่วนที่ 2: แกน x
+  html += '<tr class="secrow"><td colspan="8">ส่วนที่ 2: แกน x — ' + (cRes.x.frame === 'sway' ? 'โครงเซ (Sway)' : 'โครงไม่เซ (Non-sway)') + ' · ความลึก D = h = ' + fmtClean(inp.h) + ' ซม., กว้าง W = b = ' + fmtClean(inp.b) + ' ซม.</td></tr>';
+  html += buildAxisSteps(inp, res, cObj, cRes, 'x');
+
+  // ส่วนที่ 3: แกน y
+  html += '<tr class="secrow ay"><td colspan="8">ส่วนที่ 3: แกน y — ' + (cRes.y.frame === 'sway' ? 'โครงเซ (Sway)' : 'โครงไม่เซ (Non-sway)') + ' · ความลึก D = b = ' + fmtClean(inp.b) + ' ซม., กว้าง W = h = ' + fmtClean(inp.h) + ' ซม.</td></tr>';
+  html += buildAxisSteps(inp, res, cObj, cRes, 'y');
+
+  // ส่วนที่ 4: ดัด 2 แกนพร้อมกัน (วิธี Bresler)
+  const bx = cRes.biax;
+  const bxOk = (bx.ratio !== null && bx.ratio <= 1);
+  html += '<tr class="secrow"><td colspan="8">ส่วนที่ 4: ตรวจสอบการดัด 2 แกนพร้อมกัน (วิธี Bresler)</td></tr>';
+  if (bx.method === 'reciprocal'){
+    html += stepRow('D1', 'เลือกวิธีตรวจสอบ 2 แกน', "เทียบ Pu กับ P01 = 0.1f'cAg", 'Pu = ' + fmt(cRes.Pu) + ' ≥ P01 = ' + fmt(sec.P01) + ' ตัน', 'Reciprocal Load', '–', badgeHTML('info', 'วิธีส่วนกลับกำลังรับแรงอัด'), 'Bresler');
+    html += stepRow('D2', 'กำลังรับแรงอัดศูนย์กลาง φPo', '0.65 · Po (ไม่ตัดที่ 0.80)', '0.65 × ' + fmt(sec.Po), fmt(bx.phiPo), 'ตัน', '–', 'Bresler');
+    const exTxt = (cRes.x.Mc !== null && cRes.Pu > 0) ? ('ex = Mux/Pu = ' + fmt(cRes.x.Mc) + '/' + fmt(cRes.Pu) + ' = ' + fmt(cRes.x.Mc / cRes.Pu, 4) + ' ม.' + (cRes.x.Mc === 0 ? ' (ใช้ φPo)' : '')) : '–';
+    const eyTxt = (cRes.y.Mc !== null && cRes.Pu > 0) ? ('ey = Muy/Pu = ' + fmt(cRes.y.Mc) + '/' + fmt(cRes.Pu) + ' = ' + fmt(cRes.y.Mc / cRes.Pu, 4) + ' ม.' + (cRes.y.Mc === 0 ? ' (ใช้ φPo)' : '')) : '–';
+    html += stepRow('D3', 'กำลังรับแรงอัดแกน x ไม่ตัด φPn,max (φPnx)', 'φPn บนเส้นแกน x ที่ φMn/φPn = ex', exTxt, fmt(bx.phiPnx), 'ตัน', '–', 'Bresler');
+    html += stepRow('D4', 'กำลังรับแรงอัดแกน y ไม่ตัด φPn,max (φPny)', 'φPn บนเส้นแกน y ที่ φMn/φPn = ey', eyTxt, fmt(bx.phiPny), 'ตัน', '–', 'Bresler');
+    html += stepRow('D5', 'กำลังรับแรงอัดร่วม 2 แกน φPni', '1 / (1/φPnx + 1/φPny − 1/φPo)',
+      (bx.phiPnx && bx.phiPny && bx.phiPo) ? ('1 / (1/' + fmt(bx.phiPnx) + ' + 1/' + fmt(bx.phiPny) + ' − 1/' + fmt(bx.phiPo) + ')') : '–',
+      fmt(bx.phiPni), 'ตัน', '–', 'Bresler');
+    html += stepRow('D6', 'อัตราส่วนใช้งาน 2 แกน Pu / φPni ≤ 1', 'Pu / φPni ≤ 1',
+      bx.phiPni ? (fmt(cRes.Pu) + ' / ' + fmt(bx.phiPni)) : 'คำนวณไม่ได้',
+      fmt(bx.ratio), '–',
+      badgeHTML(bxOk ? 'pass' : 'fail', bxOk ? 'ผ่าน' : 'ไม่ผ่าน'),
+      'Bresler', bxOk ? '' : 'failrow');
+  } else {
+    html += stepRow('D1', 'เลือกวิธีตรวจสอบ 2 แกน', "เทียบ Pu กับ P01 = 0.1f'cAg", 'Pu = ' + fmt(cRes.Pu) + ' < P01 = ' + fmt(sec.P01) + ' ตัน', 'Load Contour', '–', badgeHTML('info', 'วิธีเส้นชั้นกำลังเชิงเส้น'), 'Bresler');
+    const rxRatio = (cRes.x.Mc !== null && cRes.x.phiMn > 0) ? (cRes.x.Mc / cRes.x.phiMn) : null;
+    const ryRatio = (cRes.y.Mc !== null && cRes.y.phiMn > 0) ? (cRes.y.Mc / cRes.y.phiMn) : null;
+    html += stepRow('D2', 'สัดส่วนโมเมนต์แกน x', 'Mux / φMnx(Pu)', (cRes.x.Mc !== null && cRes.x.phiMn > 0) ? (fmt(cRes.x.Mc) + ' / ' + fmt(cRes.x.phiMn)) : '–', fmt(rxRatio), '–', '–', 'Bresler');
+    html += stepRow('D3', 'สัดส่วนโมเมนต์แกน y', 'Muy / φMny(Pu)', (cRes.y.Mc !== null && cRes.y.phiMn > 0) ? (fmt(cRes.y.Mc) + ' / ' + fmt(cRes.y.phiMn)) : '–', fmt(ryRatio), '–', '–', 'Bresler');
+    html += stepRow('D4', 'ผลรวมอัตราส่วน 2 แกน ≤ 1', 'Mux/φMnx + Muy/φMny ≤ 1',
+      (rxRatio !== null && ryRatio !== null) ? (fmt(rxRatio) + ' + ' + fmt(ryRatio)) : 'คำนวณไม่ได้',
+      fmt(bx.ratio), '–',
+      badgeHTML(bxOk ? 'pass' : 'fail', bxOk ? 'ผ่าน' : 'ไม่ผ่าน'),
+      'Bresler, 21.2.2.3', bxOk ? '' : 'failrow');
+  }
+
+  html += '</tbody></table>';
+  wrap.innerHTML = html;
+}
+
+/* ---------- ส่วนหัวและท้ายสำหรับพิมพ์ A4 ---------- */
+function renderPrintBlocks(inp, res){
+  const ph = document.getElementById('printHeader');
+  const pf = document.getElementById('printFooter');
+  if (ph){
+    const axDesc = function(name){
+      const a = inp.axes[name];
+      if (a.frame === 'nonsway'){
+        return 'โครงไม่เซ (Non-sway), Lu = ' + fmtClean(a.Lu) + ' ม., k = ' + fmtClean(a.k) +
+          (optNum(a.Q) !== null ? (', Q = ' + fmtClean(optNum(a.Q), 4)) : '') +
+          (a.transverse ? ', มีแรงระหว่างปลาย' : '');
+      }
+      return 'โครงเซ (Sway), Lu = ' + fmtClean(a.Lu) + ' ม., k = ' + fmtClean(a.k) +
+        ', จำนวนเสา n = ' + fmtInt(a.nCols) + ', βds = ' + fmtClean(a.bds);
+    };
+    const sec = res ? res.section : null;
+    ph.innerHTML =
+      '<div class="print-meta">' +
+        '<div><b>ชื่อโครงการ:</b> ' + esc(meta.proj || '................................................') + '</div>' +
+        '<div><b>ผู้คำนวณ:</b> ' + esc(meta.by || '................................................') + '</div>' +
+        '<div><b>เลขใบอนุญาต:</b> ' + esc(meta.lic || '................................................') + '</div>' +
+        '<div><b>มาตรฐานอ้างอิง:</b> ACI 318-25</div>' +
+      '</div>' +
+      '<table class="print-sec-tbl">' +
+        '<tr><th>คอนกรีต / เหล็ก</th><td>f\'c = ' + fmtClean(inp.fc) + ' ksc · fy = ' + fmtClean(inp.fy) + ' ksc · Es = 2,040,000 ksc · βdns = ' + fmtClean(inp.bdns) + '</td></tr>' +
+        '<tr><th>ขนาดหน้าตัด / เหล็กเสริม</th><td>b × h = ' + fmtClean(inp.b) + ' × ' + fmtClean(inp.h) + ' ซม. · หุ้ม ' + fmtClean(inp.cover) + ' ซม. · ปลอก Ø' + fmtClean(inp.tie, 0) + ' มม. · เหล็กยืน ' + (sec ? sec.nBars : (2 * inp.nb + 2 * inp.nh - 4)) + '-DB' + fmtClean(inp.bar, 0) + ' (nb=' + inp.nb + ', nh=' + inp.nh + ')' + (sec ? (' · As = ' + fmt(sec.As) + ' ซม.² · ρ = ' + fmt(sec.rho * 100) + '%') : '') + '</td></tr>' +
+        '<tr><th>เงื่อนไขแกน x</th><td>' + esc(axDesc('x')) + '</td></tr>' +
+        '<tr><th>เงื่อนไขแกน y</th><td>' + esc(axDesc('y')) + '</td></tr>' +
+      '</table>';
+  }
+  if (pf){
+    pf.innerHTML =
+      '<div class="print-sign"><div>' +
+        '<div class="sl"></div>' +
+        '<div>( ' + esc(meta.by || '............................................') + ' )</div>' +
+        '<div>ผู้คำนวณ / วิศวกรผู้ตรวจสอบ</div>' +
+        '<div>เลขใบอนุญาต ' + esc(meta.lic || '........................') + '</div>' +
+      '</div></div>';
+  }
+}
+
+/* ---------- สร้างการ์ดกรณีแรง (UI) ---------- */
+function renderCasesEditor(){
+  const list = document.getElementById('casesList');
+  if (!list) return;
+  const anySway = (state.axes.x.frame === 'sway' || state.axes.y.frame === 'sway');
+  const canDel = state.cases.length > 1;
+
+  function axisInputsHTML(c, idx, axName){
+    const isSway = state.axes[axName].frame === 'sway';
+    const cm = c[axName] || { Mt: 0, Mb: 0, Mst: 0, Msb: 0, SPc: null, ds: null };
+    const cls = axName === 'y' ? 'cmbox ay' : 'cmbox';
+    const tag = axName === 'x' ? 'แกน x' : 'แกน y';
+    const fTag = isSway ? 'โครงเซ' : 'โครงไม่เซ';
+    const mLblT = isSway ? 'Mns บน (ตัน-ม.)' : 'M บน (ตัน-ม.)';
+    const mLblB = isSway ? 'Mns ล่าง (ตัน-ม.)' : 'M ล่าง (ตัน-ม.)';
+
+    let h = '<div class="' + cls + '">' +
+      '<div class="cmtitle"><span>' + tag + ' (' + fTag + ')</span><span class="hint">เครื่องหมายเหมือนกัน = โค้งทางเดียว</span></div>' +
+      '<div class="mgrid">' +
+        '<div class="fgrp"><label>' + mLblT + '<input type="number" inputmode="decimal" step="any" data-ci="' + idx + '" data-ax="' + axName + '" data-k="Mt" value="' + esc(cm.Mt) + '"></label></div>' +
+        '<div class="fgrp"><label>' + mLblB + '<input type="number" inputmode="decimal" step="any" data-ci="' + idx + '" data-ax="' + axName + '" data-k="Mb" value="' + esc(cm.Mb) + '"></label></div>' +
+      '</div>';
+
+    if (isSway){
+      const spcVal = cm.SPc === null || cm.SPc === undefined ? '' : cm.SPc;
+      const dsVal  = cm.ds  === null || cm.ds  === undefined ? '' : cm.ds;
+      const openAdv = (spcVal !== '' || dsVal !== '') ? ' open' : '';
+      h += '<div class="mgrid" style="margin-top:8px">' +
+          '<div class="fgrp"><label>Ms บน (ตัน-ม.)<input type="number" inputmode="decimal" step="any" data-ci="' + idx + '" data-ax="' + axName + '" data-k="Mst" value="' + esc(cm.Mst) + '"></label></div>' +
+          '<div class="fgrp"><label>Ms ล่าง (ตัน-ม.)<input type="number" inputmode="decimal" step="any" data-ci="' + idx + '" data-ax="' + axName + '" data-k="Msb" value="' + esc(cm.Msb) + '"></label></div>' +
+        '</div>' +
+        '<details class="advopt"' + openAdv + '><summary>ตัวเลือกเพิ่มเติม (' + tag + ')</summary>' +
+          '<div class="mgrid" style="margin-top:6px">' +
+            '<div class="fgrp"><label>ΣPc กรอกเอง (ตัน)<input type="number" inputmode="decimal" step="any" min="0" placeholder="ว่าง = ค่าเริ่มต้น" data-ci="' + idx + '" data-ax="' + axName + '" data-k="SPc" value="' + esc(spcVal) + '"></label></div>' +
+            '<div class="fgrp"><label>δs กำหนดเอง<input type="number" inputmode="decimal" step="any" min="0" placeholder="เช่น P-Delta ใส่ 1" data-ci="' + idx + '" data-ax="' + axName + '" data-k="ds" value="' + esc(dsVal) + '"></label></div>' +
+          '</div>' +
+        '</details>';
+    }
+    h += '</div>';
+    return h;
+  }
+
+  let html = '';
+  state.cases.forEach(function(c, idx){
+    const spuVal = c.SPu === null || c.SPu === undefined ? '' : c.SPu;
+    html += '<div class="casecard" data-case="' + idx + '">' +
+      '<div class="casehead">' +
+        '<span class="cnum">กรณีที่ ' + (idx + 1) + '</span>' +
+        '<input type="text" aria-label="ชื่อกรณีที่ ' + (idx + 1) + '" data-ci="' + idx + '" data-ck="name" value="' + esc(c.name) + '" placeholder="ชื่อกรณีแรง">' +
+        '<button type="button" class="danger" data-del="' + idx + '"' + (canDel ? '' : ' disabled') + '>ลบ</button>' +
+      '</div>' +
+      '<div class="fgrid">' +
+        '<div class="fgrp"><label>แรงอัด Pu (ตัน, ≥ 0)<input type="number" inputmode="decimal" step="any" min="0" data-ci="' + idx + '" data-ck="Pu" value="' + esc(c.Pu) + '"></label></div>' +
+        (anySway ? ('<div class="fgrp"><label>ΣPu ของชั้น (ตัน, ว่างได้)<input type="number" inputmode="decimal" step="any" min="0" placeholder="ว่าง = ใช้ δs=1" data-ci="' + idx + '" data-ck="SPu" value="' + esc(spuVal) + '"></label></div>') : '') +
+      '</div>' +
+      '<div class="casemom">' +
+        axisInputsHTML(c, idx, 'x') +
+        axisInputsHTML(c, idx, 'y') +
+      '</div>' +
+    '</div>';
+  });
+  list.innerHTML = html;
+
+  list.querySelectorAll('input[data-ck]').forEach(function(el){
+    el.addEventListener('input', function(){
+      const i = Number(el.dataset.ci);
+      const k = el.dataset.ck;
+      if (!state.cases[i]) return;
+      if (k === 'name'){
+        state.cases[i].name = el.value;
+      } else if (k === 'Pu'){
+        state.cases[i].Pu = el.value === '' ? NaN : Number(el.value);
+      } else if (k === 'SPu'){
+        state.cases[i].SPu = el.value === '' ? null : Number(el.value);
+      }
+      saveState();
+      recalcAndRender();
+    });
+  });
+
+  list.querySelectorAll('input[data-ax]').forEach(function(el){
+    el.addEventListener('input', function(){
+      const i = Number(el.dataset.ci);
+      const ax = el.dataset.ax;
+      const k = el.dataset.k;
+      if (!state.cases[i] || !state.cases[i][ax]) return;
+      if (k === 'SPc' || k === 'ds'){
+        state.cases[i][ax][k] = el.value === '' ? null : Number(el.value);
+      } else {
+        state.cases[i][ax][k] = el.value === '' ? 0 : Number(el.value);
+      }
+      saveState();
+      recalcAndRender();
+    });
+  });
+
+  list.querySelectorAll('button[data-del]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      const i = Number(btn.dataset.del);
+      if (state.cases.length <= 1) return;
+      state.cases.splice(i, 1);
+      if (selectedCaseIdx === i) selectedCaseIdx = null;
+      else if (selectedCaseIdx !== null && selectedCaseIdx > i) selectedCaseIdx--;
+      saveState();
+      renderCasesEditor();
+      recalcAndRender();
+    });
+  });
+}
+
+/* ---------- ซิงก์ค่าฟอร์มส่วนวัสดุและแกน ---------- */
+function syncFormFromState(){
+  document.getElementById('pj_proj').value = meta.proj || '';
+  document.getElementById('pj_by').value   = meta.by   || '';
+  document.getElementById('pj_lic').value  = meta.lic  || '';
+
+  ['fc','fy','b','h','cover','tie','bar','nb','nh','bdns'].forEach(function(k){
+    const el = document.getElementById('in_' + k);
+    if (el) el.value = isNum(state[k]) ? state[k] : '';
+  });
+
+  ['x','y'].forEach(function(axName){
+    const a = state.axes[axName];
+    document.getElementById('ax_' + axName + '_frame').value = a.frame;
+    document.getElementById('ax_' + axName + '_Lu').value    = isNum(a.Lu) ? a.Lu : '';
+    document.getElementById('ax_' + axName + '_k').value     = isNum(a.k) ? a.k : '';
+    document.getElementById('ax_' + axName + '_Q').value     = (a.Q === null || a.Q === undefined) ? '' : a.Q;
+    document.getElementById('ax_' + axName + '_nCols').value = isNum(a.nCols) ? a.nCols : '';
+    document.getElementById('ax_' + axName + '_bds').value   = isNum(a.bds) ? a.bds : '';
+    document.getElementById('ax_' + axName + '_trans').checked = !!a.transverse;
+    updateAxisVisibility(axName);
+  });
+
+  renderCasesEditor();
+}
+
+function updateAxisVisibility(axName){
+  const isSway = state.axes[axName].frame === 'sway';
+  document.getElementById('ax_' + axName + '_Qwrap').style.display   = isSway ? 'none' : '';
+  document.getElementById('ax_' + axName + '_twrap').style.display   = isSway ? 'none' : '';
+  document.getElementById('ax_' + axName + '_nwrap').style.display   = isSway ? '' : 'none';
+  document.getElementById('ax_' + axName + '_bdswrap').style.display = isSway ? '' : 'none';
+  document.getElementById('ax_' + axName + '_khint').textContent     = isSway ? 'โครงเซแนะนำ 1.2' : 'โครงไม่เซแนะนำ 1.0';
+}
+
+/* ---------- คำนวณและอัปเดตผลทั้งหมด ---------- */
+function recalcAndRender(){
+  const nBarsEl = document.getElementById('out_nbars');
+  const secQuick = document.getElementById('secQuick');
+  const valMsg = document.getElementById('valMsg');
+  const statusBar = document.getElementById('statusbar');
+
+  const nBarsVal = (Number.isInteger(state.nb) && Number.isInteger(state.nh) && state.nb >= 2 && state.nh >= 2)
+    ? (2 * state.nb + 2 * state.nh - 4) : null;
+  if (nBarsEl) nBarsEl.value = nBarsVal !== null ? String(nBarsVal) : '–';
+
+  try {
+    drawSectionSVG(state);
+  } catch (e){
+    document.getElementById('secSvgWrap').innerHTML = '<div class="err">วาดรูปหน้าตัดไม่สำเร็จ</div>';
+  }
+
+  const errs = validateInput(state);
+  if (errs.length){
+    valMsg.innerHTML = '<div class="err">กรุณาตรวจสอบข้อมูลที่กรอก:<br>• ' + errs.map(esc).join('<br>• ') + '</div>';
+    if (secQuick){
+      secQuick.className = 'secstat bad';
+      secQuick.textContent = 'ข้อมูลหน้าตัดหรือเงื่อนไขยังไม่ครบ/ไม่ถูกต้อง';
+    }
+    if (statusBar){
+      statusBar.className = 'noprint bad';
+      statusBar.innerHTML = '<span>ข้อมูลไม่ครบหรือไม่ถูกต้อง ยังคำนวณไม่ได้</span><small>ตรวจสอบช่องที่แจ้งเตือน</small>';
+    }
+    document.getElementById('chartWrap').innerHTML = '<div class="banner">แก้ไขข้อมูลที่ผิดพลาดก่อนจึงจะแสดงกราฟได้</div>';
+    document.getElementById('critSummary').innerHTML = '';
+    document.getElementById('summaryWrap').innerHTML = '';
+    document.getElementById('stepsWrap').innerHTML = '';
+    renderPrintBlocks(state, null);
+    return;
+  }
+
+  valMsg.innerHTML = '';
+  try {
+    const res = compute(state);
+    const sec = res.section;
+    if (secQuick){
+      secQuick.className = 'secstat' + (sec.rhoOk ? '' : ' bad');
+      secQuick.innerHTML =
+        '<span><b>As</b> = ' + fmt(sec.As) + ' ซม.²</span>' +
+        '<span><b>ρ</b> = ' + fmt(sec.rho * 100) + '% ' + badgeHTML(sec.rhoOk ? 'pass' : 'fail', sec.rhoOk ? 'ผ่าน 1%–8%' : 'นอกช่วง 1%–8%') + '</span>' +
+        '<span><b>φPn,max</b> = ' + fmt(sec.Pmax) + ' ตัน</span>' +
+        '<span><b>0.1f\'cAg</b> = ' + fmt(sec.P01) + ' ตัน</span>';
+    }
+
+    drawInteractionSVG(state, res);
+    renderSummary(state, res);
+    renderSteps(state, res);
+    renderPrintBlocks(state, res);
+  } catch (e){
+    valMsg.innerHTML = '<div class="err">เกิดข้อผิดพลาดระหว่างคำนวณ กรุณากดคืนค่าตัวอย่างแล้วลองใหม่ <button type="button" onclick="location.reload()">ลองใหม่</button></div>';
+  }
+}
+
+/* ---------- ผูก Event ทั้งหมด ---------- */
+function bindEvents(){
+  ['proj','by','lic'].forEach(function(k){
+    const el = document.getElementById('pj_' + k);
+    if (!el) return;
+    el.addEventListener('input', function(){
+      meta[k] = el.value;
+      saveMeta();
+      renderPrintBlocks(state, validateInput(state).length ? null : compute(state));
+    });
+  });
+
+  ['fc','fy','b','h','cover','tie','bar','nb','nh','bdns'].forEach(function(k){
+    const el = document.getElementById('in_' + k);
+    if (!el) return;
+    el.addEventListener('input', function(){
+      state[k] = el.value === '' ? NaN : Number(el.value);
+      saveState();
+      recalcAndRender();
+    });
+  });
+
+  ['x','y'].forEach(function(axName){
+    document.getElementById('ax_' + axName + '_frame').addEventListener('change', function(e){
+      const prev = state.axes[axName].frame;
+      const next = e.target.value;
+      state.axes[axName].frame = next;
+      // ปรับ k แนะนำให้อัตโนมัติเฉพาะเมื่อยังเป็นค่าแนะนำเดิม
+      if (prev === 'nonsway' && next === 'sway' && state.axes[axName].k === 1.0){
+        state.axes[axName].k = 1.2;
+        document.getElementById('ax_' + axName + '_k').value = 1.2;
+      } else if (prev === 'sway' && next === 'nonsway' && state.axes[axName].k === 1.2){
+        state.axes[axName].k = 1.0;
+        document.getElementById('ax_' + axName + '_k').value = 1.0;
+      }
+      updateAxisVisibility(axName);
+      renderCasesEditor();
+      saveState();
+      recalcAndRender();
+    });
+
+    ['Lu','k','nCols','bds'].forEach(function(k){
+      document.getElementById('ax_' + axName + '_' + k).addEventListener('input', function(e){
+        state.axes[axName][k] = e.target.value === '' ? NaN : Number(e.target.value);
+        saveState();
+        recalcAndRender();
+      });
+    });
+
+    document.getElementById('ax_' + axName + '_Q').addEventListener('input', function(e){
+      state.axes[axName].Q = e.target.value === '' ? null : Number(e.target.value);
+      saveState();
+      recalcAndRender();
+    });
+
+    document.getElementById('ax_' + axName + '_trans').addEventListener('change', function(e){
+      state.axes[axName].transverse = !!e.target.checked;
+      saveState();
+      recalcAndRender();
+    });
+  });
+
+  document.getElementById('btnAddCase').addEventListener('click', function(){
+    const n = state.cases.length + 1;
+    state.cases.push({
+      name: 'กรณีที่ ' + n,
+      Pu: 100,
+      SPu: 500,
+      x: { Mt: 2, Mb: -2, Mst: 0, Msb: 0, SPc: null, ds: null },
+      y: { Mt: 2, Mb: -2, Mst: 0, Msb: 0, SPc: null, ds: null }
+    });
+    saveState();
+    renderCasesEditor();
+    recalcAndRender();
+  });
+
+  document.getElementById('btnReset').addEventListener('click', function(){
+    state = defaults();
+    selectedCaseIdx = null;
+    saveState();
+    syncFormFromState();
+    recalcAndRender();
+  });
+
+  document.getElementById('btnPrint').addEventListener('click', function(){
+    window.print();
+  });
+
+  document.getElementById('stepCaseSel').addEventListener('change', function(e){
+    selectedCaseIdx = Number(e.target.value);
+    if (!validateInput(state).length){
+      renderSteps(state, compute(state));
+    }
+  });
+
+  document.getElementById('statusbar').addEventListener('click', function(){
+    const target = document.getElementById('summaryCard') || document.body;
+    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  // ป้องกันการเลื่อนลูกกลิ้งเมาส์เปลี่ยนเลขในช่อง number โดยไม่ตั้งใจ
+  document.addEventListener('wheel', function(e){
+    const t = e.target;
+    if (t && t.tagName === 'INPUT' && t.type === 'number' && document.activeElement === t){
+      t.blur();
+    }
+  }, { passive: true });
+}
+
+/* ---------- เริ่มทำงาน ---------- */
+bindEvents();
+syncFormFromState();
+recalcAndRender();
+
+})();
+</script>
+</body>
+</html>
