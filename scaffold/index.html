@@ -649,7 +649,7 @@ const PARAMS = [
  {id:'jI',  label:'I ของตง (คำนวณอัตโนมัติ)', unit:'ซม.⁴', v:15.86},
  {id:'jAw', label:'พื้นที่เอว Aw ของตง (คำนวณอัตโนมัติ)', unit:'ซม.²', v:2.3},
  {id:'bs',  bsel:true, label:'ระยะห่างคานที่เลือกใช้ (= ช่วงตง)', unit:'ซม.', v:120, hint:'โปรแกรมใช้ตามความกว้างของเฟรมนั่งร้านชั้นบนสุดในภาพ ถ้าต้องการระยะอื่นให้เลือก "ระบุเอง" แล้วกรอกเป็น ซม. ภาพด้านหน้าจะเปลี่ยนตามระยะที่กรอก'},
- {id:'gap', gsel:true, label:'ระยะห่างนั่งร้าน (ช่องว่างระหว่างชุดนั่งร้าน)', unit:'ซม.', v:120, hint:'ระยะระหว่างคานของนั่งร้านสองชุดที่ตั้งเคียงกัน (วัดจากคานถึงคาน) ปกติเท่ากับความกว้างเฟรม ถ้าเว้นช่องว่างกว้างกว่านั้นให้เลือก "ระบุเอง" ระยะรับน้ำหนักของคานหลักจะเป็น (ความกว้างเฟรม + ระยะห่างนั่งร้าน) ÷ 2 และตงต้องรับช่วงที่ยาวกว่า'},
+ {id:'gap', gsel:true, label:'ระยะห่างนั่งร้าน (ช่องว่างระหว่างชุดนั่งร้าน)', unit:'ซม.', v:80, hint:'ระยะระหว่างคานของนั่งร้านสองชุดที่ตั้งเคียงกัน (วัดจากคานถึงคาน) ปกติเท่ากับความกว้างเฟรม ถ้าเว้นช่องว่างกว้างกว่านั้นให้เลือก "ระบุเอง" ระยะรับน้ำหนักของคานหลักจะเป็น (ความกว้างเฟรม + ระยะห่างนั่งร้าน) ÷ 2 และตงต้องรับช่วงที่ยาวกว่า'},
  {g:'4) คานหลักเหล็กกล่อง'},
  {selbox:'b'},
  {id:'bS',  label:'S ของคาน (คำนวณอัตโนมัติ)', unit:'ซม.³', v:22.32},
@@ -673,7 +673,7 @@ const LS_KEY='scaffold_calc_v1';
 const app=document.getElementById('app');
 let state={mode:'fix'};
 PARAMS.forEach(p=>{if(p.id)state[p.id]=p.v;});
-state.supMode='check';state.gapMode='auto';state.spP=3;state.spJ=3;state.spB=3;state.reac='on';
+state.supMode='check';state.gapMode='custom';state.spP=3;state.spJ=3;state.spB=3;state.reac='on';
 
 /* ===== ตัวเลือกไม้อัด (ค่าเป็นหน่วยนิ้ว ต่อกว้าง 1 ฟุต ลายเสี้ยนขนานช่วง) ===== */
 const IN3=16.387064, IN4=41.623144, IN2=6.4516, PSI=0.0703070;
@@ -790,8 +790,8 @@ function frameInfo(){
   const o=opts.find(x=>x[0]===state.legPos)||opts[0];
   return {rows,opts,o,frameCap,unknown:rows.length-known.length};
 }
-/* ความสูงเสา = U-head + เฟรมทุกชั้น + Jack base (จากภาพตัดขวาง) */
-function legLenMm(){const a=state.layers||[];if(!a.length)return NaN;return (Number(state.uh)||0)+(Number(state.jb)||0)+a.reduce((t,l)=>t+(Number(l.h)||0),0);}
+/* ความยาวโก่ง L = ความสูงเฟรมชั้นที่สูงที่สุด: ขาเฟรมถูกยึดด้วยคานขวางเฟรมและตะเกียบค้ำ (cross brace) ทุกชั้น · Jack base/U-head ยื่นไม่เกินช่วงปรับที่กำหนด */
+function legLenMm(){const a=state.layers||[];if(!a.length)return NaN;return a.reduce((t,l)=>Math.max(t,Number(l.h)||0),0);}
 /* ภาพประกอบ (SVG แบบย่อ ไม่ตามมาตราส่วน) */
 function frameSVG(h){
   const H=Math.max(24,Math.round(h/1219*60)),T=6,B=T+H;let g='';
@@ -889,7 +889,7 @@ function legPipeHTML(inp){
   let h=`<label for="legPipe" style="margin-top:8px;display:block;font-weight:600">ท่อเหล็กของเสา</label><div class="row"><select id="legPipe">${po}</select></div>`;
   if(state.legPipe==='custom')h+=`<label for="legShape" style="margin-top:8px;display:block;font-weight:600">รูปร่างหน้าตัด</label><div class="row"><select id="legShape"><option value="round" ${state.legShape==='round'?'selected':''}>ท่อกลม</option><option value="square" ${state.legShape==='square'?'selected':''}>ท่อเหลี่ยม (จัตุรัส)</option></select></div><div class="grid" style="margin-top:8px">${inp('pOD',state.legShape==='square'?'ขนาดด้านนอก B':'เส้นผ่านศูนย์กลางนอก D','มม.',state.pOD)}${inp('pT','ความหนาผนัง t','มม.',state.pT)}</div>`;
   const lm=legLenMm();
-  h+=`<div class="grid" style="margin-top:8px"><div class="field"><label for="legL">ความสูงเสา L ทั้งต้น (จากภาพตัดขวาง)</label><div class="row"><input id="legL" type="number" step="any" value="${Number.isFinite(state.legL)?state.legL:''}" readonly tabindex="-1"><span class="u">ซม.</span></div><div class="note">= U-head ${n(state.uh,0)} + เฟรมทุกชั้น ${n((lm||0)-(Number(state.uh)||0)-(Number(state.jb)||0),0)} + Jack base ${n(state.jb,0)} = ${n(lm,0)} มม. · แก้ที่ภาพตัดขวางด้านบน</div></div>${inp('legBr','จำนวนจุดยึดกลางเสา (ข้อเสือ/ค้ำยันเสริม) ระยะเท่า ๆ กัน','จุด',state.legBr||0)}</div><div class="note">ใช้กำลังคราก Fy ของเหล็กตัวเดียวกับที่กรอกในหัวข้อตงเหล็กกล่อง (${n(state.Fy,0)} กก./ซม.²)</div>
+  h+=`<div class="grid" style="margin-top:8px"><div class="field"><label for="legL">ความยาวโก่ง L = ความสูงเฟรม (มีตะเกียบค้ำทุกชั้น)</label><div class="row"><input id="legL" type="number" step="any" value="${Number.isFinite(state.legL)?state.legL:''}" readonly tabindex="-1"><span class="u">ซม.</span></div><div class="note">= ความสูงเฟรมชั้นที่สูงที่สุด ${n(lm,0)} มม. ขาเฟรมถูกยึดด้วยคานขวางเฟรมและตะเกียบค้ำทุกชั้น จึงไม่นับ U-head (${n(state.uh,0)} มม.) และ Jack base (${n(state.jb,0)} มม.) ซึ่งต้องยื่นอยู่ในช่วงปรับ 100–450 มม. · แก้ที่ภาพตัดขวางด้านบน</div></div>${inp('legBr','จำนวนจุดยึดกลางเสา (ข้อเสือ/ค้ำยันเสริม) ระยะเท่า ๆ กัน','จุด',state.legBr||0)}</div><div class="note">ใช้กำลังคราก Fy ของเหล็กตัวเดียวกับที่กรอกในหัวข้อตงเหล็กกล่อง (${n(state.Fy,0)} กก./ซม.²)</div>
   <label style="margin-top:8px;display:block;font-weight:600">ตัวประกอบความยาวยังผล K (เลือกตามรูปแบบการโก่งเดาะวิกฤตของเสา)</label>${pickerHTML('legKsel',KITEMS(),state.legKsel||'d')}
   ${state.legKsel==='custom'?`<div class="grid" style="margin-top:8px">${inp('legKc','ค่า K ที่กำหนดเอง','',state.legK)}</div>`:''}`;
   return h;
@@ -1269,7 +1269,7 @@ function devSetDefaults(){const snap=JSON.parse(JSON.stringify(state));try{local
 function devClearDefaults(){try{localStorage.removeItem(DEV_KEY);}catch(e){}alert('ล้างค่าเริ่มต้นที่ตั้งไว้แล้ว ปุ่ม คืนค่าเริ่มต้น จะกลับไปใช้ค่าของโปรแกรม');}
 function load(){try{const raw=localStorage.getItem(LS_KEY),s=JSON.parse(raw||'null');if(s)Object.assign(state,s);else{const d=devSnap();if(d)Object.assign(state,d);}}catch(e){}}
 function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(state));}catch(e){}}
-function resetAll(){$s('scheighttarget')._ready=false;$s('scheightstatus').textContent='';state.lsSel=undefined;state.lsSel=undefined;scDefaults(false);scBuildPanel();PARAMS.forEach(p=>{if(p.id)state[p.id]=p.v;});state.mode='fix';state.supMode='check';state.gapMode='auto';state.spP=3;state.spJ=3;state.spB=3;state.reac='on';state.bsMode=undefined;state.plyThk='apa58';state.plyStr='s2w';applyPly();initBox('j');initBox('b');applyBox('j');applyBox('b');Object.assign(state,{legMode:'frame',legH:1700,legW:1219,legPos:'leg',legPipe:'q3',legShape:'round',pOD:42.7,pT:2.3,legL:170,legK:1,legKsel:'d',legBr:0,legFy:2400,legDerate:true});devApply();applyLeg();save();build();}
+function resetAll(){$s('scheighttarget')._ready=false;$s('scheightstatus').textContent='';state.lsSel=undefined;state.lsSel=undefined;scDefaults(false);scBuildPanel();PARAMS.forEach(p=>{if(p.id)state[p.id]=p.v;});state.mode='fix';state.supMode='check';state.gapMode='custom';state.spP=3;state.spJ=3;state.spB=3;state.reac='on';state.bsMode=undefined;state.plyThk='apa58';state.plyStr='s2w';applyPly();initBox('j');initBox('b');applyBox('j');applyBox('b');Object.assign(state,{legMode:'frame',legH:1700,legW:1219,legPos:'leg',legPipe:'q3',legShape:'round',pOD:42.7,pT:2.3,legL:170,legK:1,legKsel:'d',legBr:0,legFy:2400,legDerate:true});devApply();applyLeg();save();build();}
 
 const n=(x,d=2)=>Number.isFinite(x)?x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}):'—';
 const g=(x)=>{const s=Number(x);return Number.isFinite(s)?String(+s.toPrecision(7)):'?';};
@@ -1690,7 +1690,7 @@ body.rpt-mode #rpt{display:block}
    h+=`<tr><td class="l">เฟรมนั่งร้านสำเร็จรูป</td><td class="fm">ชั้นที่อ่อนสุด ÷ 2<br>${fi.rows.length} ชั้น · ${esc(fi.o[1])}</td><td>${N(p.catCap,0)} กก./ขา</td><td class="c">–</td></tr>`;}
   if(p.legMode==='pipe'||p.legDerate){const c=legCalc();
    if(c){
-    h+=`<tr><td class="l">ความสูงเสา / ท่อ</td><td class="fm">U-head + เฟรม + Jack base<br>L = ${G(p.legL)} ซม. · ${c.sq?'□':'Ø'}${N(c.D*10,1)}×${N(c.t*10,1)} มม. · จุดยึดกลาง ${c.nb} จุด</td><td>A ${N(c.A)} ซม.²<br>r ${N(c.r)} ซม.</td><td class="c">–</td></tr>`;
+    h+=`<tr><td class="l">ความสูงเสา / ท่อ</td><td class="fm">ความสูงเฟรม (มีตะเกียบค้ำทุกชั้น)<br>L = ${G(p.legL)} ซม. · ${c.sq?'□':'Ø'}${N(c.D*10,1)}×${N(c.t*10,1)} มม. · จุดยึดกลาง ${c.nb} จุด</td><td>A ${N(c.A)} ซม.²<br>r ${N(c.r)} ซม.</td><td class="c">–</td></tr>`;
     h+=`<tr><td class="l">ความเพรียว</td><td class="fm">KL/r ≤ 200<br>(${G(c.K)} × ${N(c.L,1)}) / ${N(c.r)}</td><td>${N(c.lam,1)}</td><td class="c">${c.info?'–':rb(c.ok)}</td></tr>`;
     h+=`<tr><td class="l">แรงอัดที่ยอมให้ Fa</td><td class="fm">Cc = √(2π²E/Fy) = ${N(c.Cc,1)} ; ${c.lam<=c.Cc?`q = ${N(c.q,3)} <br>FS = 5/3+3q/8−q³/8 = ${N(c.FS,3)} ; Fa = (1−q²/2)Fy/FS`:`Fa = 12π²E/[23(KL/r)²] , FS = 23/12`}</td><td>${N(c.Fa,0)} กก./ซม.²</td><td class="c">–</td></tr>`;
     h+=`<tr><td class="l">กำลังรับต่อขา Pa</td><td class="fm">Pa = Fa × A = ${N(c.Fa,0)} × ${N(c.A)}</td><td>${c.ok?N(c.P,0):'0'} กก./ขา</td><td class="c">–</td></tr>`;
@@ -1872,5 +1872,13 @@ ${foot(2)}`;
 </script>
 <!-- ===== END โมดูลพิมพ์รายการคำนวณ ===== -->
 
+<script>
+/* ปุ่ม คืนค่าเริ่มต้น: ล้างช่องชื่อโครงการ สถานที่ ผู้คำนวณ เลขที่ใบอนุญาตด้วย (วันที่กลับเป็นวันนี้) */
+(function(){if(typeof resetAll!=='function')return;const _ra=resetAll;window.resetAll=resetAll=function(){_ra.apply(this,arguments);
+ const d=new Date(),iso=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+ try{localStorage.setItem('scaffold_rpt_meta_v1',JSON.stringify({dateISO:iso,date:d.toLocaleDateString('th-TH',{year:'numeric',month:'long',day:'numeric'})}));}catch(e){}
+ ['proj','site','by','lic'].forEach(k=>{const el=document.getElementById('pj_'+k);if(el)el.value='';});
+ const de=document.getElementById('pj_date');if(de)de.value=iso;};})();
+</script>
 </body>
 </html>
