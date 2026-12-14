@@ -2700,6 +2700,14 @@ table.pchk.is-single .col-res{width:10%}
             </span>
             <button type="button" class="info-btn" data-help="trans" aria-label="คำอธิบายแรงด้านข้างระหว่างปลาย"></button>
           </div>
+          <div class="field-row is-seg" id="ax_x_cmwrap">
+            <span class="field-lbl" id="lbl_x_cm">Cm เมื่อ M2,min คุม</span>
+            <div class="seg-ctrl" role="group" aria-labelledby="lbl_x_cm">
+              <button type="button" class="seg-btn" data-cmax="x" data-val="one" aria-pressed="true" aria-label="Cm = 1.0 เผื่อไว้">1.0</button>
+              <button type="button" class="seg-btn" data-cmax="x" data-val="ends" aria-pressed="false" aria-label="Cm จาก M1/M2 ปลายเสาจริง">M1/M2</button>
+            </div>
+            <button type="button" class="info-btn" data-help="cmEnds" aria-label="คำอธิบายตัวเลือก Cm แกน x"></button>
+          </div>
           <div class="field-row is-hidden" id="ax_x_nwrap">
             <label class="field-lbl" for="ax_x_nCols">จำนวนเสาในชั้น n</label>
             <input class="field-input" id="ax_x_nCols" type="number" inputmode="decimal" step="1" min="1">
@@ -2755,6 +2763,14 @@ table.pchk.is-single .col-res{width:10%}
               <span class="ios-switch-track" aria-hidden="true"></span>
             </span>
             <button type="button" class="info-btn" data-help="trans" aria-label="คำอธิบายแรงด้านข้างระหว่างปลาย"></button>
+          </div>
+          <div class="field-row is-seg" id="ax_y_cmwrap">
+            <span class="field-lbl" id="lbl_y_cm">Cm เมื่อ M2,min คุม</span>
+            <div class="seg-ctrl" role="group" aria-labelledby="lbl_y_cm">
+              <button type="button" class="seg-btn" data-cmax="y" data-val="one" aria-pressed="true" aria-label="Cm = 1.0 เผื่อไว้">1.0</button>
+              <button type="button" class="seg-btn" data-cmax="y" data-val="ends" aria-pressed="false" aria-label="Cm จาก M1/M2 ปลายเสาจริง">M1/M2</button>
+            </div>
+            <button type="button" class="info-btn" data-help="cmEnds" aria-label="คำอธิบายตัวเลือก Cm แกน y"></button>
           </div>
           <div class="field-row" id="ax_y_nwrap">
             <label class="field-lbl" for="ax_y_nCols">จำนวนเสาในชั้น n</label>
@@ -3003,8 +3019,8 @@ function defaults(){
     nh: 2,
     bdns: 0.6,
     axes: {
-      x: { frame: 'nonsway', Lu: 4.0, k: 1.0, Q: null, transverse: false, nCols: 5, bds: 0 },
-      y: { frame: 'sway',    Lu: 4.0, k: 1.2, Q: null, transverse: false, nCols: 5, bds: 0 }
+      x: { frame: 'nonsway', Lu: 4.0, k: 1.0, Q: null, transverse: false, nCols: 5, bds: 0, cmEnds: false },
+      y: { frame: 'sway',    Lu: 4.0, k: 1.2, Q: null, transverse: false, nCols: 5, bds: 0, cmEnds: false }
     },
     cases: [
       {
@@ -3229,8 +3245,9 @@ function computeAxis(sec, inp, axis, cObj){
 
     let Cm;
     if (ax.transverse) Cm = 1;
-    else if (M2 < M2min) Cm = 1;
-    else Cm = 0.6 - 0.4 * m;
+    else if (M2 === 0) Cm = 1;
+    else if (M2 < M2min && !ax.cmEnds) Cm = 1; // ตัวเลือกเดิม: M2,min คุม → Cm = 1.0
+    else Cm = 0.6 - 0.4 * m;                    // หรือใช้ M1/M2 ปลายเสาจริง (6.6.4.5.4)
 
     let delta;
     if (shortCol) delta = 1;
@@ -3319,7 +3336,7 @@ function computeAxis(sec, inp, axis, cObj){
   const endR = calcEndRatio(Mtop, Mbot);
   const M2 = endR.M2;
   const m  = endR.m;
-  const Cm = (M2 >= M2min) ? (0.6 - 0.4 * m) : 1;
+  const Cm = (M2 === 0) ? 1 : ((M2 >= M2min || ax.cmEnds) ? (0.6 - 0.4 * m) : 1);
   const delta = buckleOk ? Math.max(1, Cm / (1 - Pu / (0.75 * Pc))) : null;
   const M = Math.max(M2, M2min);
   const Mc = (delta === null) ? null : delta * M;
@@ -3641,6 +3658,13 @@ const HELP_TOPICS = {
     aci: 'ACI 318-25 ข้อ 6.6.4.3',
     use: 'ข้อ 4 (โครงไม่เซ)'
   },
+  cmEnds: {
+    title: 'Cm เมื่อโมเมนต์ขั้นต่ำ M2,min คุม',
+    desc: 'เมื่อโมเมนต์ปลาย M2 น้อยกว่า M2,min เลือกได้ 2 แบบ: "1.0" ใช้ Cm = 1.0 (เผื่อไว้ ค่าเริ่มต้น) หรือ "M1/M2" คิด Cm = 0.6 − 0.4·M1/M2 จากโมเมนต์ปลายเสาจริง (บวกเมื่อโค้งสองทาง ลบเมื่อโค้งทางเดียว) ถ้ามีแรงด้านข้างระหว่างปลาย หรือโมเมนต์ปลายเป็นศูนย์ทั้งคู่ ยังใช้ Cm = 1.0',
+    rec: 'ใช้ 1.0 ถ้าไม่แน่ใจ; ใช้ M1/M2 เมื่อโมเมนต์ปลายจากการวิเคราะห์เชื่อถือได้',
+    aci: 'ACI 318-25 ข้อ 6.6.4.5.4 (และ 6.6.4.5.3)',
+    use: 'ข้อ 4'
+  },
   trans: {
     title: 'มีแรงด้านข้างระหว่างปลายเสา',
     desc: 'เปิดสวิตช์นี้เมื่อมีแรงกระทำด้านข้างตามความยาวเสาระหว่างปลายบนและปลายล่าง (เช่น แรงดันดินหรือแรงลมตรงช่วงเสา) ระบบจะบังคับใช้ Cm = 1.0',
@@ -3758,6 +3782,7 @@ function loadState(){
       a.k  = optNum(a.k)  !== null ? Number(a.k)  : d.k;
       a.Q  = optNum(a.Q);
       a.transverse = !!a.transverse;
+      a.cmEnds = !!a.cmEnds;
       a.nCols = optNum(a.nCols) !== null ? Number(a.nCols) : d.nCols;
       a.bds = optNum(a.bds) !== null ? Number(a.bds) : d.bds;
     });
@@ -4808,10 +4833,14 @@ function buildAxisCheckItems(inp, res, cObj, cRes, axis, secNum){
 
     const cmSub = ax.transverse
       ? 'มีแรงด้านข้างระหว่างปลาย → 1.00'
-      : (r.M2 < r.M2min ? ('M2 (' + fmt(r.M2) + ') < M2,min (' + fmt(r.M2min) + ') → 1.00') : ('0.6 − 0.4×(' + fmt(r.m) + ')'));
+      : (r.M2 === 0 ? 'โมเมนต์ปลายเป็นศูนย์ → 1.00'
+      : (r.M2 < r.M2min
+          ? (ax.cmEnds ? ('M2 < M2,min ใช้ M1/M2 จริง: 0.6 − 0.4×(' + fmt(r.m) + ')') : ('M2 (' + fmt(r.M2) + ') < M2,min (' + fmt(r.M2min) + ') → 1.00'))
+          : ('0.6 − 0.4×(' + fmt(r.m) + ')')));
     items.push(makeCheckItem(
       p + '12', 'ตัวประกอบโมเมนต์ Cm', fmt(r.Cm), '–', 'info', '',
-      'แรงกลาง หรือ M2<M2,min → 1, ไม่งั้น 0.6−0.4m', cmSub, '6.6.4.5.3', ayCls, 'Cm'
+      ax.cmEnds ? 'แรงกลาง → 1, ไม่งั้น 0.6−0.4m (M2<M2,min: ใช้ M1/M2 ปลายจริง)' : 'แรงกลาง หรือ M2<M2,min → 1, ไม่งั้น 0.6−0.4m',
+      cmSub, ax.cmEnds ? '6.6.4.5.3, 6.6.4.5.4' : '6.6.4.5.3', ayCls, 'Cm'
     ));
 
     const dSub = r.short
@@ -4969,9 +4998,9 @@ function buildAxisCheckItems(inp, res, cObj, cRes, axis, secNum){
 
   items.push(makeCheckItem(
     p + '12', 'ตัวประกอบโมเมนต์ Cm', fmt(r.Cm), '–', 'info', '',
-    'M2 ≥ M2,min → 0.6−0.4m, ไม่งั้น 1',
-    r.Cm === null ? '–' : (r.M2 >= r.M2min ? ('0.6 − 0.4×(' + fmt(r.m) + ')') : ('M2 < M2,min → 1.00')),
-    '6.6.4.5.3', ayCls, 'Cm'
+    ax.cmEnds ? '0.6−0.4m (M2<M2,min: ใช้ M1/M2 ปลายจริง)' : 'M2 ≥ M2,min → 0.6−0.4m, ไม่งั้น 1',
+    r.Cm === null ? '–' : (r.M2 === 0 ? 'โมเมนต์ปลายเป็นศูนย์ → 1.00' : ((r.M2 >= r.M2min || ax.cmEnds) ? ('0.6 − 0.4×(' + fmt(r.m) + ')') : ('M2 < M2,min → 1.00'))),
+    ax.cmEnds ? '6.6.4.5.3, 6.6.4.5.4' : '6.6.4.5.3', ayCls, 'Cm'
   ));
 
   let dSubS;
@@ -5548,15 +5577,18 @@ function buildPrintTopHTML(inp, res, idPrefix){
   const anySway = (inp.axes.x.frame === 'sway' || inp.axes.y.frame === 'sway');
   const dateTxt = formatReportDate(meta.date);
 
+  const cmTxt = function(a){
+    return a.cmEnds ? ', Cm เมื่อ M2,min คุม = 0.6−0.4·M1/M2 ปลายจริง (ACI 6.6.4.5.4)' : ', Cm เมื่อ M2,min คุม = 1.0 (ACI 6.6.4.5.4)';
+  };
   const axDesc = function(name){
     const a = inp.axes[name];
     if (a.frame === 'nonsway'){
       return 'โครงไม่เซ (Non-sway), Lu = ' + fmtClean(a.Lu) + ' ม., k = ' + fmtClean(a.k) +
         (optNum(a.Q) !== null ? (', Q = ' + fmtClean(optNum(a.Q), 4)) : '') +
-        (a.transverse ? ', มีแรงระหว่างปลาย' : '');
+        (a.transverse ? ', มีแรงระหว่างปลาย' : '') + cmTxt(a);
     }
     return 'โครงเซ (Sway), Lu = ' + fmtClean(a.Lu) + ' ม., k = ' + fmtClean(a.k) +
-      ', จำนวนเสา n = ' + fmtInt(a.nCols) + ', βds = ' + fmtClean(a.bds);
+      ', จำนวนเสา n = ' + fmtInt(a.nCols) + ', βds = ' + fmtClean(a.bds) + cmTxt(a);
   };
 
   // ตารางกรณีแรงทุกกรณีแบบกะทัดรัด (ข้อ 1.5 สำหรับพิมพ์และตัวอย่าง)
@@ -5904,6 +5936,9 @@ function updateAxisVisibility(axName){
 
   document.querySelectorAll('.seg-btn[data-ax="' + axName + '"]').forEach(function(btn){
     btn.setAttribute('aria-pressed', btn.dataset.val === state.axes[axName].frame ? 'true' : 'false');
+  });
+  document.querySelectorAll('.seg-btn[data-cmax="' + axName + '"]').forEach(function(btn){
+    btn.setAttribute('aria-pressed', (btn.dataset.val === 'ends') === !!state.axes[axName].cmEnds ? 'true' : 'false');
   });
 }
 
@@ -6776,6 +6811,19 @@ function bindEvents(){
     if (!el) return;
     el.addEventListener('input', function(){
       state[k] = el.value === '' ? NaN : Number(el.value);
+      saveState();
+      recalcAndRender();
+    });
+  });
+
+  // ตัวเลือก Cm เมื่อ M2,min คุม (ต่อแกน)
+  document.querySelectorAll('.seg-btn[data-cmax]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      const axName = btn.dataset.cmax;
+      const next = btn.dataset.val === 'ends';
+      if (!!state.axes[axName].cmEnds === next) return;
+      state.axes[axName].cmEnds = next;
+      updateAxisVisibility(axName);
       saveState();
       recalcAndRender();
     });
