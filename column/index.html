@@ -889,90 +889,114 @@ details.adv-opt[open] > summary::after{transform:rotate(180deg)}
 .dot-ind.slender{background:var(--ios-orange)}
 
 /* ==========================================================================
-   Section 2: Quick Slenderness Check
+   Section 2: Quick Slenderness Check (Unified 2-column card, even at 375px)
    ========================================================================== */
-.slend-grid{
+.slend-dual-card{
   display:grid;
-  grid-template-columns:minmax(0,1fr);
-  gap:12px;
-}
-@media (min-width:620px){
-  .slend-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-}
-
-.slend-card{
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
   background:var(--card);
   border-radius:var(--radius);
   border:1px solid var(--line-soft);
   box-shadow:var(--shadow-sm);
-  padding:14px;
-  border-top:3px solid var(--ax-x);
+  overflow:hidden;
 }
-.slend-card.ay{border-top-color:var(--ax-y)}
+
+.slend-col{
+  min-width:0;
+  padding:10px 9px 11px;
+  border-top:3px solid var(--ax-x);
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+}
+.slend-col.ax{
+  border-right:1px solid var(--line-soft);
+}
+.slend-col.ay{
+  border-top-color:var(--ax-y);
+}
+@media (min-width:520px){
+  .slend-col{padding:12px 14px;gap:6px}
+}
 
 .slend-top{
   display:flex;
   align-items:center;
   justify-content:space-between;
-  gap:8px;
+  gap:4px;
   flex-wrap:wrap;
-  margin-bottom:10px;
 }
 .slend-top h3{
   margin:0;
-  font-size:1rem;
+  font-size:0.875rem;
   font-weight:700;
   display:flex;
   align-items:center;
-  gap:6px;
+  gap:5px;
+  min-width:0;
 }
-.slend-kpi-row{
+.slend-frame-lbl{
+  font-size:0.75rem;
+  font-weight:600;
+  color:var(--mute);
+  white-space:nowrap;
+}
+.slend-badge-row{
   display:flex;
-  align-items:baseline;
-  justify-content:space-between;
-  gap:8px;
+  align-items:center;
   flex-wrap:wrap;
-  margin-bottom:8px;
+  gap:4px;
+}
+.slend-badge-row .badge{
+  font-size:0.75rem;
+  padding:2px 8px;
+  max-width:100%;
+  white-space:normal;
+  text-align:left;
 }
 .slend-kpi{
-  font-size:1.5rem;
+  font-size:1.375rem;
   font-weight:800;
   letter-spacing:-0.02em;
+  line-height:1.15;
   color:var(--ink);
+  overflow-wrap:anywhere;
 }
 .slend-kpi small{
-  font-size:0.875rem;
+  display:block;
+  font-size:0.75rem;
   font-weight:600;
   color:var(--mute);
-  margin-right:4px;
+  letter-spacing:0;
+  margin-bottom:1px;
 }
-.slend-desc{
-  font-size:0.9375rem;
-  font-weight:600;
-  color:var(--ink);
-  margin:4px 0 6px;
+@media (min-width:520px){
+  .slend-kpi{font-size:1.5rem}
+  .slend-kpi small{display:inline;margin-right:5px;margin-bottom:0}
 }
 .slend-meta{
-  font-size:0.8125rem;
+  font-size:0.75rem;
   color:var(--mute);
-  line-height:1.45;
+  line-height:1.4;
+  overflow-wrap:break-word;
 }
 .slend-cases{
-  margin-top:8px;
-  padding:8px 10px;
-  border-radius:9px;
+  margin-top:2px;
+  padding:5px 7px;
+  border-radius:8px;
   background:var(--card-sub);
-  font-size:0.875rem;
+  font-size:0.75rem;
   color:var(--ink-2);
-  line-height:1.45;
+  line-height:1.4;
+  overflow-wrap:break-word;
 }
 
 .slend-meter{
-  margin:10px 0 6px;
+  margin:4px 0 2px;
 }
 .slend-track{
   position:relative;
-  height:8px;
+  height:6px;
   border-radius:999px;
   background:var(--line-soft);
   overflow:visible;
@@ -995,25 +1019,27 @@ details.adv-opt[open] > summary::after{transform:rotate(180deg)}
 }
 .slend-pin{
   position:absolute;
-  top:-4px;
-  width:16px;
-  height:16px;
+  top:-3px;
+  width:12px;
+  height:12px;
   border-radius:50%;
-  background:var(--ink);
-  border:3px solid var(--card);
-  box-shadow:0 1px 4px rgba(0,0,0,.35);
+  background:var(--card);
+  border:3px solid var(--ink);
+  box-shadow:none;
   transform:translateX(-50%);
 }
+.slend-col.ax .slend-pin{border-color:var(--ax-x)}
+.slend-col.ay .slend-pin{border-color:var(--ax-y)}
 .slend-ticks{
   display:flex;
   justify-content:space-between;
-  font-size:0.75rem;
+  font-size:0.6875rem;
   color:var(--mute);
-  margin-top:4px;
+  margin-top:3px;
 }
 
 /* ==========================================================================
-   Shared Case Picker (for Sections 4–6)
+   Shared Case Picker (for Sections 4–5)
    ========================================================================== */
 .case-picker-card{
   background:var(--card);
@@ -1073,7 +1099,7 @@ details.adv-opt[open] > summary::after{transform:rotate(180deg)}
 }
 
 /* ==========================================================================
-   Sections 3–6: Expandable Checklist Rows
+   Sections 3–5: Expandable Checklist Rows (Single & Paired x/y)
    ========================================================================== */
 .chk-list{
   background:var(--card);
@@ -1200,9 +1226,139 @@ details.adv-opt[open] > summary::after{transform:rotate(180deg)}
   font-size:0.8125rem;
   line-height:1.45;
 }
+.chk-dl dt.ax-x-lbl{color:var(--ax-x)}
+.chk-dl dt.ax-y-lbl{color:var(--ax-y)}
+
+/* Paired x/y Checklist Rows (Section 4) */
+.pair-legend{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:6px 12px;
+  padding:8px 12px;
+  background:var(--card-sub);
+  border-bottom:1px solid var(--line-soft);
+  font-size:0.8125rem;
+  font-weight:600;
+  color:var(--ink-2);
+}
+.pair-legend-item{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+}
+.pair-col-hdr{
+  display:none;
+}
+
+.chk-btn.pair-btn{
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  gap:5px;
+  padding:9px 10px 9px 12px;
+}
+.pair-head{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:6px;
+  min-width:0;
+}
+.pair-head .chk-title-wrap{
+  flex:1 1 auto;
+}
+.pair-metrics{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:3px 6px;
+  min-width:0;
+}
+.pair-ax{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  min-width:0;
+  font-size:0.8125rem;
+  font-weight:700;
+  color:var(--ink);
+  font-variant-numeric:tabular-nums;
+}
+.pair-ax.is-dash{
+  color:var(--mute);
+  font-weight:500;
+}
+.pair-v{
+  overflow-wrap:anywhere;
+}
+.pair-sep{
+  color:var(--line);
+  font-size:0.8125rem;
+  user-select:none;
+}
+.pair-unit{
+  font-size:0.75rem;
+  color:var(--mute);
+  white-space:nowrap;
+}
+.pair-unit:empty,.pair-st:empty{display:none}
+.pair-st{
+  margin-left:auto;
+  display:inline-flex;
+  align-items:center;
+  flex:none;
+}
+.pair-st .badge{
+  font-size:0.75rem;
+  padding:2px 8px;
+}
+
+/* Wide desktop (>= 1040px): tabular 5-column paired layout */
+@media (min-width:1040px){
+  .pair-legend{display:none}
+  .pair-col-hdr{
+    display:grid;
+    grid-template-columns:minmax(150px,1.5fr) minmax(80px,0.85fr) minmax(80px,0.85fr) 52px 84px 16px;
+    column-gap:6px;
+    align-items:center;
+    padding:8px 10px 8px 12px;
+    background:var(--card-sub);
+    border-bottom:1px solid var(--line-soft);
+    font-size:0.75rem;
+    font-weight:700;
+    color:var(--mute);
+  }
+  .pair-col-hdr .c-r{text-align:right}
+  .pair-col-hdr .c-c{text-align:center}
+  .pair-col-hdr .c-ax{
+    display:inline-flex;
+    align-items:center;
+    justify-content:flex-end;
+    gap:4px;
+  }
+  .chk-btn.pair-btn{
+    display:grid;
+    grid-template-columns:minmax(150px,1.5fr) minmax(80px,0.85fr) minmax(80px,0.85fr) 52px 84px 16px;
+    column-gap:6px;
+    align-items:center;
+    min-height:48px;
+    padding:8px 10px 8px 12px;
+  }
+  .pair-head{display:contents}
+  .pair-metrics{display:contents}
+  .pair-head .chk-title-wrap{grid-column:1;grid-row:1}
+  .pair-ax.x{grid-column:2;grid-row:1;justify-content:flex-end;text-align:right}
+  .pair-ax.y{grid-column:3;grid-row:1;justify-content:flex-end;text-align:right}
+  .pair-ax .ax-dot{display:none}
+  .pair-sep{display:none}
+  .pair-unit{grid-column:4;grid-row:1;text-align:center}
+  .pair-st{grid-column:5;grid-row:1;margin-left:0;justify-content:center}
+  .pair-head .chk-chev{grid-column:6;grid-row:1;justify-self:end}
+}
 
 /* ==========================================================================
-   Section 7: Summary, Mobile Cards / Desktop Table, Interaction Chart
+   Section 6: Summary, Mobile Cards / Desktop Table, Interaction Chart
    ========================================================================== */
 .verdict-hero{
   border-radius:var(--radius);
@@ -1699,6 +1855,18 @@ table.sumtbl tbody tr:last-child td{border-bottom:none}
   font-variant-numeric:tabular-nums;
   overflow-wrap:anywhere;
 }
+.sum-pair-vals{
+  display:inline-flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:3px 5px;
+  font-size:0.75rem;
+  font-weight:700;
+  color:var(--ink-2);
+  font-variant-numeric:tabular-nums;
+}
+.sum-pair-vals .ax-dot{width:7px;height:7px}
+.sum-pair-vals .pair-sep{font-size:0.75rem}
 .sum-row-chev{
   color:var(--mute);
   font-size:1.125rem;
@@ -1799,11 +1967,11 @@ table.sumtbl tbody tr:last-child td{border-bottom:none}
   margin:0 auto;
 }
 
-/* White A4 Paper Canvas inside Preview (exact mirror of @media print) */
+/* White A4 Paper Canvas inside Preview (exact mirror of @media print — clean, zero gray boxes/shadows) */
 .a4-sheet{
   --bg:#ffffff;
   --card:#ffffff;
-  --card-sub:#f8fafc;
+  --card-sub:#ffffff;
   --ink:#111827;
   --ink-2:#374151;
   --mute:#4b5563;
@@ -1811,21 +1979,21 @@ table.sumtbl tbody tr:last-child td{border-bottom:none}
   --line-soft:#cbd5e1;
   --accent:#1d4ed8;
   --ok:#0a6b36;
-  --ok-bg:#dcfce7;
-  --ok-bd:#86efac;
+  --ok-bg:#ffffff;
+  --ok-bd:#0a6b36;
   --bad:#b91c1c;
-  --bad-bg:#fee2e2;
-  --bad-bd:#fca5a5;
+  --bad-bg:#ffffff;
+  --bad-bd:#b91c1c;
   --warn:#92400e;
-  --warn-bg:#fef3c7;
-  --warn-bd:#fcd34d;
+  --warn-bg:#ffffff;
+  --warn-bd:#d97706;
   --info:#374151;
-  --info-bg:#f3f4f6;
-  --info-bd:#d1d5db;
+  --info-bg:#ffffff;
+  --info-bd:#cbd5e1;
   --ax-x:#1d4ed8;
   --ax-y:#b91c1c;
   --dim:#4b5563;
-  --crit-bg:#eff6ff;
+  --crit-bg:#ffffff;
 
   width:794px;
   min-height:1123px;
@@ -1834,12 +2002,26 @@ table.sumtbl tbody tr:last-child td{border-bottom:none}
   color:#111827;
   font-size:12px;
   line-height:1.38;
-  border-radius:4px;
-  box-shadow:0 6px 28px rgba(0,0,0,.22);
+  border:1px solid #cbd5e1;
+  border-radius:0;
   transform-origin:top left;
   position:absolute;
   top:0;
   left:0;
+}
+.a4-sheet,
+.a4-sheet *,
+.a4-sheet *::before,
+.a4-sheet *::after{
+  box-shadow:none !important;
+  text-shadow:none !important;
+  filter:none !important;
+  -webkit-backdrop-filter:none !important;
+  backdrop-filter:none !important;
+}
+.a4-sheet .noprint,
+.a4-sheet .info-btn{
+  display:none !important;
 }
 .a4-sheet .a4-sec{margin-bottom:10px}
 .a4-sheet .sec-hdr{
@@ -1848,71 +2030,88 @@ table.sumtbl tbody tr:last-child td{border-bottom:none}
   border-bottom:1px solid #cbd5e1;
 }
 .a4-sheet .sec-hdr h2{font-size:14.5px;color:#111827}
-.a4-sheet .sec-sub{font-size:11px;color:#4b5563}
+.a4-sheet .sec-sub{font-size:10.5px;color:#4b5563}
 .a4-sheet .warn-callout{
   padding:6px 10px;
-  font-size:11px;
-  margin:5px 0 8px;
-  border-radius:5px;
-}
-.a4-sheet .slend-grid{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:8px;
-}
-.a4-sheet .slend-card{
-  padding:9px 11px;
-  border-radius:6px;
-  box-shadow:none;
-}
-.a4-sheet .slend-top h3{font-size:12.5px}
-.a4-sheet .slend-kpi{font-size:15px}
-.a4-sheet .slend-kpi small{font-size:11px}
-.a4-sheet .slend-desc{font-size:11.5px}
-.a4-sheet .slend-meta,.a4-sheet .slend-cases{font-size:10.5px}
-.a4-sheet .chk-list{border-radius:6px;box-shadow:none}
-.a4-sheet .chk-btn{
-  min-height:0;
-  padding:5px 10px;
-  cursor:default;
-  flex-wrap:nowrap;
-}
-.a4-sheet .chk-chev{display:none}
-.a4-sheet .chk-code,.a4-sheet .chk-name,.a4-sheet .chk-val{font-size:11.5px}
-.a4-sheet .chk-detail{
-  display:block;
-  padding:3px 10px 6px 16px;
   font-size:10.5px;
-  border-top:none;
-  background:#fafbfc;
+  margin:5px 0 8px;
+  border-radius:4px;
+  background:#ffffff;
+  border:1px solid #d97706;
+  color:#92400e;
 }
-.a4-sheet .chk-dl{
-  display:flex;
-  flex-wrap:wrap;
-  gap:2px 14px;
-  margin:0;
+.a4-sheet .warn-callout svg{display:none}
+.a4-sheet .use-tag{
+  background:#ffffff;
+  color:#374151;
+  border:1px solid #cbd5e1;
+  border-radius:3px;
 }
-.a4-sheet .chk-dl dt,.a4-sheet .chk-dl dd{font-size:10.5px}
-.a4-sheet .chk-dl dd.fm{font-size:10px}
-.a4-sheet .badge{font-size:10px;padding:1px 7px}
-.a4-sheet .badge.lg{font-size:11px;padding:2px 8px}
-.a4-sheet .verdict-hero{padding:9px 12px;margin:7px 0;border-radius:6px}
-.a4-sheet .verdict-main{font-size:14px}
-.a4-sheet .verdict-crit{font-size:11.5px;margin-top:5px;padding-top:5px}
+.a4-sheet .badge{
+  font-size:10px;
+  padding:1px 6px;
+  border-radius:3px;
+  background:#ffffff;
+}
+.a4-sheet .badge.pass{color:#0a6b36;border-color:#0a6b36}
+.a4-sheet .badge.fail{color:#b91c1c;border-color:#b91c1c}
+.a4-sheet .badge.warn{color:#92400e;border-color:#d97706}
+.a4-sheet .badge.info{color:#1d4ed8;border-color:#93c5fd}
+.a4-sheet .badge.lg{font-size:11px;padding:2px 7px}
+.a4-sheet table.sumtbl .badge{
+  border:none;
+  padding:0;
+  background:transparent;
+}
+.a4-sheet .verdict-hero{
+  padding:8px 11px;
+  margin:6px 0;
+  border-radius:4px;
+  background:#ffffff;
+  border:1.5px solid #0a6b36;
+  color:#0a6b36;
+}
+.a4-sheet .verdict-hero.bad{border-color:#b91c1c;color:#b91c1c}
+.a4-sheet .verdict-hero.warn{border-color:#d97706;color:#92400e}
+.a4-sheet .verdict-main{font-size:13.5px}
+.a4-sheet .verdict-crit{font-size:11px;margin-top:4px;padding-top:4px;border-top-color:#cbd5e1}
 .a4-sheet .sum-tbl-wrap{
   display:block;
   overflow:visible;
-  border-radius:5px;
-  box-shadow:none;
+  border-radius:0;
+  border:none;
+  background:#ffffff;
   margin:5px 0 10px;
 }
-.a4-sheet table.sumtbl{font-size:10.5px}
-.a4-sheet table.sumtbl th,.a4-sheet table.sumtbl td{padding:4px 5px}
+.a4-sheet table.sumtbl{
+  font-size:10.5px;
+  border-collapse:collapse;
+}
+.a4-sheet table.sumtbl th,
+.a4-sheet table.sumtbl td{
+  padding:3.5px 5px;
+  border:1px solid #cbd5e1;
+  background:#ffffff;
+}
+.a4-sheet table.sumtbl th{
+  border-bottom:1.5px solid #475569;
+  color:#111827;
+}
 .a4-sheet table.sumtbl tbody tr{cursor:default}
-.a4-sheet .chart-card{padding:9px 10px;border-radius:6px;box-shadow:none;margin:8px 0}
+.a4-sheet table.sumtbl tbody tr.crit td{background:#ffffff;font-weight:700}
+.a4-sheet .chart-card{
+  padding:9px 10px;
+  border-radius:4px;
+  background:#ffffff;
+  border:1px solid #cbd5e1;
+  margin:8px 0;
+}
 .a4-sheet .chart-card h3{font-size:12.5px;margin-bottom:5px}
 .a4-sheet .chartbox svg{max-width:660px}
 .a4-sheet .print-draw-cell svg{max-height:230px}
+.a4-sheet table.pchk{font-size:10.5px}
+.a4-sheet table.pchk .pchk-fm{font-size:9.8px}
+.a4-sheet table.pchk .pchk-aci{font-size:9px}
 
 /* Reduced Motion */
 @media (prefers-reduced-motion:reduce){
@@ -1925,7 +2124,7 @@ table.sumtbl tbody tr:last-child td{border-bottom:none}
 }
 
 /* ==========================================================================
-   Print-only Helper Blocks (hidden on screen)
+   Print-only Helper Blocks & Clean PDF Calculation Tables
    ========================================================================== */
 .printonly{display:none}
 
@@ -1968,16 +2167,97 @@ table.ptbl{
   font-size:8.5pt;
   margin:4px 0 6px;
   font-variant-numeric:tabular-nums;
+  background:#ffffff;
 }
 table.ptbl th,table.ptbl td{
   border:1px solid #cbd5e1;
   padding:2.5px 5px;
   text-align:left;
   vertical-align:top;
+  background:#ffffff;
 }
-table.ptbl th{background:#f1f5f9;font-weight:700;color:#111827}
+table.ptbl th{
+  font-weight:700;
+  color:#111827;
+}
+table.ptbl thead th{
+  border-bottom:1.5px solid #475569;
+}
 table.ptbl td.r,table.ptbl th.r{text-align:right}
 table.ptbl td.c,table.ptbl th.c{text-align:center}
+
+/* Clean White PDF Calculation Tables (Sections 2, 3, 4, 5 — both Print & A4 Preview) */
+table.pchk{
+  width:100%;
+  border-collapse:collapse;
+  table-layout:fixed;
+  font-size:8pt;
+  line-height:1.32;
+  margin:4px 0 8px;
+  font-variant-numeric:tabular-nums;
+  background:#ffffff;
+  color:#111827;
+}
+table.pchk thead{display:table-header-group}
+table.pchk tr{break-inside:avoid;page-break-inside:avoid}
+table.pchk th,table.pchk td{
+  border:1px solid #cbd5e1;
+  padding:3px 4px;
+  vertical-align:top;
+  background:#ffffff;
+  overflow-wrap:break-word;
+  word-break:break-word;
+}
+table.pchk thead th{
+  font-weight:700;
+  color:#111827;
+  border-bottom:1.5px solid #475569;
+  text-align:left;
+}
+table.pchk th.c,table.pchk td.c{text-align:center}
+table.pchk th.r,table.pchk td.r{text-align:right}
+table.pchk th.ax-x{color:#1d4ed8}
+table.pchk th.ax-y{color:#b91c1c}
+table.pchk td.val{font-weight:600;color:#111827}
+table.pchk td.dash{color:#6b7280;font-weight:400}
+
+/* Column widths for 7-col paired tables (Sec 2 & Sec 4) */
+table.pchk.is-pair .col-no{width:6%}
+table.pchk.is-pair .col-name{width:24%}
+table.pchk.is-pair .col-fm{width:26%}
+table.pchk.is-pair .col-ax{width:13.5%}
+table.pchk.is-pair .col-unit{width:7%}
+table.pchk.is-pair .col-res{width:10%}
+
+/* Column widths for 6-col single-value tables (Sec 3 & Sec 5) */
+table.pchk.is-single .col-no{width:6%}
+table.pchk.is-single .col-name{width:28%}
+table.pchk.is-single .col-fm{width:32%}
+table.pchk.is-single .col-val{width:16%}
+table.pchk.is-single .col-unit{width:8%}
+table.pchk.is-single .col-res{width:10%}
+
+.pchk-fm{
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:7.4pt;
+  line-height:1.3;
+  color:#1f2937;
+}
+.pchk-aci{
+  display:block;
+  font-size:6.8pt;
+  font-weight:400;
+  color:#64748b;
+  margin-top:1px;
+}
+.pchk-res{
+  font-weight:700;
+  background:transparent;
+  border:none;
+}
+.pchk-res.pass{color:#0a6b36}
+.pchk-res.fail{color:#b91c1c}
+.pchk-res.warn{color:#92400e}
 
 .print-draw-grid{
   display:grid;
@@ -1990,7 +2270,7 @@ table.ptbl td.c,table.ptbl th.c{text-align:center}
 }
 .print-draw-cell{
   border:1px solid #cbd5e1;
-  border-radius:6px;
+  border-radius:4px;
   padding:6px;
   background:#ffffff;
 }
@@ -2018,7 +2298,7 @@ table.ptbl td.c,table.ptbl th.c{text-align:center}
 }
 
 /* ==========================================================================
-   A4 Print Stylesheet
+   A4 Print Stylesheet (exact mirror of .a4-sheet — zero shadows / zero gray boxes)
    ========================================================================== */
 @page{
   size:A4 portrait;
@@ -2029,7 +2309,7 @@ table.ptbl td.c,table.ptbl th.c{text-align:center}
   :root{
     --bg:#ffffff;
     --card:#ffffff;
-    --card-sub:#f8fafc;
+    --card-sub:#ffffff;
     --ink:#111827;
     --ink-2:#374151;
     --mute:#4b5563;
@@ -2037,21 +2317,29 @@ table.ptbl td.c,table.ptbl th.c{text-align:center}
     --line-soft:#cbd5e1;
     --accent:#1d4ed8;
     --ok:#0a6b36;
-    --ok-bg:#dcfce7;
-    --ok-bd:#86efac;
+    --ok-bg:#ffffff;
+    --ok-bd:#0a6b36;
     --bad:#b91c1c;
-    --bad-bg:#fee2e2;
-    --bad-bd:#fca5a5;
+    --bad-bg:#ffffff;
+    --bad-bd:#b91c1c;
     --warn:#92400e;
-    --warn-bg:#fef3c7;
-    --warn-bd:#fcd34d;
+    --warn-bg:#ffffff;
+    --warn-bd:#d97706;
     --info:#374151;
-    --info-bg:#f3f4f6;
-    --info-bd:#d1d5db;
+    --info-bg:#ffffff;
+    --info-bd:#cbd5e1;
     --ax-x:#1d4ed8;
     --ax-y:#b91c1c;
     --dim:#4b5563;
-    --crit-bg:#eff6ff;
+    --crit-bg:#ffffff;
+  }
+
+  *,*::before,*::after{
+    box-shadow:none !important;
+    text-shadow:none !important;
+    filter:none !important;
+    -webkit-backdrop-filter:none !important;
+    backdrop-filter:none !important;
   }
 
   html,body{
@@ -2066,7 +2354,8 @@ table.ptbl td.c,table.ptbl th.c{text-align:center}
     height:auto !important;
   }
 
-  .noprint{display:none !important}
+  .noprint,
+  .info-btn{display:none !important}
   .printonly{display:block !important}
 
   .page-shell{
@@ -2093,7 +2382,7 @@ table.ptbl td.c,table.ptbl th.c{text-align:center}
     font-size:11pt !important;
   }
   .sec-sub{
-    font-size:8.2pt !important;
+    font-size:8pt !important;
   }
 
   h2,h3,h4{
@@ -2103,98 +2392,92 @@ table.ptbl td.c,table.ptbl th.c{text-align:center}
 
   .warn-callout{
     padding:5px 8px !important;
-    font-size:8.2pt !important;
+    font-size:8pt !important;
     margin:4px 0 6px !important;
-    border-radius:5px !important;
+    border-radius:4px !important;
+    background:#ffffff !important;
+    border:1px solid #d97706 !important;
+    color:#92400e !important;
     break-inside:avoid !important;
   }
+  .warn-callout svg{display:none !important}
 
-  .slend-grid{
-    display:grid !important;
-    grid-template-columns:1fr 1fr !important;
-    gap:6px !important;
-    break-inside:avoid !important;
+  .use-tag{
+    background:#ffffff !important;
+    color:#374151 !important;
+    border:1px solid #cbd5e1 !important;
+    border-radius:3px !important;
   }
-  .slend-card{
-    padding:7px 9px !important;
-    border-radius:6px !important;
-    box-shadow:none !important;
-    break-inside:avoid !important;
-  }
-  .slend-kpi{font-size:11.5pt !important}
-  .slend-desc{font-size:8.5pt !important}
-  .slend-meta,.slend-cases{font-size:7.8pt !important}
-
-  /* Expand ALL checklist items fully for A4 PDF */
-  .chk-list{
-    border-radius:6px !important;
-    box-shadow:none !important;
-  }
-  .chk-item{
-    break-inside:avoid !important;
-    page-break-inside:avoid !important;
-  }
-  .chk-btn{
-    min-height:0 !important;
-    padding:4px 8px !important;
-    cursor:default !important;
-    flex-wrap:nowrap !important;
-  }
-  .chk-chev{display:none !important}
-  .chk-code,.chk-name,.chk-val{font-size:8.5pt !important}
-  .chk-detail{
-    display:block !important;
-    padding:2px 8px 5px 14px !important;
-    font-size:7.8pt !important;
-    border-top:none !important;
-    background:#fafbfc !important;
-  }
-  .chk-dl{
-    display:flex !important;
-    flex-wrap:wrap !important;
-    gap:2px 12px !important;
-    margin:0 !important;
-  }
-  .chk-dl dt{font-size:7.5pt !important}
-  .chk-dl dd{font-size:7.5pt !important}
-  .chk-dl dd.fm{font-size:7.4pt !important}
 
   .badge{
     font-size:7.5pt !important;
-    padding:1px 6px !important;
+    padding:1px 5px !important;
+    border-radius:3px !important;
+    background:#ffffff !important;
   }
+  .badge.pass{color:#0a6b36 !important;border-color:#0a6b36 !important}
+  .badge.fail{color:#b91c1c !important;border-color:#b91c1c !important}
+  .badge.warn{color:#92400e !important;border-color:#d97706 !important}
+  .badge.info{color:#1d4ed8 !important;border-color:#93c5fd !important}
   .badge.lg{
-    font-size:8.2pt !important;
-    padding:2px 7px !important;
+    font-size:8pt !important;
+    padding:1.5px 6px !important;
+  }
+  table.sumtbl .badge{
+    border:none !important;
+    padding:0 !important;
+    background:transparent !important;
   }
 
   .verdict-hero{
     padding:7px 10px !important;
     margin:6px 0 !important;
-    border-radius:6px !important;
+    border-radius:4px !important;
+    background:#ffffff !important;
+    border:1.5px solid #0a6b36 !important;
+    color:#0a6b36 !important;
     break-inside:avoid !important;
   }
+  .verdict-hero.bad{border-color:#b91c1c !important;color:#b91c1c !important}
+  .verdict-hero.warn{border-color:#d97706 !important;color:#92400e !important}
   .verdict-main{font-size:10.5pt !important}
-  .verdict-crit{font-size:8.5pt !important;margin-top:4px !important;padding-top:4px !important}
+  .verdict-crit{font-size:8.5pt !important;margin-top:4px !important;padding-top:4px !important;border-top-color:#cbd5e1 !important}
 
   .sum-cards{display:none !important}
   .sum-tbl-wrap{
     display:block !important;
     overflow:visible !important;
-    border-radius:5px !important;
-    box-shadow:none !important;
+    border-radius:0 !important;
+    border:none !important;
+    background:#ffffff !important;
     margin:4px 0 8px !important;
   }
-  table.sumtbl{font-size:8pt !important}
-  table.sumtbl th,table.sumtbl td{padding:3px 4px !important}
+  table.sumtbl{
+    font-size:8pt !important;
+    border-collapse:collapse !important;
+  }
+  table.sumtbl th,table.sumtbl td{
+    padding:3px 4px !important;
+    border:1px solid #cbd5e1 !important;
+    background:#ffffff !important;
+  }
+  table.sumtbl th{
+    border-bottom:1.5px solid #475569 !important;
+    color:#111827 !important;
+  }
+  table.sumtbl tbody tr.crit td{
+    background:#ffffff !important;
+    font-weight:700 !important;
+  }
   table,thead,tbody{break-inside:auto !important}
   tr{break-inside:avoid !important;page-break-inside:avoid !important}
   thead{display:table-header-group}
 
   .chart-card{
     padding:7px 8px !important;
-    border-radius:6px !important;
-    box-shadow:none !important;
+    border-radius:4px !important;
+    background:#ffffff !important;
+    border:1px solid #cbd5e1 !important;
     break-inside:avoid !important;
     page-break-inside:avoid !important;
     margin:6px 0 !important;
@@ -2248,11 +2531,10 @@ table.ptbl td.c,table.ptbl th.c{text-align:center}
       <a class="nav-chip active" href="#sec-1" data-sec="sec-1" aria-current="location"><span class="nav-chip-pill">1 ข้อมูล</span></a>
       <a class="nav-chip" href="#sec-2" data-sec="sec-2"><span class="nav-chip-pill">2 ความชะลูด</span></a>
       <a class="nav-chip" href="#sec-3" data-sec="sec-3"><span class="nav-chip-pill">3 หน้าตัด</span></a>
-      <a class="nav-chip" href="#sec-4" data-sec="sec-4"><span class="nav-chip-pill">4 แกน x</span></a>
-      <a class="nav-chip" href="#sec-5" data-sec="sec-5"><span class="nav-chip-pill">5 แกน y</span></a>
-      <a class="nav-chip" href="#sec-6" data-sec="sec-6"><span class="nav-chip-pill">6 สองแกน</span></a>
-      <a class="nav-chip" href="#sec-7" data-sec="sec-7"><span class="nav-chip-pill">7 สรุป</span></a>
-      <a class="nav-chip" href="#sec-8" data-sec="sec-8"><span class="nav-chip-pill">8 ข้อมูลรายงาน</span></a>
+      <a class="nav-chip" href="#sec-4" data-sec="sec-4"><span class="nav-chip-pill">4 แกน x/y</span></a>
+      <a class="nav-chip" href="#sec-5" data-sec="sec-5"><span class="nav-chip-pill">5 สองแกน</span></a>
+      <a class="nav-chip" href="#sec-6" data-sec="sec-6"><span class="nav-chip-pill">6 สรุป</span></a>
+      <a class="nav-chip" href="#sec-7" data-sec="sec-7"><span class="nav-chip-pill">7 ข้อมูลรายงาน</span></a>
     </nav>
   </div>
 </header>
@@ -2286,7 +2568,7 @@ table.ptbl td.c,table.ptbl th.c{text-align:center}
       <div class="grp-block">
         <div class="grp-head">
           <h3 class="grp-title">1.1 วัสดุ</h3>
-          <span class="use-tag">ใช้ในข้อ 3–6</span>
+          <span class="use-tag">ใช้ในข้อ 3–5</span>
         </div>
         <div class="ios-card field-list">
           <div class="field-row">
@@ -2320,7 +2602,7 @@ table.ptbl td.c,table.ptbl th.c{text-align:center}
       <div class="grp-block">
         <div class="grp-head">
           <h3 class="grp-title">1.2 หน้าตัดและเหล็กเสริม</h3>
-          <span class="use-tag">ใช้ในข้อ 2–6</span>
+          <span class="use-tag">ใช้ในข้อ 2–5</span>
         </div>
         <div class="ios-card">
           <div class="field-list">
@@ -2381,7 +2663,7 @@ table.ptbl td.c,table.ptbl th.c{text-align:center}
       <div class="grp-block">
         <div class="grp-head">
           <h3 class="grp-title"><span class="ax-dot x" aria-hidden="true"></span>1.3 แกน x (ดัดรอบแกน x · ลึก h)</h3>
-          <span class="use-tag">ใช้ในข้อ 2, 4, 6</span>
+          <span class="use-tag">ใช้ในข้อ 2, 4, 5</span>
         </div>
         <div class="ios-card field-list">
           <div class="field-row is-seg">
@@ -2437,7 +2719,7 @@ table.ptbl td.c,table.ptbl th.c{text-align:center}
       <div class="grp-block">
         <div class="grp-head">
           <h3 class="grp-title"><span class="ax-dot y" aria-hidden="true"></span>1.4 แกน y (ดัดรอบแกน y · ลึก b)</h3>
-          <span class="use-tag">ใช้ในข้อ 2, 5, 6</span>
+          <span class="use-tag">ใช้ในข้อ 2, 4, 5</span>
         </div>
         <div class="ios-card field-list">
           <div class="field-row is-seg">
@@ -2496,7 +2778,7 @@ table.ptbl td.c,table.ptbl th.c{text-align:center}
             <h3 class="grp-title">1.5 กรณีแรง</h3>
           </div>
           <div class="cases-hdr-actions">
-            <span class="use-tag">ใช้ในข้อ 4–7</span>
+            <span class="use-tag">ใช้ในข้อ 4–5</span>
             <button type="button" class="btn-ios primary" id="btnAddCase">+ เพิ่มกรณี</button>
           </div>
         </div>
@@ -2510,7 +2792,7 @@ table.ptbl td.c,table.ptbl th.c{text-align:center}
     </section>
 
     <!-- ====================================================================
-         คอลัมน์ผลลัพธ์: หัวข้อ 2–8
+         คอลัมน์ผลลัพธ์: หัวข้อ 2–7
          ==================================================================== -->
     <div class="results-col">
       <!-- แจ้งเตือนข้อมูลไม่ครบ/ผิดพลาด -->
@@ -2521,10 +2803,11 @@ table.ptbl td.c,table.ptbl th.c{text-align:center}
         <div class="sec-hdr">
           <div>
             <h2 id="h-sec-2">2. ตรวจความชะลูด (ผลเร็ว)</h2>
-            <p class="sec-sub">แสดงผลทันทีจากขนาดหน้าตัด, Lu, k และประเภทโครง</p>
+            <p class="sec-sub noprint">แสดงผลทันทีจากขนาดหน้าตัด, Lu, k และประเภทโครง</p>
           </div>
         </div>
-        <div id="slendWrap" class="slend-grid"></div>
+        <div id="slendWrap" class="noprint"></div>
+        <div id="printSec2" class="printonly"></div>
       </section>
 
       <!-- หัวข้อ 3. หน้าตัดและวัสดุ -->
@@ -2532,70 +2815,63 @@ table.ptbl td.c,table.ptbl th.c{text-align:center}
         <div class="sec-hdr">
           <div>
             <h2 id="h-sec-3">3. หน้าตัดและวัสดุ</h2>
-            <p class="sec-sub noprint">แตะแต่ละแถวเพื่อดูสูตร แทนค่า และเลขข้อ ACI</p>
+            <p class="sec-sub noprint">แตะแต่ละแถวเพื่อดูสูตร = ค่า และเลขข้อ ACI</p>
           </div>
           <div id="badge-sec-3"></div>
         </div>
-        <div id="chk-sec-3"></div>
+        <div id="chk-sec-3" class="noprint"></div>
+        <div id="printSec3" class="printonly"></div>
       </section>
 
-      <!-- ตัวเลือกกรณีแรง (ใช้ร่วมกันทั้งข้อ 4–6) -->
+      <!-- ตัวเลือกกรณีแรง (ใช้ร่วมกันทั้งข้อ 4–5) -->
       <div class="case-picker-card noprint" id="casePickerCard">
         <div class="case-picker-lbl">
-          <span>เลือกกรณีแรงสำหรับข้อ 4–6</span>
+          <span>เลือกกรณีแรงสำหรับข้อ 4–5</span>
           <span id="casePickerHint">ค่าเริ่มต้น = กรณีวิกฤต</span>
         </div>
-        <div class="case-chips" id="caseChips" role="group" aria-label="เลือกกรณีแรงเพื่อดูรายละเอียดข้อ 4 ถึง 6"></div>
+        <div class="case-chips" id="caseChips" role="group" aria-label="เลือกกรณีแรงเพื่อดูรายละเอียดข้อ 4 ถึง 5"></div>
       </div>
 
-      <!-- หัวข้อ 4. แกน x -->
+      <!-- หัวข้อ 4. ตรวจแกน x และแกน y (คู่กันในแถวเดียว) -->
       <section class="app-sec" id="sec-4" aria-labelledby="h-sec-4">
         <div class="sec-hdr">
           <div>
-            <h2 id="h-sec-4">4. แกน x</h2>
+            <h2 id="h-sec-4">4. ตรวจแกน x และแกน y</h2>
             <p class="sec-sub" id="sub-sec-4"></p>
+            <p class="sec-sub noprint">แตะแต่ละแถวเพื่อดูสูตร = ค่า และเลขข้อ ACI</p>
           </div>
           <div id="badge-sec-4"></div>
         </div>
-        <div id="chk-sec-4"></div>
+        <div id="chk-sec-4" class="noprint"></div>
+        <div id="printSec4" class="printonly"></div>
       </section>
 
-      <!-- หัวข้อ 5. แกน y -->
+      <!-- หัวข้อ 5. ดัด 2 แกน (Bresler) -->
       <section class="app-sec" id="sec-5" aria-labelledby="h-sec-5">
         <div class="sec-hdr">
           <div>
-            <h2 id="h-sec-5">5. แกน y</h2>
+            <h2 id="h-sec-5">5. ดัด 2 แกน (Bresler)</h2>
             <p class="sec-sub" id="sub-sec-5"></p>
+            <p class="sec-sub noprint">แตะแต่ละแถวเพื่อดูสูตร = ค่า และเลขข้อ ACI</p>
           </div>
           <div id="badge-sec-5"></div>
         </div>
-        <div id="chk-sec-5"></div>
+        <div id="chk-sec-5" class="noprint"></div>
+        <div id="printSec5" class="printonly"></div>
       </section>
 
-      <!-- หัวข้อ 6. ดัด 2 แกน (Bresler) -->
+      <!-- หัวข้อ 6. สรุป -->
       <section class="app-sec" id="sec-6" aria-labelledby="h-sec-6">
         <div class="sec-hdr">
           <div>
-            <h2 id="h-sec-6">6. ดัด 2 แกน (Bresler)</h2>
-            <p class="sec-sub" id="sub-sec-6"></p>
-          </div>
-          <div id="badge-sec-6"></div>
-        </div>
-        <div id="chk-sec-6"></div>
-      </section>
-
-      <!-- หัวข้อ 7. สรุป -->
-      <section class="app-sec" id="sec-7" aria-labelledby="h-sec-7">
-        <div class="sec-hdr">
-          <div>
-            <h2 id="h-sec-7">7. สรุปผลการตรวจสอบ</h2>
+            <h2 id="h-sec-6">6. สรุปผลการตรวจสอบ</h2>
           </div>
         </div>
 
         <div id="verdictWrap"></div>
 
         <!-- การ์ดสรุปต่อกรณี (มือถือ) -->
-        <div id="sumCardsWrap" class="sum-cards"></div>
+        <div id="sumCardsWrap" class="sum-cards noprint"></div>
 
         <!-- ตารางสรุปทุกกรณี (จอใหญ่ + พิมพ์ A4) -->
         <div id="summaryWrap" class="sum-tbl-wrap"></div>
@@ -2620,11 +2896,11 @@ table.ptbl td.c,table.ptbl th.c{text-align:center}
         <div id="printSignWrap" class="printonly"></div>
       </section>
 
-      <!-- หัวข้อ 8. ข้อมูลรายงาน (ย้ายจากข้อ 1 มาท้ายสุด — ใช้บนหัวกระดาษตัวอย่างและ PDF) -->
-      <section class="app-sec noprint" id="sec-8" aria-labelledby="h-sec-8">
+      <!-- หัวข้อ 7. ข้อมูลรายงาน (ย้ายจากข้อ 1 มาท้ายสุด — ใช้บนหัวกระดาษตัวอย่างและ PDF) -->
+      <section class="app-sec noprint" id="sec-7" aria-labelledby="h-sec-7">
         <div class="sec-hdr">
           <div>
-            <h2 id="h-sec-8">8. ข้อมูลรายงาน</h2>
+            <h2 id="h-sec-7">7. ข้อมูลรายงาน</h2>
             <p class="sec-sub">แสดงบนหัวกระดาษในตัวอย่างรายการคำนวณและเมื่อพิมพ์ PDF (เว้นว่างได้)</p>
           </div>
           <span class="use-tag">ใช้ในรายงาน PDF</span>
@@ -3266,167 +3542,167 @@ const HELP_TOPICS = {
     desc: 'กำลังอัดประลัยของคอนกรีตทรงกระบอกที่อายุ 28 วัน ใช้คำนวณโมดูลัสยืดหยุ่น Ec, ค่า β1, กำลังรับแรงอัดหน้าตัด และความแกร่งดัดประสิทธิผล',
     rec: '240 – 350 ksc (งานอาคารทั่วไปนิยม 240 หรือ 280 ksc)',
     aci: 'ACI 318-25 ข้อ 19.2.2.1, 22.2.2.4.3',
-    use: 'ข้อ 3–6'
+    use: 'ข้อ 3–5'
   },
   fy: {
     title: 'กำลังครากเหล็ก fy (ksc)',
     desc: 'กำลังครากระบุของเหล็กเสริมยืน ใช้คำนวณความเครียดคราก εy = fy / Es และกำลังต้านทานของหน้าตัดเสา',
     rec: '4,000 ksc (SD40) หรือ 5,000 ksc (SD50)',
     aci: 'ACI 318-25 ข้อ 22.4',
-    use: 'ข้อ 3–6'
+    use: 'ข้อ 3–5'
   },
   Es: {
     title: 'โมดูลัสยืดหยุ่นเหล็ก Es (ค่าคงที่)',
     desc: 'ค่าความยืดหยุ่นของเหล็กเสริมคงที่ที่ 2,040,000 ksc ใช้ร่วมกับ fy เพื่อหาความเครียดคราก εy และหน่วยแรงในเหล็กแต่ละชั้น',
     rec: '2,040,000 ksc (ค่าคงที่มาตรฐาน)',
-    use: 'ข้อ 3–6'
+    use: 'ข้อ 3–5'
   },
   bdns: {
     title: 'βdns (สัดส่วนน้ำหนักค้างถาวร)',
     desc: 'สัดส่วนแรงอัดประลัยจากน้ำหนักบรรทุกค้างถาวรต่อแรงอัดประลัยรวม ใช้ลดความแกร่งดัดประสิทธิผล (EI)eff เพื่อเผื่อผลของการคืบในคอนกรีต',
     rec: '0.6 สำหรับงานอาคารทั่วไป (ค่าระหว่าง 0 ถึง 1)',
     aci: 'ACI 318-25 ข้อ 6.6.4.4.4',
-    use: 'ข้อ 4–6'
+    use: 'ข้อ 4–5'
   },
   b: {
     title: 'ความกว้างหน้าตัด b (ด้านขนานแกน x)',
     desc: 'ขนาดด้านของเสาที่ขนานกับแกน x หน่วยเป็นเซนติเมตร ใช้เป็นความกว้าง W เมื่อดัดรอบแกน x และเป็นความลึก D เมื่อดัดรอบแกน y',
     rec: 'ทั่วไป ≥ 25 ซม. (สอดคล้องระยะหุ้มและเหล็กเสริม)',
-    use: 'ข้อ 2–6'
+    use: 'ข้อ 2–5'
   },
   h: {
     title: 'ความลึกหน้าตัด h (ด้านขนานแกน y)',
     desc: 'ขนาดด้านของเสาที่ขนานกับแกน y หน่วยเป็นเซนติเมตร ใช้เป็นความลึก D เมื่อดัดรอบแกน x และเป็นความกว้าง W เมื่อดัดรอบแกน y',
     rec: 'ทั่วไป ≥ 25 ซม.',
-    use: 'ข้อ 2–6'
+    use: 'ข้อ 2–5'
   },
   cover: {
     title: 'ระยะหุ้มถึงผิวเหล็กปลอก (ซม.)',
     desc: 'ระยะหุ้มคอนกรีตสุทธิจากผิวเสาด้านนอกถึงผิวเหล็กปลอก ใช้คำนวณระยะ d\' = ระยะหุ้ม + Øปลอก/10 + Øเหล็กยืน/20',
     rec: '4.0 ซม. สำหรับเสาทั่วไป',
-    use: 'ข้อ 3–6'
+    use: 'ข้อ 3–5'
   },
   tie: {
     title: 'Ø เหล็กปลอก (มม.)',
     desc: 'ขนาดเส้นผ่านศูนย์กลางของเหล็กปลอก ใช้ร่วมคำนวณระยะศูนย์กลางเหล็กยืนถึงผิวคอนกรีต d\'',
     rec: '9 มม. หรือ 10 มม.',
-    use: 'ข้อ 3–6'
+    use: 'ข้อ 3–5'
   },
   bar: {
     title: 'Ø เหล็กยืน (มม.)',
     desc: 'ขนาดเส้นผ่านศูนย์กลางของเหล็กเสริมยืนตามยาว ใช้คำนวณพื้นที่เหล็ก Ab, พื้นที่เหล็กรวม As และอัตราส่วนเหล็กยืน ρ (ต้องอยู่ในช่วง 1%–8%)',
     rec: '16 – 32 มม. โดยจัดให้ ρ อยู่ในช่วง 1%–8%',
     aci: 'ACI 318-25 ข้อ 10.6.1.1',
-    use: 'ข้อ 3–6'
+    use: 'ข้อ 3–5'
   },
   nb: {
     title: 'nb — จำนวนเหล็กบนด้าน b ต่อด้าน',
     desc: 'จำนวนเหล็กยืนตามแนวด้าน b (ต่อ 1 ด้าน) โดยนับรวมเหล็กมุมทั้งสองข้างด้วย ต้องเป็นจำนวนเต็มอย่างน้อย 2 เส้น',
     rec: 'จำนวนเต็ม ≥ 2 เส้น',
-    use: 'ข้อ 3–6'
+    use: 'ข้อ 3–5'
   },
   nh: {
     title: 'nh — จำนวนเหล็กบนด้าน h ต่อด้าน',
     desc: 'จำนวนเหล็กยืนตามแนวด้าน h (ต่อ 1 ด้าน) โดยนับรวมเหล็กมุมทั้งสองข้างด้วย ต้องเป็นจำนวนเต็มอย่างน้อย 2 เส้น',
     rec: 'จำนวนเต็ม ≥ 2 เส้น',
-    use: 'ข้อ 3–6'
+    use: 'ข้อ 3–5'
   },
   nbars: {
     title: 'จำนวนเหล็กยืนทั้งหมด',
     desc: 'คำนวณอัตโนมัติจากสูตร 2nb + 2nh − 4 เส้น โดยจัดวางเหล็กยืนสมมาตรรอบขอบทั้ง 4 ด้านของหน้าตัดเสา',
     rec: 'ปรับแก้ได้ผ่านค่า nb และ nh',
-    use: 'ข้อ 3–6'
+    use: 'ข้อ 3–5'
   },
   frame: {
     title: 'ประเภทโครง (ไม่เซ / เซ)',
     desc: 'กำหนดแยกอิสระได้ทั้งแกน x และแกน y: เลือก "ไม่เซ" เมื่อมีผนังรับแรงเฉือนหรือระบบค้ำยันด้านข้าง (Q ≤ 0.05) และเลือก "เซ" เมื่อโครงข้อแข็งรับแรงด้านข้างโดยตรง',
     rec: 'ตรวจสอบจากโครงสร้างจริงในแต่ละทิศทาง',
     aci: 'ACI 318-25 ข้อ 6.6.4.3',
-    use: 'ข้อ 2, 4–6'
+    use: 'ข้อ 2, 4–5'
   },
   Lu: {
     title: 'ความสูงช่วงไม่มีค้ำ Lu (ม.)',
     desc: 'ความสูงสุทธิของเสาในทิศทางของแกนนั้น วัดระหว่างผิวบนพื้น/คานล่างถึงท้องพื้น/คานบนที่ค้ำยันด้านข้างได้',
     rec: 'กรอกตามระยะเคลียร์จริง (ม.)',
     aci: 'ACI 318-25 ข้อ 6.2.5.1',
-    use: 'ข้อ 2, 4–6'
+    use: 'ข้อ 2, 4–5'
   },
   k: {
     title: 'ตัวคูณความยาวประสิทธิผล k',
     desc: 'ตัวคูณสำหรับปรับความยาว Lu เป็นความยาวประสิทธิผล kLu ตามสภาพการยึดรั้งปลายเสา',
     rec: 'โครงไม่เซแนะนำ 1.0 (หรือ ≤ 1.0) · โครงเซแนะนำ 1.2 (หรือ > 1.0)',
     aci: 'ACI 318-25 ข้อ 6.2.5.1',
-    use: 'ข้อ 2, 4–6'
+    use: 'ข้อ 2, 4–5'
   },
   Q: {
     title: 'ดัชนีเสถียรภาพชั้น Q',
     desc: 'ใช้ยืนยันการจำแนกเป็นโครงไม่เซ หาก Q ≤ 0.05 ถือเป็นโครงไม่เซ หาก Q > 0.05 ระบบจะแจ้งว่าเข้าข่ายโครงเซ (สามารถเว้นว่างได้)',
     rec: 'Q ≤ 0.05 เป็นโครงไม่เซ (เว้นว่างได้)',
     aci: 'ACI 318-25 ข้อ 6.6.4.3',
-    use: 'ข้อ 4–5 (โครงไม่เซ)'
+    use: 'ข้อ 4 (โครงไม่เซ)'
   },
   trans: {
     title: 'มีแรงด้านข้างระหว่างปลายเสา',
     desc: 'เปิดสวิตช์นี้เมื่อมีแรงกระทำด้านข้างตามความยาวเสาระหว่างปลายบนและปลายล่าง (เช่น แรงดันดินหรือแรงลมตรงช่วงเสา) ระบบจะบังคับใช้ Cm = 1.0',
     rec: 'ปิดไว้สำหรับเสาอาคารทั่วไปที่รับแรงเฉพาะที่ปลายเสา',
     aci: 'ACI 318-25 ข้อ 6.6.4.5.3',
-    use: 'ข้อ 4–5 (โครงไม่เซ)'
+    use: 'ข้อ 4 (โครงไม่เซ)'
   },
   nCols: {
     title: 'จำนวนเสาในชั้น n (ต้น)',
     desc: 'จำนวนเสาในชั้นเดียวกันสำหรับประมาณค่าผลรวมแรงวิกฤตทั้งชั้น ΣPc ค่าเริ่มต้น (= n × Pc ของเสาต้นนี้) กรณีไม่ได้กรอก ΣPc เองในกรณีแรง',
     rec: 'กรอกจำนวนเสาจริงในชั้นนั้น (≥ 1 ต้น)',
     aci: 'ACI 318-25 ข้อ 6.6.4.6.2(b)',
-    use: 'ข้อ 4–5 (โครงเซ)'
+    use: 'ข้อ 4 (โครงเซ)'
   },
   bds: {
     title: 'βds (สัดส่วนแรงเฉือนค้างถาวร)',
     desc: 'สัดส่วนแรงเฉือนประลัยค้างถาวรต่อแรงเฉือนประลัยรวมของชั้น ใช้ลดความแกร่งดัดในการคำนวณ ΣPc ของโครงเซ',
     rec: '0 สำหรับกรณีแรงลมหรือแผ่นดินไหว',
     aci: 'ACI 318-25 ข้อ 6.6.4.4.4',
-    use: 'ข้อ 4–5 (โครงเซ)'
+    use: 'ข้อ 4 (โครงเซ)'
   },
   Pu: {
     title: 'แรงอัดประลัย Pu (ตัน)',
     desc: 'แรงอัดตามแนวแกนที่คูณตัวคูณน้ำหนักบรรทุกแล้วของกรณีแรงนี้ (ค่า ≥ 0) ต้องไม่เกินกำลังรับแรงอัดออกแบบสูงสุด φPn,max',
     rec: 'กรอกค่า ≥ 0 ตัน',
     aci: 'ACI 318-25 ข้อ 22.4.2.1',
-    use: 'ข้อ 4–7'
+    use: 'ข้อ 4–5'
   },
   SPu: {
     title: 'แรงอัดรวมทั้งชั้น ΣPu (ตัน)',
     desc: 'ผลรวมแรงอัดประลัยของเสาทุกต้นในชั้นเดียวกันสำหรับกรณีแรงนี้ ใช้คำนวณตัวคูณขยายโครงเซ δs หากเว้นว่างระบบจะใช้ δs = 1 และขึ้นเตือน',
     rec: 'กรอกผลรวม Pu ทั้งชั้น (เว้นว่าง = ใช้ δs = 1)',
     aci: 'ACI 318-25 ข้อ 6.6.4.6.2',
-    use: 'ข้อ 4–5 (โครงเซ)'
+    use: 'ข้อ 4 (โครงเซ)'
   },
   M_ns: {
     title: 'โมเมนต์ปลายเสา (M บน / M ล่าง หรือ Mns)',
     desc: 'ใส่ค่าโมเมนต์ปลายเสาตามเครื่องหมายไดอะแกรมโมเมนต์ (ตัน-ม.): เครื่องหมายเหมือนกัน = เสาโค้งทางเดียว (m < 0), เครื่องหมายต่างกัน = เสาโค้งสองทาง (m > 0)',
     rec: 'ใส่เครื่องหมายตามไดอะแกรมโมเมนต์จริง',
     aci: 'ACI 318-25 ข้อ 6.2.5.1, 6.6.4.6.1',
-    use: 'ข้อ 2, 4–7'
+    use: 'ข้อ 2, 4–5'
   },
   M_s: {
     title: 'โมเมนต์ปลายเสาส่วนเซ (Ms บน / Ms ล่าง)',
     desc: 'โมเมนต์ปลายเสาที่เกิดจากแรงด้านข้างทำให้โครงเซ (เช่น ลม/แผ่นดินไหว) ระบบจะคูณด้วย δs แล้วรวมกับ Mns เป็นโมเมนต์ปลายรวม',
     rec: 'ใส่เครื่องหมายให้สอดคล้องกับ Mns',
     aci: 'ACI 318-25 ข้อ 6.6.4.6.1',
-    use: 'ข้อ 4–7 (โครงเซ)'
+    use: 'ข้อ 4–5 (โครงเซ)'
   },
   SPc: {
     title: 'ΣPc กรอกเอง (ตัน)',
     desc: 'ผลรวมแรงวิกฤตของเสาทุกต้นในชั้น หากเว้นว่างระบบจะคำนวณอัตโนมัติจาก n × Pc ของเสาต้นนี้',
     rec: 'เว้นว่าง = คำนวณอัตโนมัติ',
     aci: 'ACI 318-25 ข้อ 6.6.4.6.2(b)',
-    use: 'ข้อ 4–5 (โครงเซ)'
+    use: 'ข้อ 4 (โครงเซ)'
   },
   ds: {
     title: 'δs กำหนดเอง',
     desc: 'ตัวคูณขยายโมเมนต์โครงเซแบบกำหนดเอง หากเว้นว่างระบบจะคำนวณจาก ΣPu และ ΣPc ให้โดยอัตโนมัติ (เช่น หากวิเคราะห์ P-Delta จากซอฟต์แวร์มาแล้วให้ใส่ 1)',
     rec: 'เว้นว่าง = คำนวณอัตโนมัติ (P-Delta ใส่ 1)',
     aci: 'ACI 318-25 ข้อ 6.6.4.6.2',
-    use: 'ข้อ 4–5 (โครงเซ)'
+    use: 'ข้อ 4 (โครงเซ)'
   }
 };
 
@@ -4052,7 +4328,7 @@ function computeSlendernessAxis(inp, res, axis){
       ready: false, r: null, kl: null,
       stateType: 'info', stateLabel: 'ยังไม่ครบ',
       badgeHtml: badgeHTML('info', isSway ? 'โครงเซ' : 'โครงไม่เซ'),
-      desc: '', casesHtml: '', meterHtml: '', criterionTxt: ''
+      desc: '', casesHtml: '', casesSummary: '', meterHtml: '', criterionTxt: ''
     };
   }
 
@@ -4061,28 +4337,29 @@ function computeSlendernessAxis(inp, res, axis){
   let stateLabel = 'เสาสั้น';
   let desc = '';
   let casesHtml = '';
+  let casesSummary = '';
 
   if (isSway){
     const isShort = (kl <= 22);
     stateType = isShort ? 'pass' : 'warn';
     stateLabel = isShort ? 'เสาสั้น' : 'เสาชะลูด';
     badgeHtml = isShort
-      ? '<span class="badge pass lg"><span class="dot-ind short" aria-hidden="true"></span>เสาสั้น</span>'
-      : '<span class="badge warn lg"><span class="dot-ind slender" aria-hidden="true"></span>เสาชะลูด</span>';
+      ? '<span class="badge pass"><span class="dot-ind short" aria-hidden="true"></span>เสาสั้น</span>'
+      : '<span class="badge warn"><span class="dot-ind slender" aria-hidden="true"></span>เสาชะลูด</span>';
     desc = isShort
-      ? 'kLu/r ≤ 22 (เกณฑ์โครงเซ) — เสาสั้น ไม่ต้องคิดผลความชะลูดก็ได้'
-      : 'kLu/r > 22 (เกณฑ์โครงเซ) — เสาชะลูด ต้องใช้ตัวขยายโมเมนต์โครงเซ';
+      ? 'kLu/r ≤ 22 (เกณฑ์โครงเซ)'
+      : 'kLu/r > 22 (เกณฑ์โครงเซ)';
   } else {
     if (kl <= 22){
       stateType = 'pass';
       stateLabel = 'เสาสั้น';
-      badgeHtml = '<span class="badge pass lg"><span class="dot-ind short" aria-hidden="true"></span>เสาสั้น</span>';
-      desc = 'เสาสั้น ไม่ต้องขยายโมเมนต์ (kLu/r ≤ 22)';
+      badgeHtml = '<span class="badge pass"><span class="dot-ind short" aria-hidden="true"></span>เสาสั้น</span>';
+      desc = 'เสาสั้น ไม่ต้องขยายโมเมนต์';
     } else if (kl > 40){
       stateType = 'warn';
       stateLabel = 'เสาชะลูด';
-      badgeHtml = '<span class="badge warn lg"><span class="dot-ind slender" aria-hidden="true"></span>เสาชะลูด</span>';
-      desc = 'เสาชะลูด ต้องใช้ตัวขยายโมเมนต์ (kLu/r > 40)';
+      badgeHtml = '<span class="badge warn"><span class="dot-ind slender" aria-hidden="true"></span>เสาชะลูด</span>';
+      desc = 'เสาชะลูด ต้องใช้ตัวขยายโมเมนต์';
     } else {
       if (res && res.cases && res.cases.length){
         const parts = [];
@@ -4092,33 +4369,34 @@ function computeSlendernessAxis(inp, res, axis){
           if (isS) nShort++; else nSlend++;
           parts.push('กรณี ' + (idx + 1) + ' ' + (isS ? 'สั้น' : 'ชะลูด'));
         });
+        casesSummary = parts.join(', ');
         if (nSlend === 0){
           stateType = 'pass';
           stateLabel = 'เสาสั้น';
-          badgeHtml = '<span class="badge pass lg"><span class="dot-ind short" aria-hidden="true"></span>เสาสั้น</span>';
-          desc = 'เสาสั้นทุกกรณี (เกณฑ์ 22–40 ขึ้นกับ M1/M2)';
+          badgeHtml = '<span class="badge pass"><span class="dot-ind short" aria-hidden="true"></span>เสาสั้น</span>';
+          desc = 'เสาสั้นทุกกรณี (เกณฑ์ 22–40)';
         } else if (nShort === 0){
           stateType = 'warn';
           stateLabel = 'เสาชะลูด';
-          badgeHtml = '<span class="badge warn lg"><span class="dot-ind slender" aria-hidden="true"></span>เสาชะลูด</span>';
-          desc = 'เสาชะลูดทุกกรณี (เกณฑ์ 22–40 ขึ้นกับ M1/M2)';
+          badgeHtml = '<span class="badge warn"><span class="dot-ind slender" aria-hidden="true"></span>เสาชะลูด</span>';
+          desc = 'เสาชะลูดทุกกรณี (เกณฑ์ 22–40)';
         } else {
           stateType = 'warn';
           stateLabel = 'ชะลูดบางกรณี';
-          badgeHtml = '<span class="badge warn lg"><span class="dot-ind slender" aria-hidden="true"></span>เสาชะลูด (บางกรณี)</span>';
-          desc = 'อยู่ช่วง 22–40 ผลขึ้นกับอัตราส่วนโมเมนต์ M1/M2';
+          badgeHtml = '<span class="badge warn"><span class="dot-ind slender" aria-hidden="true"></span>ชะลูดบางกรณี</span>';
+          desc = 'ช่วง 22–40 ขึ้นกับ M1/M2';
         }
-        casesHtml = '<div class="slend-cases"><b>ผลรายกรณี:</b> ' + esc(parts.join(', ')) + '</div>';
+        casesHtml = '<div class="slend-cases">' + esc(casesSummary) + '</div>';
       } else {
         stateType = 'warn';
         stateLabel = 'ขึ้นกับ M1/M2';
-        badgeHtml = '<span class="badge warn lg"><span class="dot-ind slender" aria-hidden="true"></span>ขึ้นกับ M1/M2</span>';
-        desc = 'อยู่ระหว่าง 22 ถึง 40 — ขึ้นกับอัตราส่วนโมเมนต์ปลายเสาของแต่ละกรณี';
+        badgeHtml = '<span class="badge warn"><span class="dot-ind slender" aria-hidden="true"></span>ขึ้นกับ M1/M2</span>';
+        desc = 'ช่วง 22–40 ขึ้นกับ M1/M2';
       }
     }
   }
 
-  // แถบสเกลความชะลูด (0 ถึง 50)
+  // แถบสเกลความชะลูด (0 ถึง 50) — ใช้เฉพาะหน้าเว็บ (ปุ่มวงขอบทึบ ไม่ใช้ box-shadow)
   const maxScale = 50;
   const pctVal = Math.max(0, Math.min(100, (kl / maxScale) * 100));
   const pct22 = (22 / maxScale) * 100;
@@ -4133,41 +4411,136 @@ function computeSlendernessAxis(inp, res, axis){
       '<div class="slend-ticks"><span>0</span><span>22</span>' + (isSway ? '<span></span>' : '<span>40</span>') + '<span>50+</span></div>' +
     '</div>';
 
-  const criterionTxt = isSway ? 'โครงเซ · เกณฑ์ 22 (ACI 6.2.5.1(a))' : 'โครงไม่เซ · เกณฑ์ 22–40 (ACI 6.2.5.1(b))';
+  const criterionTxt = isSway ? 'เกณฑ์ 22 (6.2.5.1a)' : 'เกณฑ์ 22–40 (6.2.5.1b)';
   return {
     axis, isX, code, numLbl, dSym, D, Lu, k, isSway,
     ready: true, r, kl,
-    stateType, stateLabel, badgeHtml, desc, casesHtml, meterHtml, criterionTxt
+    stateType, stateLabel, badgeHtml, desc, casesHtml, casesSummary, meterHtml, criterionTxt
   };
 }
 
-function buildSlendernessHTML(inp, res, forPreview){
-  function cardHTML(axis){
+function buildSlendernessHTML(inp, res){
+  function colHTML(axis){
     const s = computeSlendernessAxis(inp, res, axis);
-    const idAttr = forPreview ? '' : (' id="slend-' + axis + '" data-step-key="' + s.code + '"');
+    const colCls = s.isX ? 'ax' : 'ay';
+    const frameShort = s.isSway ? 'โครงเซ' : 'โครงไม่เซ';
+    const idAttr = ' id="slend-' + axis + '" data-step-key="' + s.code + '"';
     if (!s.ready){
-      return '<div class="slend-card' + (s.isX ? '' : ' ay') + '"' + idAttr + '>' +
-        '<div class="slend-top"><h3><span class="ax-dot ' + axis + '" aria-hidden="true"></span>' + s.numLbl + '</h3>' +
-        s.badgeHtml + '</div>' +
-        '<div class="slend-meta">กรอกขนาด ' + s.dSym + ', ความสูง Lu และตัวคูณ k ให้มากกว่า 0 เพื่อดูผลความชะลูดทันที</div>' +
+      return '<div class="slend-col ' + colCls + '"' + idAttr + '>' +
+        '<div class="slend-top">' +
+          '<h3><span class="ax-dot ' + axis + '" aria-hidden="true"></span>' + s.numLbl + '</h3>' +
+          '<span class="slend-frame-lbl">' + frameShort + '</span>' +
+        '</div>' +
+        '<div class="slend-meta">กรอก ' + s.dSym + ', Lu, k > 0</div>' +
       '</div>';
     }
-    return '<div class="slend-card' + (s.isX ? '' : ' ay') + '"' + idAttr + '>' +
+    return '<div class="slend-col ' + colCls + '"' + idAttr + '>' +
       '<div class="slend-top">' +
         '<h3><span class="ax-dot ' + axis + '" aria-hidden="true"></span>' + s.numLbl + '</h3>' +
-        s.badgeHtml +
+        '<span class="slend-frame-lbl">' + frameShort + '</span>' +
       '</div>' +
-      '<div class="slend-kpi-row">' +
-        '<div class="slend-kpi num"><small>kLu/r =</small>' + fmt(s.kl) + '</div>' +
-        '<span class="use-tag">D = ' + s.dSym + ' = ' + fmtClean(s.D) + ' ซม.</span>' +
-      '</div>' +
+      '<div class="slend-badge-row">' + s.badgeHtml + '</div>' +
+      '<div class="slend-kpi num"><small>kLu/r</small>' + fmt(s.kl) + '</div>' +
       s.meterHtml +
-      '<div class="slend-desc">' + esc(s.desc) + '</div>' +
-      '<div class="slend-meta">r = D/√12 = ' + fmt(s.r) + ' ซม. · Lu = ' + fmtClean(s.Lu) + ' ม., k = ' + fmtClean(s.k) + '<br>' + s.criterionTxt + '</div>' +
+      '<div class="slend-meta">D=' + s.dSym + '=' + fmtClean(s.D) + ' · r=' + fmt(s.r) + ' ซม.<br>Lu=' + fmtClean(s.Lu) + ' ม., k=' + fmtClean(s.k) + ' · ' + s.criterionTxt + '</div>' +
       s.casesHtml +
     '</div>';
   }
-  return cardHTML('x') + cardHTML('y');
+  return '<div class="slend-dual-card">' + colHTML('x') + colHTML('y') + '</div>';
+}
+
+function buildPrintSec2TableHTML(inp, res){
+  const sx = computeSlendernessAxis(inp, res, 'x');
+  const sy = computeSlendernessAxis(inp, res, 'y');
+
+  const xFrame = sx.isSway ? 'โครงเซ' : 'โครงไม่เซ';
+  const yFrame = sy.isSway ? 'โครงเซ' : 'โครงไม่เซ';
+  const xLim = sx.isSway ? '22' : '22–40';
+  const yLim = sy.isSway ? '22' : '22–40';
+
+  const limFmX = sx.isSway ? '22' : 'min(34+12m, 40) [22–40]';
+  const limFmY = sy.isSway ? '22' : 'min(34+12m, 40) [22–40]';
+  const limFormulaHtml = (limFmX === limFmY)
+    ? esc(limFmX)
+    : ('x: ' + esc(limFmX) + '<br>y: ' + esc(limFmY));
+
+  const xStateCell = sx.ready
+    ? (esc(sx.stateLabel) + (sx.casesSummary ? ('<span class="pchk-aci">' + esc(sx.casesSummary) + '</span>') : ''))
+    : '–';
+  const yStateCell = sy.ready
+    ? (esc(sy.stateLabel) + (sy.casesSummary ? ('<span class="pchk-aci">' + esc(sy.casesSummary) + '</span>') : ''))
+    : '–';
+
+  let overallResHtml = '';
+  if (sx.ready && sy.ready){
+    const xSlend = (sx.stateType === 'warn');
+    const ySlend = (sy.stateType === 'warn');
+    if (!xSlend && !ySlend) overallResHtml = '<span class="pchk-res pass">เสาสั้น</span>';
+    else if (xSlend && ySlend) overallResHtml = '<span class="pchk-res warn">เสาชะลูด</span>';
+    else if (xSlend) overallResHtml = '<span class="pchk-res warn">x ชะลูด</span>';
+    else overallResHtml = '<span class="pchk-res warn">y ชะลูด</span>';
+  } else if (sx.ready){
+    overallResHtml = '<span class="pchk-res ' + (sx.stateType === 'warn' ? 'warn' : 'pass') + '">' + esc(sx.stateLabel) + '</span>';
+  } else if (sy.ready){
+    overallResHtml = '<span class="pchk-res ' + (sy.stateType === 'warn' ? 'warn' : 'pass') + '">' + esc(sy.stateLabel) + '</span>';
+  }
+
+  return '<table class="pchk is-pair">' +
+    '<thead><tr>' +
+      '<th class="c col-no">ข้อ</th>' +
+      '<th class="col-name">รายการ</th>' +
+      '<th class="col-fm">สูตร</th>' +
+      '<th class="r col-ax ax-x">แกน x</th>' +
+      '<th class="r col-ax ax-y">แกน y</th>' +
+      '<th class="c col-unit">หน่วย</th>' +
+      '<th class="c col-res">ผล</th>' +
+    '</tr></thead><tbody>' +
+    '<tr>' +
+      '<td class="c">2.1</td>' +
+      '<td>ประเภทโครง<span class="pchk-aci">ACI 6.6.4.3</span></td>' +
+      '<td class="pchk-fm">กำหนดตามทิศทาง</td>' +
+      '<td class="r val">' + esc(xFrame) + '</td>' +
+      '<td class="r val">' + esc(yFrame) + '</td>' +
+      '<td class="c">–</td>' +
+      '<td class="c"></td>' +
+    '</tr>' +
+    '<tr>' +
+      '<td class="c">2.2</td>' +
+      '<td>รัศมีไจเรชัน r<span class="pchk-aci">ACI 6.2.5.2</span></td>' +
+      '<td class="pchk-fm">r = D / √12 (x: D=h, y: D=b)</td>' +
+      '<td class="r' + (sx.ready ? ' val' : ' dash') + '">' + (sx.ready ? fmt(sx.r) : '–') + '</td>' +
+      '<td class="r' + (sy.ready ? ' val' : ' dash') + '">' + (sy.ready ? fmt(sy.r) : '–') + '</td>' +
+      '<td class="c">ซม.</td>' +
+      '<td class="c"></td>' +
+    '</tr>' +
+    '<tr>' +
+      '<td class="c">2.3</td>' +
+      '<td>อัตราส่วนความชะลูด kLu/r<span class="pchk-aci">ACI 6.2.5.1</span></td>' +
+      '<td class="pchk-fm">k · Lu · 100 / r</td>' +
+      '<td class="r' + (sx.ready ? ' val' : ' dash') + '">' + (sx.ready ? fmt(sx.kl) : '–') + '</td>' +
+      '<td class="r' + (sy.ready ? ' val' : ' dash') + '">' + (sy.ready ? fmt(sy.kl) : '–') + '</td>' +
+      '<td class="c">–</td>' +
+      '<td class="c"></td>' +
+    '</tr>' +
+    '<tr>' +
+      '<td class="c">2.4</td>' +
+      '<td>เกณฑ์ความชะลูด<span class="pchk-aci">ACI 6.2.5.1</span></td>' +
+      '<td class="pchk-fm">' + limFormulaHtml + '</td>' +
+      '<td class="r val">' + esc(xLim) + '</td>' +
+      '<td class="r val">' + esc(yLim) + '</td>' +
+      '<td class="c">–</td>' +
+      '<td class="c"></td>' +
+    '</tr>' +
+    '<tr>' +
+      '<td class="c">2.5</td>' +
+      '<td>ผลความชะลูด<span class="pchk-aci">ACI 6.2.5.1</span></td>' +
+      '<td class="pchk-fm">kLu/r ≤ เกณฑ์ → เสาสั้น</td>' +
+      '<td class="r' + (sx.ready ? ' val' : ' dash') + '">' + xStateCell + '</td>' +
+      '<td class="r' + (sy.ready ? ' val' : ' dash') + '">' + yStateCell + '</td>' +
+      '<td class="c">–</td>' +
+      '<td class="c">' + overallResHtml + '</td>' +
+    '</tr>' +
+    '</tbody></table>';
 }
 
 function buildSlendernessSummaryItems(inp, res){
@@ -4188,15 +4561,34 @@ function buildSlendernessSummaryItems(inp, res){
 
 function renderSlenderness(inp, res){
   const wrap = document.getElementById('slendWrap');
-  if (!wrap) return;
-  wrap.innerHTML = buildSlendernessHTML(inp, res, false);
+  if (wrap) wrap.innerHTML = buildSlendernessHTML(inp, res);
+  const prWrap = document.getElementById('printSec2');
+  if (prWrap) prWrap.innerHTML = buildPrintSec2TableHTML(inp, res);
 }
 
 /* ============================================================================
-   5. หัวข้อ 3–6: รายการตรวจทีละข้อ (แถวพับได้บนจอ / ขยายเต็มตอนพิมพ์ A4)
+   5. หัวข้อ 3–5: รายการตรวจทีละข้อ (บนเว็บพับ/ขยาย + แกนคู่ · ใน PDF เป็นตารางเรียบ)
    ============================================================================ */
-function makeCheckItem(code, name, val, unit, stateType, stateLabel, formula, sub, aci, axisCls){
-  return { code, name, val, unit, stateType, stateLabel, formula, sub, aci: aci || '–', axisCls: axisCls || '' };
+function makeCheckItem(code, name, val, unit, stateType, stateLabel, formula, sub, aci, axisCls, key){
+  return { code, name, val, unit, stateType, stateLabel, formula, sub, aci: aci || '–', axisCls: axisCls || '', key: key || '' };
+}
+
+function formatAciShort(aci){
+  if (!aci || aci === '–') return '';
+  if (/^\d/.test(aci)) return 'ACI ' + aci;
+  return aci.replace(/,\s*(\d)/g, ', ACI $1');
+}
+
+function mergeAciRefs(a, b){
+  const list = [];
+  [a, b].forEach(function(src){
+    if (!src || src === '–') return;
+    String(src).split(',').forEach(function(part){
+      const t = part.trim();
+      if (t && t !== '–' && list.indexOf(t) < 0) list.push(t);
+    });
+  });
+  return list.length ? list.join(', ') : '–';
 }
 
 function summarizeCheckItems(items){
@@ -4212,10 +4604,10 @@ function summarizeCheckItems(items){
   return { nFail, nWarn, badgeHtml };
 }
 
-function buildCheckListHTML(items, forceOpen){
+function buildCheckListHTML(items){
   let html = '<div class="chk-list">';
   items.forEach(function(it){
-    const isOpen = forceOpen ? true : expandedSteps.has(it.code);
+    const isOpen = expandedSteps.has(it.code);
     const rowCls = it.stateType === 'fail' ? ' is-fail' : (it.stateType === 'warn' ? ' is-warn' : '');
     let bTxt = it.stateLabel;
     if (!bTxt){
@@ -4225,53 +4617,73 @@ function buildCheckListHTML(items, forceOpen){
       else bTxt = 'ℹ';
     }
     const unitHtml = (it.unit && it.unit !== '–') ? ('<span class="chk-unit">' + esc(it.unit) + '</span>') : '';
+    const detailId = 'chkd_' + it.code.replace(/[^a-zA-Z0-9]/g, '_');
 
-    if (forceOpen){
-      html += '<div class="chk-item' + rowCls + ' open">' +
-        '<div class="chk-btn">' +
-          '<span class="chk-title-wrap"><span class="chk-code ' + it.axisCls + '">' + esc(it.code) + '</span><span class="chk-name">' + esc(it.name) + '</span></span>' +
-          '<span class="chk-metrics"><span class="chk-val">' + esc(it.val) + unitHtml + '</span>' +
-          '<span class="chk-right">' + badgeHTML(it.stateType, bTxt) + '</span></span>' +
-        '</div>' +
-        '<div class="chk-detail">' +
-          '<dl class="chk-dl">' +
-            '<dt>สูตร:</dt><dd class="fm">' + esc(it.formula) + '</dd>' +
-            '<dt>แทนค่า:</dt><dd class="fm">' + esc(it.sub) + '</dd>' +
-            '<dt>ข้อ ACI:</dt><dd>' + esc(it.aci) + '</dd>' +
-          '</dl>' +
-        '</div>' +
-      '</div>';
-    } else {
-      const detailId = 'chkd_' + it.code.replace(/[^a-zA-Z0-9]/g, '_');
-      html += '<div class="chk-item' + rowCls + (isOpen ? ' open' : '') + '" data-step-key="' + esc(it.code) + '">' +
-        '<button type="button" class="chk-btn" aria-expanded="' + (isOpen ? 'true' : 'false') + '" aria-controls="' + detailId + '">' +
-          '<span class="chk-title-wrap"><span class="chk-code ' + it.axisCls + '">' + esc(it.code) + '</span><span class="chk-name">' + esc(it.name) + '</span></span>' +
-          '<span class="chk-metrics"><span class="chk-val">' + esc(it.val) + unitHtml + '</span>' +
-          '<span class="chk-right">' + badgeHTML(it.stateType, bTxt) + CHEV_RIGHT_SVG + '</span></span>' +
-        '</button>' +
-        '<div class="chk-detail" id="' + detailId + '">' +
-          '<dl class="chk-dl">' +
-            '<dt>สูตร:</dt><dd class="fm">' + esc(it.formula) + '</dd>' +
-            '<dt>แทนค่า:</dt><dd class="fm">' + esc(it.sub) + '</dd>' +
-            '<dt>ข้อ ACI:</dt><dd>' + esc(it.aci) + '</dd>' +
-          '</dl>' +
-        '</div>' +
-      '</div>';
-    }
+    html += '<div class="chk-item' + rowCls + (isOpen ? ' open' : '') + '" data-step-key="' + esc(it.code) + '">' +
+      '<button type="button" class="chk-btn" aria-expanded="' + (isOpen ? 'true' : 'false') + '" aria-controls="' + detailId + '">' +
+        '<span class="chk-title-wrap"><span class="chk-code ' + it.axisCls + '">' + esc(it.code) + '</span><span class="chk-name">' + esc(it.name) + '</span></span>' +
+        '<span class="chk-metrics"><span class="chk-val">' + esc(it.val) + unitHtml + '</span>' +
+        '<span class="chk-right">' + badgeHTML(it.stateType, bTxt) + CHEV_RIGHT_SVG + '</span></span>' +
+      '</button>' +
+      '<div class="chk-detail" id="' + detailId + '">' +
+        '<dl class="chk-dl">' +
+          '<dt>สูตร:</dt><dd class="fm">' + esc(it.formula) + '</dd>' +
+          '<dt>=</dt><dd class="fm">' + esc(it.sub) + '</dd>' +
+          '<dt>ข้อ ACI:</dt><dd>' + esc(it.aci) + '</dd>' +
+        '</dl>' +
+      '</div>' +
+    '</div>';
   });
   html += '</div>';
   return html;
 }
 
-function renderCheckList(containerId, badgeContainerId, items){
+function buildPrintSingleTableHTML(items){
+  let html = '<table class="pchk is-single">' +
+    '<thead><tr>' +
+      '<th class="c col-no">ข้อ</th>' +
+      '<th class="col-name">รายการ</th>' +
+      '<th class="col-fm">สูตร</th>' +
+      '<th class="r col-val">ค่า</th>' +
+      '<th class="c col-unit">หน่วย</th>' +
+      '<th class="c col-res">ผล</th>' +
+    '</tr></thead><tbody>';
+
+  items.forEach(function(it){
+    const aciShort = formatAciShort(it.aci);
+    let resHtml = '';
+    if (it.stateType === 'pass'){
+      resHtml = '<span class="pchk-res pass">' + esc(it.stateLabel || '✓ ผ่าน') + '</span>';
+    } else if (it.stateType === 'fail'){
+      resHtml = '<span class="pchk-res fail">' + esc(it.stateLabel || '✕ ไม่ผ่าน') + '</span>';
+    } else if (it.stateType === 'warn'){
+      resHtml = '<span class="pchk-res warn">' + esc(it.stateLabel || '⚠ ตรวจเพิ่ม') + '</span>';
+    }
+    html += '<tr>' +
+      '<td class="c">' + esc(it.code) + '</td>' +
+      '<td>' + esc(it.name) + (aciShort ? ('<span class="pchk-aci">' + esc(aciShort) + '</span>') : '') + '</td>' +
+      '<td class="pchk-fm">' + esc(it.formula) + '</td>' +
+      '<td class="r' + (it.val === '–' ? ' dash' : ' val') + '">' + esc(it.val) + '</td>' +
+      '<td class="c">' + esc(it.unit || '–') + '</td>' +
+      '<td class="c">' + resHtml + '</td>' +
+    '</tr>';
+  });
+
+  html += '</tbody></table>';
+  return html;
+}
+
+function renderCheckList(containerId, badgeContainerId, items, printContainerId){
   const wrap = document.getElementById(containerId);
   const bWrap = document.getElementById(badgeContainerId);
+  const prWrap = printContainerId ? document.getElementById(printContainerId) : null;
   if (!wrap) return;
 
   const sum = summarizeCheckItems(items);
   if (bWrap) bWrap.innerHTML = sum.badgeHtml;
 
-  wrap.innerHTML = buildCheckListHTML(items, false);
+  wrap.innerHTML = buildCheckListHTML(items);
+  if (prWrap) prWrap.innerHTML = buildPrintSingleTableHTML(items);
 
   wrap.querySelectorAll('.chk-btn').forEach(function(btn){
     btn.addEventListener('click', function(){
@@ -4325,59 +4737,58 @@ function buildAxisCheckItems(inp, res, cObj, cRes, axis, secNum){
     items.push(makeCheckItem(
       p + '1', 'ดัชนีเสถียรภาพชั้น Q', Q === null ? '–' : fmtClean(Q, 4), '–',
       Q === null ? 'info' : (qOk ? 'pass' : 'fail'),
-      Q === null ? 'ℹ' : (qOk ? '✓ ผ่าน' : '✕ เป็นโครงเซ'),
+      Q === null ? '' : (qOk ? '✓ ผ่าน' : '✕ เป็นโครงเซ'),
       'Q ≤ 0.05 (ถ้ากรอก)',
-      Q === null ? 'ไม่ได้กรอกค่า Q' : ('Q = ' + fmtClean(Q, 4) + ' เทียบ 0.05'),
-      '6.6.4.3', ayCls
+      Q === null ? 'ไม่ได้กรอกค่า Q' : (fmtClean(Q, 4) + ' เทียบ 0.05'),
+      '6.6.4.3', ayCls, 'Q'
     ));
 
     items.push(makeCheckItem(
-      p + '2', 'รัศมีไจเรชัน r', fmt(r.r), 'ซม.', 'info', 'ℹ',
-      'r = D / √12', fmtClean(D) + ' / √12', '6.2.5.2', ayCls
+      p + '2', 'รัศมีไจเรชัน r', fmt(r.r), 'ซม.', 'info', '',
+      'D / √12', fmtClean(D) + ' / √12', '6.2.5.2', ayCls, 'r'
     ));
 
     items.push(makeCheckItem(
-      p + '3', 'อัตราส่วนความชะลูด kLu/r', fmt(r.kl), '–', 'info', 'ℹ',
-      'k · Lu · 100 / r', fmtClean(ax.k) + ' × ' + fmtClean(ax.Lu) + ' × 100 / ' + fmt(r.r), '6.2.5.1', ayCls
+      p + '3', 'อัตราส่วนความชะลูด kLu/r', fmt(r.kl), '–', 'info', '',
+      'k · Lu · 100 / r', fmtClean(ax.k) + ' × ' + fmtClean(ax.Lu) + ' × 100 / ' + fmt(r.r), '6.2.5.1', ayCls, 'kl'
     ));
 
     const Mt = Number(cm.Mt) || 0, Mb = Number(cm.Mb) || 0;
     const curvTxt = r.m < 0 ? 'โค้งทางเดียว' : (r.m > 0 ? 'โค้งสองทาง' : 'ปลายหนึ่งเป็น 0');
     items.push(makeCheckItem(
-      p + '4', 'โมเมนต์ปลาย M2 และอัตราส่วน m', fmt(r.M2), 'ตัน-ม.', 'info', 'ℹ ' + curvTxt,
+      p + '4', 'โมเมนต์ปลาย M2 และ m', fmt(r.M2) + ' (m=' + fmt(r.m) + ')', 'ตัน-ม.', 'info', '',
       'M2 = max(|Mบน|,|Mล่าง|), m = −(Mเล็ก/Mใหญ่)',
-      'Mบน=' + fmtClean(Mt) + ', Mล่าง=' + fmtClean(Mb) + ' → m = ' + fmt(r.m),
-      '6.2.5.1', ayCls
+      'Mบน=' + fmtClean(Mt) + ', Mล่าง=' + fmtClean(Mb) + ' → m=' + fmt(r.m) + ' (' + curvTxt + ')',
+      '6.2.5.1', ayCls, 'M2'
     ));
 
     items.push(makeCheckItem(
-      p + '5', 'เกณฑ์ความชะลูดโครงไม่เซ', fmt(r.lim), '–', 'info', 'ℹ',
-      'min(34 + 12m, 40)', 'min(34 + 12×(' + fmt(r.m) + '), 40)', '6.2.5.1(b)', ayCls
+      p + '5', 'เกณฑ์ความชะลูดโครงไม่เซ', fmt(r.lim), '–', 'info', '',
+      'min(34 + 12m, 40)', 'min(34 + 12×(' + fmt(r.m) + '), 40)', '6.2.5.1(b)', ayCls, 'lim'
     ));
 
     items.push(makeCheckItem(
-      p + '6', 'จำแนกเสาสั้น / เสาชะลูด', r.short ? 'เสาสั้น' : 'เสาชะลูด', '–', 'info',
-      r.short ? 'ℹ ไม่ขยาย' : 'ℹ เสาชะลูด',
-      'kLu/r ≤ เกณฑ์ → เสาสั้น', fmt(r.kl) + (r.short ? ' ≤ ' : ' > ') + fmt(r.lim), '6.2.5.1(b)', ayCls
+      p + '6', 'จำแนกเสาสั้น / เสาชะลูด', r.short ? 'เสาสั้น' : 'เสาชะลูด', '–', 'info', '',
+      'kLu/r ≤ เกณฑ์ → เสาสั้น', fmt(r.kl) + (r.short ? ' ≤ ' : ' > ') + fmt(r.lim), '6.2.5.1(b)', ayCls, 'cls'
     ));
 
     items.push(makeCheckItem(
-      p + '7', 'โมเมนต์ความเฉื่อยรวม Ig', fmt(r.Ig), 'ซม.⁴', 'info', 'ℹ',
-      'W · D³ / 12', fmtClean(W) + ' × ' + fmtClean(D) + '³ / 12', '6.6.4.4.4', ayCls
+      p + '7', 'โมเมนต์ความเฉื่อยรวม Ig', fmt(r.Ig), 'ซม.⁴', 'info', '',
+      'W · D³ / 12', fmtClean(W) + ' × ' + fmtClean(D) + '³ / 12', '6.6.4.4.4', ayCls, 'Ig'
     ));
 
     items.push(makeCheckItem(
-      p + '8', 'ความแกร่งดัดประสิทธิผล (EI)eff', fmt(r.EI), 'ตัน-ซม.²', 'info', 'ℹ',
+      p + '8', 'ความแกร่งดัดประสิทธิผล (EI)eff', fmt(r.EI), 'ตัน-ซม.²', 'info', '',
       '0.4 · Ec · Ig / (1 + βdns) / 1000',
       '0.4×' + fmt(sec.Ec) + '×' + fmt(r.Ig) + ' / (1+' + fmtClean(inp.bdns) + ') / 1000',
-      '6.6.4.4.4(a)', ayCls
+      '6.6.4.4.4(a)', ayCls, 'EI'
     ));
 
     items.push(makeCheckItem(
-      p + '9', 'แรงโก่งเดาะวิกฤต Pc', fmt(r.Pc), 'ตัน', 'info', 'ℹ',
+      p + '9', 'แรงโก่งเดาะวิกฤต Pc', fmt(r.Pc), 'ตัน', 'info', '',
       'π² · (EI)eff / (k · Lu · 100)²',
       'π² × ' + fmt(r.EI) + ' / (' + fmtClean(ax.k) + '×' + fmtClean(ax.Lu * 100) + ')²',
-      '6.6.4.4.2', ayCls
+      '6.6.4.4.2', ayCls, 'Pc'
     ));
 
     const bOk = Pu < 0.75 * r.Pc;
@@ -4385,44 +4796,44 @@ function buildAxisCheckItems(inp, res, cObj, cRes, axis, secNum){
       p + '10', 'ตรวจการโก่งเดาะ Pu < 0.75Pc', fmt(0.75 * r.Pc), 'ตัน',
       bOk ? 'pass' : 'fail', bOk ? '✓ ผ่าน' : '✕ โก่งเดาะ',
       'Pu < 0.75 · Pc', fmt(Pu) + (bOk ? ' < ' : ' ≥ ') + fmt(0.75 * r.Pc),
-      '6.6.4.5.2', ayCls
+      '6.6.4.5.2', ayCls, 'buck'
     ));
 
     items.push(makeCheckItem(
-      p + '11', 'โมเมนต์ขั้นต่ำ M2,min', fmt(r.M2min), 'ตัน-ม.', 'info', 'ℹ',
+      p + '11', 'โมเมนต์ขั้นต่ำ M2,min', fmt(r.M2min), 'ตัน-ม.', 'info', '',
       'Pu · (15 + 0.03·D·10) / 1000',
       fmt(Pu) + ' × (15 + 0.03×' + fmtClean(D * 10) + ') / 1000',
-      '6.6.4.5.4', ayCls
+      '6.6.4.5.4', ayCls, 'M2min'
     ));
 
     const cmSub = ax.transverse
-      ? 'มีแรงด้านข้างระหว่างปลาย → Cm = 1'
-      : (r.M2 < r.M2min ? ('M2 (' + fmt(r.M2) + ') < M2,min (' + fmt(r.M2min) + ') → Cm = 1') : ('0.6 − 0.4×(' + fmt(r.m) + ')'));
+      ? 'มีแรงด้านข้างระหว่างปลาย → 1.00'
+      : (r.M2 < r.M2min ? ('M2 (' + fmt(r.M2) + ') < M2,min (' + fmt(r.M2min) + ') → 1.00') : ('0.6 − 0.4×(' + fmt(r.m) + ')'));
     items.push(makeCheckItem(
-      p + '12', 'ตัวประกอบโมเมนต์ Cm', fmt(r.Cm), '–', 'info', 'ℹ',
-      'แรงกลาง หรือ M2<M2,min → 1, ไม่งั้น 0.6−0.4m', cmSub, '6.6.4.5.3', ayCls
+      p + '12', 'ตัวประกอบโมเมนต์ Cm', fmt(r.Cm), '–', 'info', '',
+      'แรงกลาง หรือ M2<M2,min → 1, ไม่งั้น 0.6−0.4m', cmSub, '6.6.4.5.3', ayCls, 'Cm'
     ));
 
     const dSub = r.short
-      ? 'เสาสั้น → δ = 1.000'
+      ? 'เสาสั้น → 1.000'
       : (r.delta === null ? 'Pu ≥ 0.75Pc → คำนวณไม่ได้' : ('max(1, ' + fmt(r.Cm) + ' / (1 − ' + fmt(Pu) + '/' + fmt(0.75 * r.Pc) + '))'));
     items.push(makeCheckItem(
       p + '13', 'ตัวคูณขยายโมเมนต์ δ', r.delta === null ? 'คำนวณไม่ได้' : fmt(r.delta, 3), '–',
-      r.delta === null ? 'fail' : 'info', r.delta === null ? '✕ ไม่ผ่าน' : 'ℹ',
-      'เสาสั้น=1, ไม่งั้น max(1, Cm/(1−Pu/0.75Pc))', dSub, '6.6.4.5.2', ayCls
+      r.delta === null ? 'fail' : 'info', r.delta === null ? '✕ ไม่ผ่าน' : '',
+      'เสาสั้น=1, ไม่งั้น max(1, Cm/(1−Pu/0.75Pc))', dSub, '6.6.4.5.2', ayCls, 'delta'
     ));
 
     items.push(makeCheckItem(
-      p + '14', 'โมเมนต์ก่อนขยาย M', fmt(r.M), 'ตัน-ม.', 'info', 'ℹ',
+      p + '14', 'โมเมนต์ก่อนขยาย M', fmt(r.M), 'ตัน-ม.', 'info', '',
       'เสาสั้น=M2, เสาชะลูด=max(M2, M2,min)',
       r.short ? ('เสาสั้น → M2 = ' + fmt(r.M2)) : ('max(' + fmt(r.M2) + ', ' + fmt(r.M2min) + ')'),
-      '6.6.4.5.4', ayCls
+      '6.6.4.5.4', ayCls, 'M'
     ));
 
     items.push(makeCheckItem(
-      p + '15', 'โมเมนต์ออกแบบหลังขยาย Mc', fmt(r.Mc), 'ตัน-ม.', 'info', 'ℹ',
+      p + '15', 'โมเมนต์ออกแบบหลังขยาย Mc', fmt(r.Mc), 'ตัน-ม.', 'info', '',
       'δ · M', r.delta === null ? '–' : (fmt(r.delta, 3) + ' × ' + fmt(r.M)),
-      '6.6.4.5.1', ayCls
+      '6.6.4.5.1', ayCls, 'Mc'
     ));
 
     const r14Ok = (r.r14 !== null && r.r14 <= 1.4);
@@ -4431,7 +4842,7 @@ function buildAxisCheckItems(inp, res, cObj, cRes, axis, secNum){
       r14Ok ? 'pass' : 'fail', r14Ok ? '✓ ผ่าน' : '✕ ไม่ผ่าน',
       'Mc / M ≤ 1.4 (ถ้า M=0 ใช้ 1)',
       r.r14 === null ? '–' : (r.M === 0 ? 'M = 0 → ใช้ 1.00' : (fmt(r.Mc) + ' / ' + fmt(r.M))),
-      '6.2.5.3', ayCls
+      '6.2.5.3', ayCls, 'r14'
     ));
 
     const pmaxOk = Pu <= sec.Pmax;
@@ -4439,14 +4850,14 @@ function buildAxisCheckItems(inp, res, cObj, cRes, axis, secNum){
       p + '17', 'ตรวจแรงอัดสูงสุด Pu ≤ φPn,max', fmt(Pu), 'ตัน',
       pmaxOk ? 'pass' : 'fail', pmaxOk ? '✓ ผ่าน' : '✕ ไม่ผ่าน',
       'Pu ≤ φPn,max', fmt(Pu) + (pmaxOk ? ' ≤ ' : ' > ') + fmt(sec.Pmax),
-      '22.4.2.1', ayCls
+      '22.4.2.1', ayCls, 'pmax'
     ));
 
     items.push(makeCheckItem(
-      p + '18', 'กำลังดัดออกแบบ φMn ที่ Pu', fmt(r.phiMn), 'ตัน-ม.', 'info', 'ℹ',
+      p + '18', 'กำลังดัดออกแบบ φMn ที่ Pu', fmt(r.phiMn), 'ตัน-ม.', 'info', '',
       'สมดุลความเครียด + φ (21.2.2, 21.2.2.3)',
       pmaxOk ? ('หาแกนสะเทิน c ที่ φPn(c) = ' + fmt(Pu) + ' ตัน') : 'Pu > φPn,max → 0',
-      '22.4, 21.2.2, 21.2.2.3', ayCls
+      '22.4, 21.2.2, 21.2.2.3', ayCls, 'phiMn'
     ));
 
     const urOk = (r.ur !== null && r.ur <= 1 && pmaxOk);
@@ -4455,161 +4866,420 @@ function buildAxisCheckItems(inp, res, cObj, cRes, axis, secNum){
       urOk ? 'pass' : 'fail', urOk ? '✓ ผ่าน' : '✕ ไม่ผ่าน',
       'Mc / φMn ≤ 1',
       (r.Mc === null || !(r.phiMn > 0)) ? '–' : (fmt(r.Mc) + ' / ' + fmt(r.phiMn)),
-      '22.4', ayCls
+      '22.4', ayCls, 'ur'
     ));
 
     return items;
   }
 
-  // โครงเซ (sway) — 15 ขั้นตอนเรียงลำดับครบทุกข้อ
+  // โครงเซ (sway) — ทุกค่าดึงจาก cRes[axis] โดยตรง พร้อม key ประจำขั้นสำหรับจับคู่แกน
+  items.push(makeCheckItem(
+    p + '1', 'รัศมีไจเรชัน r', fmt(r.r), 'ซม.', 'info', '',
+    'D / √12', fmtClean(D) + ' / √12', '6.2.5.2', ayCls, 'r'
+  ));
+
   const lowStory = r.klStory <= 22;
   items.push(makeCheckItem(
-    p + '1', 'ความชะลูดของชั้น kLu/r', fmt(r.klStory), '–', 'info',
-    lowStory ? 'ℹ ≤ 22' : 'ℹ > 22 เซ',
-    'r = D/√12, k·Lu·100/r เทียบ 22',
-    'r = ' + fmt(r.r) + ' ซม., ' + fmtClean(ax.k) + '×' + fmtClean(ax.Lu * 100) + '/' + fmt(r.r) + (lowStory ? ' (คิดเผื่อไว้)' : ' (คิดผลโครงเซ)'),
-    '6.2.5.1(a)', ayCls
+    p + '2', 'อัตราส่วนความชะลูด kLu/r', fmt(r.klStory), '–', 'info', '',
+    'k · Lu · 100 / r',
+    fmtClean(ax.k) + ' × ' + fmtClean(ax.Lu) + ' × 100 / ' + fmt(r.r) + (lowStory ? ' (≤ 22 คิดเผื่อไว้)' : ' (> 22 คิดผลโครงเซ)'),
+    '6.2.5.1(a)', ayCls, 'kl'
   ));
 
   const SPcCustom = optNum(cm.SPc);
   const spcSub = SPcCustom !== null
-    ? ('ค่า ΣPc ที่กรอกเอง = ' + fmt(SPcCustom))
+    ? ('กรอกเอง ' + fmt(SPcCustom))
     : ('n=' + fmtInt(ax.nCols) + ', Ig=' + fmt(r.Ig, 0) + ', βds=' + fmtClean(ax.bds) + ', kLu=' + fmtClean(ax.k * ax.Lu * 100));
   items.push(makeCheckItem(
-    p + '2', 'ผลรวมแรงวิกฤตของชั้น ΣPc', fmt(r.SPc), 'ตัน', 'info', 'ℹ',
-    'n·π²·[0.4EcIg/(1+βds)/1000]/(kLu·100)²', spcSub, '6.6.4.6.2(b)', ayCls
+    p + '3', 'ผลรวมแรงวิกฤตของชั้น ΣPc', fmt(r.SPc), 'ตัน', 'info', '',
+    'n·π²·[0.4EcIg/(1+βds)/1000]/(kLu·100)²', spcSub, '6.6.4.6.2(b)', ayCls, 'SPc'
   ));
 
   const dsCustom = optNum(cm.ds);
   const SPu = optNum(cObj.SPu);
   let dsSub, dsType, dsLbl;
   if (dsCustom !== null){
-    dsSub = 'ใช้ค่า δs ที่กำหนดเอง = ' + fmt(dsCustom, 3);
-    dsType = 'info'; dsLbl = 'ℹ กำหนดเอง';
+    dsSub = 'กำหนดเอง ' + fmt(dsCustom, 3);
+    dsType = 'info'; dsLbl = '';
   } else if (SPu === null){
-    dsSub = 'ไม่ได้กรอก ΣPu → ใช้ δs = 1.000';
+    dsSub = 'ไม่ได้กรอก ΣPu → 1.000';
     dsType = 'warn'; dsLbl = '⚠ ไม่กรอก ΣPu';
   } else if (r.ds === null){
-    dsSub = 'ΣPu = ' + fmt(SPu) + ' ≥ 0.75ΣPc = ' + fmt(0.75 * r.SPc);
+    dsSub = 'ΣPu ' + fmt(SPu) + ' ≥ 0.75ΣPc ' + fmt(0.75 * r.SPc);
     dsType = 'fail'; dsLbl = '✕ ชั้นไม่เสถียร';
   } else {
     dsSub = 'max(1, 1 / (1 − ' + fmt(SPu) + '/' + fmt(0.75 * r.SPc) + '))';
     dsType = 'pass'; dsLbl = '✓ ผ่าน';
   }
   items.push(makeCheckItem(
-    p + '3', 'ตัวคูณขยายโครงเซ δs', r.ds === null ? 'คำนวณไม่ได้' : fmt(r.ds, 3), '–',
-    dsType, dsLbl, 'max(1, 1 / (1 − ΣPu/(0.75ΣPc)))', dsSub, '6.6.4.6.2', ayCls
+    p + '4', 'ตัวคูณขยายโครงเซ δs', r.ds === null ? 'คำนวณไม่ได้' : fmt(r.ds, 3), '–',
+    dsType, dsLbl, 'max(1, 1 / (1 − ΣPu/(0.75ΣPc)))', dsSub, '6.6.4.6.2', ayCls, 'ds'
   ));
 
   const Mt = Number(cm.Mt) || 0, Mb = Number(cm.Mb) || 0;
   const Mst = Number(cm.Mst) || 0, Msb = Number(cm.Msb) || 0;
   items.push(makeCheckItem(
-    p + '4', 'โมเมนต์ปลายหลังรวมเซ Mบน / Mล่าง', r.ds === null ? '–' : (fmt(r.Mtop) + ' / ' + fmt(r.Mbot)), 'ตัน-ม.', 'info', 'ℹ',
+    p + '5', 'โมเมนต์ปลายหลังรวมเซ Mบน/Mล่าง', r.ds === null ? '–' : (fmt(r.Mtop) + ' / ' + fmt(r.Mbot)), 'ตัน-ม.', 'info', '',
     'Mns + δs·Ms',
-    r.ds === null ? '–' : ('บน=' + fmtClean(Mt) + '+' + fmt(r.ds, 3) + '×(' + fmtClean(Mst) + '), ล่าง=' + fmtClean(Mb) + '+' + fmt(r.ds, 3) + '×(' + fmtClean(Msb) + ')'),
-    '6.6.4.6.1', ayCls
+    r.ds === null ? '–' : ('บน ' + fmtClean(Mt) + '+' + fmt(r.ds, 3) + '×(' + fmtClean(Mst) + '), ล่าง ' + fmtClean(Mb) + '+' + fmt(r.ds, 3) + '×(' + fmtClean(Msb) + ')'),
+    '6.6.4.6.1', ayCls, 'Mends'
   ));
 
-  const curvTxtS = r.m === null ? 'ℹ' : ('ℹ ' + (r.m < 0 ? 'โค้งทางเดียว' : (r.m > 0 ? 'โค้งสองทาง' : 'ปลายหนึ่ง=0')));
+  const curvTxtS = r.m === null ? '' : (r.m < 0 ? 'โค้งทางเดียว' : (r.m > 0 ? 'โค้งสองทาง' : 'ปลายหนึ่งเป็น 0'));
   items.push(makeCheckItem(
-    p + '5', 'โมเมนต์ปลายสูงสุด M2 และอัตราส่วน m', fmt(r.M2), 'ตัน-ม.', 'info', curvTxtS,
+    p + '6', 'โมเมนต์ปลาย M2 และ m', r.M2 === null ? '–' : (fmt(r.M2) + (r.m !== null ? ' (m=' + fmt(r.m) + ')' : '')), 'ตัน-ม.', 'info', '',
     'M2 = max(|Mบน|,|Mล่าง|), m = −(Mเล็ก/Mใหญ่)',
-    r.m === null ? '–' : ('M2 = ' + fmt(r.M2) + ', m = ' + fmt(r.m)),
-    '6.6.4.6.1', ayCls
+    r.m === null ? '–' : ('Mบน=' + fmt(r.Mtop) + ', Mล่าง=' + fmt(r.Mbot) + ' → m=' + fmt(r.m) + ' (' + curvTxtS + ')'),
+    '6.6.4.6.1', ayCls, 'M2'
   ));
 
   items.push(makeCheckItem(
-    p + '6', 'โมเมนต์ขั้นต่ำ M2,min', fmt(r.M2min), 'ตัน-ม.', 'info', 'ℹ',
-    'Pu · (15 + 0.03·D·10) / 1000',
-    fmt(Pu) + ' × (15 + 0.03×' + fmtClean(D * 10) + ') / 1000',
-    '6.6.4.5.4', ayCls
+    p + '7', 'โมเมนต์ความเฉื่อยรวม Ig', fmt(r.Ig), 'ซม.⁴', 'info', '',
+    'W · D³ / 12', fmtClean(W) + ' × ' + fmtClean(D) + '³ / 12', '6.6.4.4.4', ayCls, 'Ig'
   ));
 
   items.push(makeCheckItem(
-    p + '7', 'ตัวประกอบโมเมนต์ Cm', fmt(r.Cm), '–', 'info', 'ℹ',
-    'M2 ≥ M2,min → 0.6 − 0.4m, ไม่งั้น 1',
-    r.Cm === null ? '–' : (r.M2 >= r.M2min ? ('0.6 − 0.4×(' + fmt(r.m) + ')') : ('M2 < M2,min → 1.00')),
-    '6.6.4.5.3', ayCls
+    p + '8', 'ความแกร่งดัดประสิทธิผล (EI)eff', fmt(r.EI), 'ตัน-ซม.²', 'info', '',
+    '0.4 · Ec · Ig / (1 + βdns) / 1000',
+    '0.4×' + fmt(sec.Ec) + '×' + fmt(r.Ig) + ' / (1+' + fmtClean(inp.bdns) + ') / 1000',
+    '6.6.4.4.4(a)', ayCls, 'EI'
   ));
 
   items.push(makeCheckItem(
-    p + '8', 'แรงวิกฤตของเสาต้นนี้ Pc (k = 1)', fmt(r.Pc), 'ตัน', 'info', 'ℹ',
-    'π²·[0.4EcIg/(1+βdns)/1000] / (Lu·100)²',
-    '(EI)eff = ' + fmt(r.EI) + ' ตัน-ซม.², Lu = ' + fmtClean(ax.Lu * 100) + ' ซม.',
-    '6.6.4.6.4, 6.6.4.4.2', ayCls
+    p + '9', 'แรงโก่งเดาะวิกฤต Pc', fmt(r.Pc), 'ตัน', 'info', '',
+    'π² · (EI)eff / (Lu · 100)² (k = 1)',
+    'π² × ' + fmt(r.EI) + ' / (' + fmtClean(ax.Lu * 100) + ')² (k=1)',
+    '6.6.4.6.4, 6.6.4.4.2', ayCls, 'Pc'
   ));
 
   const bOkS = Pu < 0.75 * r.Pc;
-  let dSubS, dTypeS, dLblS;
-  if (!bOkS){
-    dSubS = 'Pu = ' + fmt(Pu) + ' ≥ 0.75Pc = ' + fmt(0.75 * r.Pc);
-    dTypeS = 'fail'; dLblS = '✕ โก่งเดาะ';
-  } else if (r.delta === null){
-    dSubS = 'คำนวณไม่ได้ (ชั้นไม่เสถียร)';
-    dTypeS = 'fail'; dLblS = '✕ ไม่ผ่าน';
-  } else {
-    dSubS = 'max(1, ' + fmt(r.Cm) + ' / (1 − ' + fmt(Pu) + '/' + fmt(0.75 * r.Pc) + '))';
-    dTypeS = 'pass'; dLblS = '✓ ผ่าน';
-  }
   items.push(makeCheckItem(
-    p + '9', 'ตัวคูณขยายตามลำเสา δ', r.delta === null ? 'คำนวณไม่ได้' : fmt(r.delta, 3), '–',
-    dTypeS, dLblS, 'Pu < 0.75Pc: max(1, Cm/(1−Pu/0.75Pc))', dSubS, '6.6.4.6.4, 6.6.4.5.2', ayCls
+    p + '10', 'ตรวจการโก่งเดาะ Pu < 0.75Pc', fmt(0.75 * r.Pc), 'ตัน',
+    bOkS ? 'pass' : 'fail', bOkS ? '✓ ผ่าน' : '✕ โก่งเดาะ',
+    'Pu < 0.75 · Pc', fmt(Pu) + (bOkS ? ' < ' : ' ≥ ') + fmt(0.75 * r.Pc),
+    '6.6.4.6.4, 6.6.4.5.2', ayCls, 'buck'
   ));
 
   items.push(makeCheckItem(
-    p + '10', 'โมเมนต์ออกแบบหลังขยาย Mc', fmt(r.Mc), 'ตัน-ม.', 'info', 'ℹ',
-    'δ · max(M2, M2,min)',
-    r.Mc === null ? '–' : (fmt(r.delta, 3) + ' × max(' + fmt(r.M2) + ', ' + fmt(r.M2min) + ')'),
-    '6.6.4.6.4', ayCls
+    p + '11', 'โมเมนต์ขั้นต่ำ M2,min', fmt(r.M2min), 'ตัน-ม.', 'info', '',
+    'Pu · (15 + 0.03·D·10) / 1000',
+    fmt(Pu) + ' × (15 + 0.03×' + fmtClean(D * 10) + ') / 1000',
+    '6.6.4.5.4', ayCls, 'M2min'
+  ));
+
+  items.push(makeCheckItem(
+    p + '12', 'ตัวประกอบโมเมนต์ Cm', fmt(r.Cm), '–', 'info', '',
+    'M2 ≥ M2,min → 0.6−0.4m, ไม่งั้น 1',
+    r.Cm === null ? '–' : (r.M2 >= r.M2min ? ('0.6 − 0.4×(' + fmt(r.m) + ')') : ('M2 < M2,min → 1.00')),
+    '6.6.4.5.3', ayCls, 'Cm'
+  ));
+
+  let dSubS;
+  if (!bOkS){
+    dSubS = 'Pu ' + fmt(Pu) + ' ≥ 0.75Pc ' + fmt(0.75 * r.Pc) + ' → คำนวณไม่ได้';
+  } else if (r.delta === null){
+    dSubS = 'ชั้นไม่เสถียร → คำนวณไม่ได้';
+  } else {
+    dSubS = 'max(1, ' + fmt(r.Cm) + ' / (1 − ' + fmt(Pu) + '/' + fmt(0.75 * r.Pc) + '))';
+  }
+  items.push(makeCheckItem(
+    p + '13', 'ตัวคูณขยายโมเมนต์ δ', r.delta === null ? 'คำนวณไม่ได้' : fmt(r.delta, 3), '–',
+    r.delta === null ? 'fail' : 'info', r.delta === null ? '✕ ไม่ผ่าน' : '',
+    'max(1, Cm/(1−Pu/0.75Pc))', dSubS, '6.6.4.6.4, 6.6.4.5.2', ayCls, 'delta'
+  ));
+
+  items.push(makeCheckItem(
+    p + '14', 'โมเมนต์ก่อนขยาย M', fmt(r.M), 'ตัน-ม.', 'info', '',
+    'max(M2, M2,min)',
+    r.M === null ? '–' : ('max(' + fmt(r.M2) + ', ' + fmt(r.M2min) + ')'),
+    '6.6.4.6.4', ayCls, 'M'
+  ));
+
+  items.push(makeCheckItem(
+    p + '15', 'โมเมนต์ออกแบบหลังขยาย Mc', fmt(r.Mc), 'ตัน-ม.', 'info', '',
+    'δ · M',
+    r.Mc === null ? '–' : (fmt(r.delta, 3) + ' × ' + fmt(r.M)),
+    '6.6.4.6.4', ayCls, 'Mc'
   ));
 
   const r14OkS = (r.r14 !== null && r.r14 <= 1.4);
   items.push(makeCheckItem(
-    p + '11', 'ตรวจ Mc / M ลำดับแรก ≤ 1.4', fmt(r.r14), '–',
+    p + '16', 'ตรวจสัดส่วนขยาย Mc/M ≤ 1.4', fmt(r.r14), '–',
     r14OkS ? 'pass' : 'fail', r14OkS ? '✓ ผ่าน' : '✕ ไม่ผ่าน',
-    'M1st = max(|Mns+Ms|บน, |Mns+Ms|ล่าง, M2,min)',
+    'Mc / M1st ≤ 1.4 (M1st = max(|Mns+Ms|บน, |Mns+Ms|ล่าง, M2,min))',
     'M1st = ' + fmt(r.M1st) + (r.r14 === null ? '' : (', ' + fmt(r.Mc) + ' / ' + fmt(r.M1st))),
-    '6.2.5.3', ayCls
+    '6.2.5.3', ayCls, 'r14'
   ));
 
   const pmaxOkS = Pu <= sec.Pmax;
   items.push(makeCheckItem(
-    p + '12', 'ตรวจแรงอัดสูงสุด Pu ≤ φPn,max', fmt(Pu), 'ตัน',
+    p + '17', 'ตรวจแรงอัดสูงสุด Pu ≤ φPn,max', fmt(Pu), 'ตัน',
     pmaxOkS ? 'pass' : 'fail', pmaxOkS ? '✓ ผ่าน' : '✕ ไม่ผ่าน',
     'Pu ≤ φPn,max', fmt(Pu) + (pmaxOkS ? ' ≤ ' : ' > ') + fmt(sec.Pmax),
-    '22.4.2.1', ayCls
+    '22.4.2.1', ayCls, 'pmax'
   ));
 
   items.push(makeCheckItem(
-    p + '13', 'กำลังดัดออกแบบ φMn ที่ Pu', fmt(r.phiMn), 'ตัน-ม.', 'info', 'ℹ',
+    p + '18', 'กำลังดัดออกแบบ φMn ที่ Pu', fmt(r.phiMn), 'ตัน-ม.', 'info', '',
     'สมดุลความเครียด + φ (21.2.2, 21.2.2.3)',
     pmaxOkS ? ('หาแกนสะเทิน c ที่ φPn(c) = ' + fmt(Pu) + ' ตัน') : 'Pu > φPn,max → 0',
-    '22.4, 21.2.2, 21.2.2.3', ayCls
+    '22.4, 21.2.2, 21.2.2.3', ayCls, 'phiMn'
   ));
 
   const urOkS = (r.ur !== null && r.ur <= 1 && pmaxOkS);
   items.push(makeCheckItem(
-    p + '14', 'ตรวจกำลังดัดแกนเดี่ยว Mc/φMn ≤ 1', fmt(r.ur), '–',
+    p + '19', 'ตรวจกำลังดัดแกนเดี่ยว Mc/φMn ≤ 1', fmt(r.ur), '–',
     urOkS ? 'pass' : 'fail', urOkS ? '✓ ผ่าน' : '✕ ไม่ผ่าน',
     'Mc / φMn ≤ 1',
     (r.Mc === null || !(r.phiMn > 0)) ? '–' : (fmt(r.Mc) + ' / ' + fmt(r.phiMn)),
-    '22.4', ayCls
+    '22.4', ayCls, 'ur'
   ));
 
   const dsWarn = (r.ds !== null && r.ds > 1.5);
   items.push(makeCheckItem(
-    p + '15', 'ตรวจเกณฑ์แนะนำ δs ≤ 1.5', r.ds === null ? '–' : fmt(r.ds, 3), '–',
+    p + '20', 'ตรวจเกณฑ์แนะนำ δs ≤ 1.5', r.ds === null ? '–' : fmt(r.ds, 3), '–',
     r.ds === null ? 'info' : (dsWarn ? 'warn' : 'pass'),
-    r.ds === null ? 'ℹ' : (dsWarn ? '⚠ ตรวจเพิ่ม P-Delta' : '✓ ผ่าน'),
+    r.ds === null ? '' : (dsWarn ? '⚠ ตรวจเพิ่ม P-Delta' : '✓ ผ่าน'),
     'ถ้า δs > 1.5 ควรวิเคราะห์ P-Delta',
-    r.ds === null ? '–' : ('δs = ' + fmt(r.ds, 3) + (dsWarn ? ' > 1.500 (ควรวิเคราะห์ P-Delta)' : ' ≤ 1.500')),
-    '6.6.4.6.2', ayCls
+    r.ds === null ? '–' : (fmt(r.ds, 3) + (dsWarn ? ' > 1.500 (ควรวิเคราะห์ P-Delta)' : ' ≤ 1.500')),
+    '6.6.4.6.2', ayCls, 'ds15'
   ));
 
   return items;
 }
 
-function buildSection6Items(res, cRes){
+/* ลำดับกลางสำหรับจับคู่แกน x และแกน y ในหัวข้อ 4 */
+const AXIS_STEP_ORDER = [
+  { key: 'Q',     name: 'ดัชนีเสถียรภาพชั้น Q' },
+  { key: 'r',     name: 'รัศมีไจเรชัน r' },
+  { key: 'kl',    name: 'อัตราส่วนความชะลูด kLu/r' },
+  { key: 'SPc',   name: 'ผลรวมแรงวิกฤตของชั้น ΣPc' },
+  { key: 'ds',    name: 'ตัวคูณขยายโครงเซ δs' },
+  { key: 'Mends', name: 'โมเมนต์ปลายหลังรวมเซ Mบน/Mล่าง' },
+  { key: 'M2',    name: 'โมเมนต์ปลาย M2 และ m' },
+  { key: 'lim',   name: 'เกณฑ์ความชะลูดโครงไม่เซ' },
+  { key: 'cls',   name: 'จำแนกเสาสั้น / เสาชะลูด' },
+  { key: 'Ig',    name: 'โมเมนต์ความเฉื่อยรวม Ig' },
+  { key: 'EI',    name: 'ความแกร่งดัดประสิทธิผล (EI)eff' },
+  { key: 'Pc',    name: 'แรงโก่งเดาะวิกฤต Pc' },
+  { key: 'buck',  name: 'ตรวจการโก่งเดาะ Pu < 0.75Pc' },
+  { key: 'M2min', name: 'โมเมนต์ขั้นต่ำ M2,min' },
+  { key: 'Cm',    name: 'ตัวประกอบโมเมนต์ Cm' },
+  { key: 'delta', name: 'ตัวคูณขยายโมเมนต์ δ' },
+  { key: 'M',     name: 'โมเมนต์ก่อนขยาย M' },
+  { key: 'Mc',    name: 'โมเมนต์ออกแบบหลังขยาย Mc' },
+  { key: 'r14',   name: 'ตรวจสัดส่วนขยาย Mc/M ≤ 1.4' },
+  { key: 'pmax',  name: 'ตรวจแรงอัดสูงสุด Pu ≤ φPn,max' },
+  { key: 'phiMn', name: 'กำลังดัดออกแบบ φMn ที่ Pu' },
+  { key: 'ur',    name: 'ตรวจกำลังดัดแกนเดี่ยว Mc/φMn ≤ 1' },
+  { key: 'ds15',  name: 'ตรวจเกณฑ์แนะนำ δs ≤ 1.5' }
+];
+
+function buildPairedAxisRows(inp, res, cObj, cRes){
+  const itemsX = buildAxisCheckItems(inp, res, cObj, cRes, 'x', 4);
+  const itemsY = buildAxisCheckItems(inp, res, cObj, cRes, 'y', 4);
+  const mapX = {};
+  const mapY = {};
+  itemsX.forEach(function(it){ mapX[it.key] = it; });
+  itemsY.forEach(function(it){ mapY[it.key] = it; });
+
+  const rows = [];
+  let seq = 0;
+
+  AXIS_STEP_ORDER.forEach(function(metaStep){
+    const ix = mapX[metaStep.key] || null;
+    const iy = mapY[metaStep.key] || null;
+    if (!ix && !iy) return;
+
+    seq++;
+    const code = '4.' + seq;
+    const unit = (ix ? ix.unit : iy.unit) || '–';
+    const xSt = ix ? ix.stateType : null;
+    const ySt = iy ? iy.stateType : null;
+    const xFail = xSt === 'fail';
+    const yFail = ySt === 'fail';
+    const xWarn = xSt === 'warn';
+    const yWarn = ySt === 'warn';
+    const xPass = xSt === 'pass';
+    const yPass = ySt === 'pass';
+
+    let stateType = 'info';
+    let stateLabel = '';
+    if (xFail || yFail){
+      stateType = 'fail';
+      if (xFail && yFail) stateLabel = '✕ ไม่ผ่าน';
+      else if (xFail) stateLabel = '✕ x';
+      else stateLabel = '✕ y';
+    } else if (xWarn || yWarn){
+      stateType = 'warn';
+      if (xWarn && yWarn) stateLabel = '⚠ ตรวจเพิ่ม';
+      else if (xWarn) stateLabel = '⚠ ตรวจเพิ่ม (x)';
+      else stateLabel = '⚠ ตรวจเพิ่ม (y)';
+    } else if (xPass || yPass){
+      stateType = 'pass';
+      stateLabel = '✓ ผ่าน';
+    }
+
+    const formulaX = ix ? ix.formula : '';
+    const formulaY = iy ? iy.formula : '';
+    const formulaDiff = !!(ix && iy && formulaX !== formulaY);
+    const formula = ix ? formulaX : formulaY;
+    const aci = mergeAciRefs(ix ? ix.aci : null, iy ? iy.aci : null);
+
+    rows.push({
+      key: metaStep.key,
+      code,
+      name: metaStep.name,
+      valX: ix ? ix.val : '–',
+      valY: iy ? iy.val : '–',
+      hasX: !!ix,
+      hasY: !!iy,
+      unit,
+      stateType,
+      stateLabel,
+      formula,
+      formulaX,
+      formulaY,
+      formulaDiff,
+      subX: ix ? ix.sub : '',
+      subY: iy ? iy.sub : '',
+      aci
+    });
+  });
+
+  // ป้ายสรุปหัวข้อ 4 นับจากทั้งสองแกน
+  const summary = summarizeCheckItems(itemsX.concat(itemsY));
+  return {
+    rows,
+    summary,
+    xFrame: cRes.x.frame,
+    yFrame: cRes.y.frame
+  };
+}
+
+function buildPairedCheckListHTML(pairData){
+  const xF = pairData.xFrame === 'sway' ? 'โครงเซ' : 'โครงไม่เซ';
+  const yF = pairData.yFrame === 'sway' ? 'โครงเซ' : 'โครงไม่เซ';
+  let html = '<div class="chk-list is-pair">' +
+    '<div class="pair-legend">' +
+      '<span class="pair-legend-item"><span class="ax-dot x" aria-hidden="true"></span>แกน x (' + xF + ')</span>' +
+      '<span class="pair-legend-item"><span class="ax-dot y" aria-hidden="true"></span>แกน y (' + yF + ')</span>' +
+    '</div>' +
+    '<div class="pair-col-hdr" aria-hidden="true">' +
+      '<span>รายการ</span>' +
+      '<span class="c-ax"><span class="ax-dot x"></span>แกน x</span>' +
+      '<span class="c-ax"><span class="ax-dot y"></span>แกน y</span>' +
+      '<span class="c-c">หน่วย</span>' +
+      '<span class="c-c">ผล</span>' +
+      '<span></span>' +
+    '</div>';
+
+  pairData.rows.forEach(function(row){
+    const isOpen = expandedSteps.has(row.code);
+    const rowCls = row.stateType === 'fail' ? ' is-fail' : (row.stateType === 'warn' ? ' is-warn' : '');
+    const unitTxt = (row.unit && row.unit !== '–') ? esc(row.unit) : '';
+    const stBadge = (row.stateType !== 'info' && row.stateLabel) ? badgeHTML(row.stateType, row.stateLabel) : '';
+    const detailId = 'chkd_' + row.code.replace(/[^a-zA-Z0-9]/g, '_');
+
+    const formulaHtml = row.formulaDiff
+      ? ('x: ' + esc(row.formulaX) + '<br>y: ' + esc(row.formulaY))
+      : esc(row.formula);
+
+    html += '<div class="chk-item' + rowCls + (isOpen ? ' open' : '') + '" data-step-key="' + esc(row.code) + '">' +
+      '<button type="button" class="chk-btn pair-btn" aria-expanded="' + (isOpen ? 'true' : 'false') + '" aria-controls="' + detailId + '">' +
+        '<span class="pair-head">' +
+          '<span class="chk-title-wrap"><span class="chk-code">' + esc(row.code) + '</span><span class="chk-name">' + esc(row.name) + '</span></span>' +
+          CHEV_RIGHT_SVG +
+        '</span>' +
+        '<span class="pair-metrics">' +
+          '<span class="pair-ax x' + (row.valX === '–' ? ' is-dash' : '') + '"><span class="ax-dot x" aria-hidden="true"></span><span class="sr-only">แกน x: </span><span class="pair-v">' + esc(row.valX) + '</span></span>' +
+          '<span class="pair-sep" aria-hidden="true">|</span>' +
+          '<span class="pair-ax y' + (row.valY === '–' ? ' is-dash' : '') + '"><span class="ax-dot y" aria-hidden="true"></span><span class="sr-only">แกน y: </span><span class="pair-v">' + esc(row.valY) + '</span></span>' +
+          '<span class="pair-unit">' + unitTxt + '</span>' +
+          '<span class="pair-st">' + stBadge + '</span>' +
+        '</span>' +
+      '</button>' +
+      '<div class="chk-detail" id="' + detailId + '">' +
+        '<dl class="chk-dl">' +
+          '<dt>สูตร:</dt><dd class="fm">' + formulaHtml + '</dd>' +
+          (row.hasX ? ('<dt class="ax-x-lbl">x =</dt><dd class="fm">' + esc(row.subX) + '</dd>') : '') +
+          (row.hasY ? ('<dt class="ax-y-lbl">y =</dt><dd class="fm">' + esc(row.subY) + '</dd>') : '') +
+          '<dt>ข้อ ACI:</dt><dd>' + esc(row.aci) + '</dd>' +
+        '</dl>' +
+      '</div>' +
+    '</div>';
+  });
+
+  html += '</div>';
+  return html;
+}
+
+function buildPrintPairTableHTML(rows){
+  let html = '<table class="pchk is-pair">' +
+    '<thead><tr>' +
+      '<th class="c col-no">ข้อ</th>' +
+      '<th class="col-name">รายการ</th>' +
+      '<th class="col-fm">สูตร</th>' +
+      '<th class="r col-ax ax-x">แกน x</th>' +
+      '<th class="r col-ax ax-y">แกน y</th>' +
+      '<th class="c col-unit">หน่วย</th>' +
+      '<th class="c col-res">ผล</th>' +
+    '</tr></thead><tbody>';
+
+  rows.forEach(function(row){
+    const aciShort = formatAciShort(row.aci);
+    const fmHtml = row.formulaDiff
+      ? ('x: ' + esc(row.formulaX) + '<br>y: ' + esc(row.formulaY))
+      : esc(row.formula);
+    let resHtml = '';
+    if (row.stateType === 'pass'){
+      resHtml = '<span class="pchk-res pass">' + esc(row.stateLabel) + '</span>';
+    } else if (row.stateType === 'fail'){
+      resHtml = '<span class="pchk-res fail">' + esc(row.stateLabel) + '</span>';
+    } else if (row.stateType === 'warn'){
+      resHtml = '<span class="pchk-res warn">' + esc(row.stateLabel) + '</span>';
+    }
+
+    html += '<tr>' +
+      '<td class="c">' + esc(row.code) + '</td>' +
+      '<td>' + esc(row.name) + (aciShort ? ('<span class="pchk-aci">' + esc(aciShort) + '</span>') : '') + '</td>' +
+      '<td class="pchk-fm">' + fmHtml + '</td>' +
+      '<td class="r' + (row.valX === '–' ? ' dash' : ' val') + '">' + esc(row.valX) + '</td>' +
+      '<td class="r' + (row.valY === '–' ? ' dash' : ' val') + '">' + esc(row.valY) + '</td>' +
+      '<td class="c">' + esc(row.unit || '–') + '</td>' +
+      '<td class="c">' + resHtml + '</td>' +
+    '</tr>';
+  });
+
+  html += '</tbody></table>';
+  return html;
+}
+
+function renderPairedCheckList(containerId, badgeContainerId, pairData, printContainerId){
+  const wrap = document.getElementById(containerId);
+  const bWrap = document.getElementById(badgeContainerId);
+  const prWrap = printContainerId ? document.getElementById(printContainerId) : null;
+  if (!wrap) return;
+
+  if (bWrap) bWrap.innerHTML = pairData.summary.badgeHtml;
+  wrap.innerHTML = buildPairedCheckListHTML(pairData);
+  if (prWrap) prWrap.innerHTML = buildPrintPairTableHTML(pairData.rows);
+
+  wrap.querySelectorAll('.chk-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      const itemEl = btn.closest('.chk-item');
+      if (!itemEl) return;
+      const key = itemEl.dataset.stepKey;
+      const willOpen = !itemEl.classList.contains('open');
+      itemEl.classList.toggle('open', willOpen);
+      btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      if (willOpen) expandedSteps.add(key);
+      else expandedSteps.delete(key);
+    });
+  });
+}
+
+function buildSection5Items(res, cRes){
   const sec = res.section;
   const bx = cRes.biax;
   const bxOk = (bx.ratio !== null && bx.ratio <= 1);
@@ -4617,56 +5287,56 @@ function buildSection6Items(res, cRes){
 
   if (bx.method === 'reciprocal'){
     items.push(makeCheckItem(
-      '6.1', 'เลือกวิธีตรวจสอบ 2 แกน', 'Reciprocal Load', '–', 'info', 'ℹ ส่วนกลับ',
+      '5.1', 'เลือกวิธีตรวจสอบ 2 แกน', 'Reciprocal Load', '–', 'info', 'ℹ ส่วนกลับ',
       "เทียบ Pu กับ P01 = 0.1f'cAg",
       'Pu = ' + fmt(cRes.Pu) + ' ≥ P01 = ' + fmt(sec.P01) + ' ตัน', 'Bresler'
     ));
     items.push(makeCheckItem(
-      '6.2', 'กำลังรับแรงอัดศูนย์กลาง φPo', fmt(bx.phiPo), 'ตัน', 'info', 'ℹ',
+      '5.2', 'กำลังรับแรงอัดศูนย์กลาง φPo', fmt(bx.phiPo), 'ตัน', 'info', 'ℹ',
       '0.65 · Po (ไม่ตัดที่ 0.80)', '0.65 × ' + fmt(sec.Po), 'Bresler'
     ));
     const exTxt = (cRes.x.Mc !== null && cRes.Pu > 0) ? ('ex = Mux/Pu = ' + fmt(cRes.x.Mc) + '/' + fmt(cRes.Pu) + ' = ' + fmt(cRes.x.Mc / cRes.Pu, 4) + ' ม.' + (cRes.x.Mc === 0 ? ' (ใช้ φPo)' : '')) : '–';
     const eyTxt = (cRes.y.Mc !== null && cRes.Pu > 0) ? ('ey = Muy/Pu = ' + fmt(cRes.y.Mc) + '/' + fmt(cRes.Pu) + ' = ' + fmt(cRes.y.Mc / cRes.Pu, 4) + ' ม.' + (cRes.y.Mc === 0 ? ' (ใช้ φPo)' : '')) : '–';
     items.push(makeCheckItem(
-      '6.3', 'กำลังรับแรงอัดแกน x (φPnx)', fmt(bx.phiPnx), 'ตัน', 'info', 'ℹ',
+      '5.3', 'กำลังรับแรงอัดแกน x (φPnx)', fmt(bx.phiPnx), 'ตัน', 'info', 'ℹ',
       'φPn บนเส้นแกน x ที่ φMn/φPn = ex (ไม่ตัด φPn,max)', exTxt, 'Bresler'
     ));
     items.push(makeCheckItem(
-      '6.4', 'กำลังรับแรงอัดแกน y (φPny)', fmt(bx.phiPny), 'ตัน', 'info', 'ℹ',
+      '5.4', 'กำลังรับแรงอัดแกน y (φPny)', fmt(bx.phiPny), 'ตัน', 'info', 'ℹ',
       'φPn บนเส้นแกน y ที่ φMn/φPn = ey (ไม่ตัด φPn,max)', eyTxt, 'Bresler'
     ));
     items.push(makeCheckItem(
-      '6.5', 'กำลังรับแรงอัดร่วม 2 แกน φPni', fmt(bx.phiPni), 'ตัน', 'info', 'ℹ',
+      '5.5', 'กำลังรับแรงอัดร่วม 2 แกน φPni', fmt(bx.phiPni), 'ตัน', 'info', 'ℹ',
       '1 / (1/φPnx + 1/φPny − 1/φPo)',
       (bx.phiPnx && bx.phiPny && bx.phiPo) ? ('1 / (1/' + fmt(bx.phiPnx) + ' + 1/' + fmt(bx.phiPny) + ' − 1/' + fmt(bx.phiPo) + ')') : '–',
       'Bresler'
     ));
     items.push(makeCheckItem(
-      '6.6', 'อัตราส่วนใช้งาน 2 แกน Pu / φPni ≤ 1', fmt(bx.ratio), '–',
+      '5.6', 'อัตราส่วนใช้งาน 2 แกน Pu / φPni ≤ 1', fmt(bx.ratio), '–',
       bxOk ? 'pass' : 'fail', bxOk ? '✓ ผ่าน' : '✕ ไม่ผ่าน',
       'Pu / φPni ≤ 1',
       bx.phiPni ? (fmt(cRes.Pu) + ' / ' + fmt(bx.phiPni)) : 'คำนวณไม่ได้', 'Bresler'
     ));
   } else {
     items.push(makeCheckItem(
-      '6.1', 'เลือกวิธีตรวจสอบ 2 แกน', 'Load Contour', '–', 'info', 'ℹ เส้นชั้นกำลัง',
+      '5.1', 'เลือกวิธีตรวจสอบ 2 แกน', 'Load Contour', '–', 'info', 'ℹ เส้นชั้นกำลัง',
       "เทียบ Pu กับ P01 = 0.1f'cAg",
       'Pu = ' + fmt(cRes.Pu) + ' < P01 = ' + fmt(sec.P01) + ' ตัน', 'Bresler'
     ));
     const rxRatio = (cRes.x.Mc !== null && cRes.x.phiMn > 0) ? (cRes.x.Mc / cRes.x.phiMn) : null;
     const ryRatio = (cRes.y.Mc !== null && cRes.y.phiMn > 0) ? (cRes.y.Mc / cRes.y.phiMn) : null;
     items.push(makeCheckItem(
-      '6.2', 'สัดส่วนโมเมนต์แกน x', fmt(rxRatio), '–', 'info', 'ℹ',
+      '5.2', 'สัดส่วนโมเมนต์แกน x', fmt(rxRatio), '–', 'info', 'ℹ',
       'Mux / φMnx(Pu)',
       (cRes.x.Mc !== null && cRes.x.phiMn > 0) ? (fmt(cRes.x.Mc) + ' / ' + fmt(cRes.x.phiMn)) : '–', 'Bresler'
     ));
     items.push(makeCheckItem(
-      '6.3', 'สัดส่วนโมเมนต์แกน y', fmt(ryRatio), '–', 'info', 'ℹ',
+      '5.3', 'สัดส่วนโมเมนต์แกน y', fmt(ryRatio), '–', 'info', 'ℹ',
       'Muy / φMny(Pu)',
       (cRes.y.Mc !== null && cRes.y.phiMn > 0) ? (fmt(cRes.y.Mc) + ' / ' + fmt(cRes.y.phiMn)) : '–', 'Bresler'
     ));
     items.push(makeCheckItem(
-      '6.4', 'ผลรวมอัตราส่วน 2 แกน ≤ 1', fmt(bx.ratio), '–',
+      '5.4', 'ผลรวมอัตราส่วน 2 แกน ≤ 1', fmt(bx.ratio), '–',
       bxOk ? 'pass' : 'fail', bxOk ? '✓ ผ่าน' : '✕ ไม่ผ่าน',
       'Mux/φMnx + Muy/φMny ≤ 1',
       (rxRatio !== null && ryRatio !== null) ? (fmt(rxRatio) + ' + ' + fmt(ryRatio)) : 'คำนวณไม่ได้',
@@ -4706,6 +5376,17 @@ function renderCasePicker(inp, res){
   });
 }
 
+function buildCaseSectionSubtitles(inp, res, activeIdx){
+  const cRes = res.cases[activeIdx] || res.cases[0];
+  const caseTitle = 'กรณีที่ ' + (activeIdx + 1) + ': ' + (cRes.name || ('กรณี ' + (activeIdx + 1))) + (activeIdx === res.critical ? ' (กรณีวิกฤต)' : '');
+  const xFrame = cRes.x.frame === 'sway' ? 'โครงเซ' : 'โครงไม่เซ';
+  const yFrame = cRes.y.frame === 'sway' ? 'โครงเซ' : 'โครงไม่เซ';
+  return {
+    sub4: caseTitle + ' · แกน x: ' + xFrame + ' (ลึก h=' + fmtClean(inp.h) + ' ซม.) · แกน y: ' + yFrame + ' (ลึก b=' + fmtClean(inp.b) + ' ซม.)',
+    sub5: caseTitle + ' · Pu = ' + fmt(cRes.Pu) + ' ตัน · วิธี ' + (cRes.biax.method === 'reciprocal' ? 'Reciprocal Load' : 'Load Contour')
+  };
+}
+
 function renderCaseSpecificSections(inp, res){
   renderCasePicker(inp, res);
   const activeIdx = getActiveCaseIdx(res);
@@ -4713,28 +5394,18 @@ function renderCaseSpecificSections(inp, res){
   const cRes = res.cases[activeIdx];
   if (!cObj || !cRes) return;
 
-  const caseTitle = 'กรณีที่ ' + (activeIdx + 1) + ': ' + (cRes.name || ('กรณี ' + (activeIdx + 1))) + (activeIdx === res.critical ? ' (กรณีวิกฤต)' : '');
-
+  const subs = buildCaseSectionSubtitles(inp, res, activeIdx);
   const sub4 = document.getElementById('sub-sec-4');
   const sub5 = document.getElementById('sub-sec-5');
-  const sub6 = document.getElementById('sub-sec-6');
-  if (sub4){
-    sub4.textContent = caseTitle + ' · ' + (cRes.x.frame === 'sway' ? 'โครงเซ (Sway)' : 'โครงไม่เซ (Non-sway)') + ' · ลึก h=' + fmtClean(inp.h) + ' ซม., กว้าง b=' + fmtClean(inp.b) + ' ซม.';
-  }
-  if (sub5){
-    sub5.textContent = caseTitle + ' · ' + (cRes.y.frame === 'sway' ? 'โครงเซ (Sway)' : 'โครงไม่เซ (Non-sway)') + ' · ลึก b=' + fmtClean(inp.b) + ' ซม., กว้าง h=' + fmtClean(inp.h) + ' ซม.';
-  }
-  if (sub6){
-    sub6.textContent = caseTitle + ' · Pu = ' + fmt(cRes.Pu) + ' ตัน · วิธี ' + (cRes.biax.method === 'reciprocal' ? 'Reciprocal Load' : 'Load Contour');
-  }
+  if (sub4) sub4.textContent = subs.sub4;
+  if (sub5) sub5.textContent = subs.sub5;
 
-  renderCheckList('chk-sec-4', 'badge-sec-4', buildAxisCheckItems(inp, res, cObj, cRes, 'x', 4));
-  renderCheckList('chk-sec-5', 'badge-sec-5', buildAxisCheckItems(inp, res, cObj, cRes, 'y', 5));
-  renderCheckList('chk-sec-6', 'badge-sec-6', buildSection6Items(res, cRes));
+  renderPairedCheckList('chk-sec-4', 'badge-sec-4', buildPairedAxisRows(inp, res, cObj, cRes), 'printSec4');
+  renderCheckList('chk-sec-5', 'badge-sec-5', buildSection5Items(res, cRes), 'printSec5');
 }
 
 /* ============================================================================
-   6. หัวข้อ 7: สรุป + การ์ดมือถือ / ตารางเดสก์ท็อปและพิมพ์ + ปุ่มผลรวมบน Header
+   6. หัวข้อ 6: สรุป + การ์ดมือถือ / ตารางเดสก์ท็อปและพิมพ์ + ปุ่มผลรวมบน Header
    ============================================================================ */
 function buildVerdictInfo(res){
   const nTotal = res.cases.length;
@@ -4780,7 +5451,7 @@ function buildSummaryTableHTML(res, interactive){
     const bType = !c.pass ? 'fail' : (c.status === 'ตรวจเพิ่ม' ? 'warn' : 'pass');
     const stTxt = !c.pass ? '✕ ไม่ผ่าน' : (c.status === 'ตรวจเพิ่ม' ? '⚠ ตรวจเพิ่ม' : '✓ ผ่าน');
     const rowAttrs = interactive
-      ? (' data-cidx="' + i + '" tabindex="0" title="คลิกเพื่อดูรายละเอียดข้อ 4–6 ของกรณีนี้"')
+      ? (' data-cidx="' + i + '" tabindex="0" title="คลิกเพื่อดูรายละเอียดข้อ 4–5 ของกรณีนี้"')
       : '';
     html += '<tr class="' + (isCrit ? 'crit' : '') + '"' + rowAttrs + '>' +
       '<td class="c">' + (i + 1) + '</td>' +
@@ -4838,7 +5509,7 @@ function renderSummary(inp, res){
         '</div>' +
         '<div class="sum-card-foot">' +
           '<span>วิธี 2 แกน: ' + esc(methodTxt) + '</span>' +
-          '<span class="tap-hint">ดูข้อ 4–6 ›</span>' +
+          '<span class="tap-hint">ดูข้อ 4–5 ›</span>' +
         '</div>' +
       '</button>';
     }).join('');
@@ -4867,7 +5538,7 @@ function renderSummary(inp, res){
 }
 
 /* ============================================================================
-   7. บล็อกสำหรับพิมพ์ A4 และตัวอย่างรายการคำนวณ เรียงลำดับ 1 -> 2 -> 3 -> 4–6 -> 7
+   7. บล็อกสำหรับพิมพ์ A4 และตัวอย่างรายการคำนวณ เรียงลำดับ 1 -> 2 -> 3 -> 4–5 -> 6
    ============================================================================ */
 function buildPrintTopHTML(inp, res, idPrefix){
   const pfx = idPrefix || 'pr_';
@@ -4977,8 +5648,8 @@ function buildA4ReportHTML(inp, res){
   const topHtml = buildPrintTopHTML(inp, res, 'pv_');
   const sec2Html =
     '<div class="a4-sec">' +
-      '<div class="sec-hdr"><div><h2>2. ตรวจความชะลูด (ผลเร็ว)</h2><p class="sec-sub">แสดงผลจากขนาดหน้าตัด, Lu, k และประเภทโครง</p></div></div>' +
-      '<div class="slend-grid">' + buildSlendernessHTML(inp, res, true) + '</div>' +
+      '<div class="sec-hdr"><div><h2>2. ตรวจความชะลูด (ผลเร็ว)</h2></div></div>' +
+      buildPrintSec2TableHTML(inp, res) +
     '</div>';
 
   if (!res){
@@ -4992,40 +5663,30 @@ function buildA4ReportHTML(inp, res){
   const activeIdx = getActiveCaseIdx(res);
   const cObj = inp.cases[activeIdx] || inp.cases[0];
   const cRes = res.cases[activeIdx] || res.cases[0];
-  const caseTitle = 'กรณีที่ ' + (activeIdx + 1) + ': ' + (cRes.name || ('กรณี ' + (activeIdx + 1))) + (activeIdx === res.critical ? ' (กรณีวิกฤต)' : '');
 
   const items3 = buildSection3Items(inp, res);
-  const items4 = buildAxisCheckItems(inp, res, cObj, cRes, 'x', 4);
-  const items5 = buildAxisCheckItems(inp, res, cObj, cRes, 'y', 5);
-  const items6 = buildSection6Items(res, cRes);
-
-  const sub4 = caseTitle + ' · ' + (cRes.x.frame === 'sway' ? 'โครงเซ (Sway)' : 'โครงไม่เซ (Non-sway)') + ' · ลึก h=' + fmtClean(inp.h) + ' ซม., กว้าง b=' + fmtClean(inp.b) + ' ซม.';
-  const sub5 = caseTitle + ' · ' + (cRes.y.frame === 'sway' ? 'โครงเซ (Sway)' : 'โครงไม่เซ (Non-sway)') + ' · ลึก b=' + fmtClean(inp.b) + ' ซม., กว้าง h=' + fmtClean(inp.h) + ' ซม.';
-  const sub6 = caseTitle + ' · Pu = ' + fmt(cRes.Pu) + ' ตัน · วิธี ' + (cRes.biax.method === 'reciprocal' ? 'Reciprocal Load' : 'Load Contour');
+  const pair4  = buildPairedAxisRows(inp, res, cObj, cRes);
+  const items5 = buildSection5Items(res, cRes);
+  const subs   = buildCaseSectionSubtitles(inp, res, activeIdx);
 
   const sec3Html =
     '<div class="a4-sec">' +
       '<div class="sec-hdr"><div><h2>3. หน้าตัดและวัสดุ</h2></div><div>' + summarizeCheckItems(items3).badgeHtml + '</div></div>' +
-      buildCheckListHTML(items3, true) +
+      buildPrintSingleTableHTML(items3) +
     '</div>';
   const sec4Html =
     '<div class="a4-sec">' +
-      '<div class="sec-hdr"><div><h2>4. แกน x</h2><p class="sec-sub">' + esc(sub4) + '</p></div><div>' + summarizeCheckItems(items4).badgeHtml + '</div></div>' +
-      buildCheckListHTML(items4, true) +
+      '<div class="sec-hdr"><div><h2>4. ตรวจแกน x และแกน y</h2><p class="sec-sub">' + esc(subs.sub4) + '</p></div><div>' + pair4.summary.badgeHtml + '</div></div>' +
+      buildPrintPairTableHTML(pair4.rows) +
     '</div>';
   const sec5Html =
     '<div class="a4-sec">' +
-      '<div class="sec-hdr"><div><h2>5. แกน y</h2><p class="sec-sub">' + esc(sub5) + '</p></div><div>' + summarizeCheckItems(items5).badgeHtml + '</div></div>' +
-      buildCheckListHTML(items5, true) +
+      '<div class="sec-hdr"><div><h2>5. ดัด 2 แกน (Bresler)</h2><p class="sec-sub">' + esc(subs.sub5) + '</p></div><div>' + summarizeCheckItems(items5).badgeHtml + '</div></div>' +
+      buildPrintSingleTableHTML(items5) +
     '</div>';
   const sec6Html =
     '<div class="a4-sec">' +
-      '<div class="sec-hdr"><div><h2>6. ดัด 2 แกน (Bresler)</h2><p class="sec-sub">' + esc(sub6) + '</p></div><div>' + summarizeCheckItems(items6).badgeHtml + '</div></div>' +
-      buildCheckListHTML(items6, true) +
-    '</div>';
-  const sec7Html =
-    '<div class="a4-sec">' +
-      '<div class="sec-hdr"><div><h2>7. สรุปผลการตรวจสอบ</h2></div></div>' +
+      '<div class="sec-hdr"><div><h2>6. สรุปผลการตรวจสอบ</h2></div></div>' +
       buildVerdictHTML(res) +
       '<div class="sum-tbl-wrap">' + buildSummaryTableHTML(res, false) + '</div>' +
       '<div class="chart-card"><h3>กราฟ Interaction (φMn – φPn)</h3><div class="chartbox">' + buildInteractionSVGMarkup(inp, res) + '</div></div>' +
@@ -5033,7 +5694,7 @@ function buildA4ReportHTML(inp, res){
       buildPrintSignHTML() +
     '</div>';
 
-  return topHtml + sec2Html + sec3Html + sec4Html + sec5Html + sec6Html + sec7Html;
+  return topHtml + sec2Html + sec3Html + sec4Html + sec5Html + sec6Html;
 }
 
 /* ============================================================================
@@ -5297,11 +5958,11 @@ function recalcAndRender(){
     renderSlenderness(state, null);
 
     const placeholder = '<div class="ios-card ios-pad" style="color:var(--mute);font-size:0.9375rem">แก้ไขข้อมูลที่แจ้งเตือนด้านบนให้ครบถ้วนเพื่อแสดงผลการตรวจสอบ</div>';
-    ['chk-sec-3','chk-sec-4','chk-sec-5','chk-sec-6'].forEach(function(id){
+    ['chk-sec-3','chk-sec-4','chk-sec-5'].forEach(function(id){
       const el = document.getElementById(id);
       if (el) el.innerHTML = placeholder;
     });
-    ['badge-sec-3','badge-sec-4','badge-sec-5','badge-sec-6'].forEach(function(id){
+    ['badge-sec-3','badge-sec-4','badge-sec-5','printSec3','printSec4','printSec5','sub-sec-4','sub-sec-5'].forEach(function(id){
       const el = document.getElementById(id);
       if (el) el.innerHTML = '';
     });
@@ -5329,7 +5990,7 @@ function recalcAndRender(){
     }
 
     renderSlenderness(state, res);
-    renderCheckList('chk-sec-3', 'badge-sec-3', buildSection3Items(state, res));
+    renderCheckList('chk-sec-3', 'badge-sec-3', buildSection3Items(state, res), 'printSec3');
     renderCaseSpecificSections(state, res);
     renderSummary(state, res);
     drawInteractionSVG(state, res);
@@ -5475,7 +6136,7 @@ function openDrawingSheet(triggerEl){
   bindDrawingSheetCases();
 }
 
-/* ---------- Bottom Sheet "ผลรวม" (สรุปทุกข้อตรวจ 2.x–6.x และทุกกรณีแรง) ---------- */
+/* ---------- Bottom Sheet "ผลรวม" (สรุปทุกข้อตรวจ 2.x–5.x และทุกกรณีแรง) ---------- */
 function flashElement(el){
   if (!el) return;
   el.classList.remove('jump-highlight');
@@ -5560,6 +6221,7 @@ function renderSummarySheetBody(){
   const cObj = state.cases[activeIdx] || state.cases[0];
   const cRes = lastRes.cases[activeIdx] || lastRes.cases[0];
   const caseName = cRes.name || ('กรณีที่ ' + (activeIdx + 1));
+  const pair4 = buildPairedAxisRows(state, lastRes, cObj, cRes);
 
   const groups = [
     {
@@ -5572,16 +6234,14 @@ function renderSummarySheetBody(){
       items: buildSection3Items(state, lastRes)
     },
     {
-      title: '4. แกน x',
-      items: buildAxisCheckItems(state, lastRes, cObj, cRes, 'x', 4)
+      title: '4. ตรวจแกน x และแกน y',
+      badge: pair4.summary.badgeHtml,
+      isPair: true,
+      items: pair4.rows
     },
     {
-      title: '5. แกน y',
-      items: buildAxisCheckItems(state, lastRes, cObj, cRes, 'y', 5)
-    },
-    {
-      title: '6. ดัด 2 แกน (Bresler)',
-      items: buildSection6Items(lastRes, cRes)
+      title: '5. ดัด 2 แกน (Bresler)',
+      items: buildSection5Items(lastRes, cRes)
     }
   ];
 
@@ -5598,12 +6258,12 @@ function renderSummarySheetBody(){
   // 1) ผลรวมใหญ่ + กรณีวิกฤต + อัตราส่วน
   let html = buildVerdictHTML(lastRes);
 
-  // 2) รายการทุกข้อตรวจ (2.x–6.x) ของกรณีที่เลือก
+  // 2) รายการทุกข้อตรวจ (2.x–5.x) ของกรณีที่เลือก
   html += '<div class="sum-sheet-block">' +
     '<div class="sum-sheet-bar">' +
       '<div>' +
-        '<h4 class="sum-sheet-h">รายการตรวจทุกข้อ (2.x–6.x)</h4>' +
-        '<p class="sum-sheet-sub">ข้อ 4–6 ของกรณีที่ ' + (activeIdx + 1) + ': ' + esc(caseName) + ' · แตะแถวเพื่อเลื่อนไปขยายรายละเอียด</p>' +
+        '<h4 class="sum-sheet-h">รายการตรวจทุกข้อ (2.x–5.x)</h4>' +
+        '<p class="sum-sheet-sub">ข้อ 4–5 ของกรณีที่ ' + (activeIdx + 1) + ': ' + esc(caseName) + ' · แตะแถวเพื่อเลื่อนไปขยายรายละเอียด</p>' +
       '</div>' +
     '</div>' +
     '<div class="sum-filter" role="group" aria-label="กรองรายการตรวจในหน้าต่างผลรวม">' +
@@ -5623,6 +6283,28 @@ function renderSummarySheetBody(){
 
     filtered.forEach(function(it){
       const rowCls = it.stateType === 'fail' ? ' is-fail' : (it.stateType === 'warn' ? ' is-warn' : '');
+      if (g.isPair){
+        const stHtml = (it.stateType !== 'info' && it.stateLabel) ? badgeHTML(it.stateType, it.stateLabel) : '';
+        const unitSuffix = (it.unit && it.unit !== '–') ? (' <span class="pair-unit">' + esc(it.unit) + '</span>') : '';
+        html += '<button type="button" class="sum-chk-row' + rowCls + '" data-jump-step="' + esc(it.code) + '">' +
+          '<span class="sum-row-main">' +
+            '<span class="sum-row-code">' + esc(it.code) + '</span>' +
+            '<span class="sum-row-title">' + esc(it.name) + '</span>' +
+          '</span>' +
+          '<span class="sum-row-right">' +
+            '<span class="sum-pair-vals">' +
+              '<span class="ax-dot x" aria-hidden="true"></span><span>' + esc(it.valX) + '</span>' +
+              '<span class="pair-sep" aria-hidden="true">|</span>' +
+              '<span class="ax-dot y" aria-hidden="true"></span><span>' + esc(it.valY) + '</span>' +
+              unitSuffix +
+            '</span>' +
+            stHtml +
+            '<span class="sum-row-chev" aria-hidden="true">›</span>' +
+          '</span>' +
+        '</button>';
+        return;
+      }
+
       let bTxt = it.stateLabel;
       if (!bTxt){
         if (it.stateType === 'pass') bTxt = '✓ ผ่าน';
@@ -5907,7 +6589,7 @@ function setupSheetGestures(){
    ============================================================================ */
 const navRail = document.getElementById('navRail');
 const navChips = Array.prototype.slice.call(document.querySelectorAll('.nav-chip'));
-const secIds = ['sec-1','sec-2','sec-3','sec-4','sec-5','sec-6','sec-7','sec-8'];
+const secIds = ['sec-1','sec-2','sec-3','sec-4','sec-5','sec-6','sec-7'];
 let activeNavId = 'sec-1';
 let navLockUntil = 0;
 
@@ -5984,7 +6666,7 @@ function setupScrollSpy(){
     const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
 
     if (maxScroll > 40 && scrollY >= maxScroll - 24){
-      setActiveNav('sec-8');
+      setActiveNav('sec-7');
       return;
     }
     if (scrollY < 24){
