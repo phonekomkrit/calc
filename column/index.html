@@ -195,6 +195,23 @@ a,button,input,select{touch-action:manipulation}
 .hdr-back:active{opacity:.65;background:var(--accent-bg)}
 .hdr-back .chev{font-size:1.35rem;line-height:1;margin-top:-2px}
 
+.col-chip{
+  display:inline-flex;align-items:center;gap:4px;
+  min-height:44px;margin:-2px 0 -6px 6px;padding:0 12px;
+  border:1px solid var(--line);border-radius:999px;background:var(--card);
+  color:var(--accent);font:inherit;font-size:0.8125rem;font-weight:700;cursor:pointer;
+  vertical-align:middle;max-width:60vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.col-chip.has-name{color:var(--ink);border-color:var(--accent)}
+.col-chip-ar{color:var(--mute);font-size:0.75rem}
+.col-list{display:flex;flex-direction:column;gap:8px;margin:8px 0 14px}
+.col-list a{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:12px;color:var(--ink);text-decoration:none;font-weight:600}
+.col-list a.cur{border-color:var(--accent);color:var(--accent)}
+.col-form{display:flex;flex-direction:column;gap:10px}
+.col-form input{min-height:44px;font-size:16px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--card-sub);color:var(--ink)}
+.col-form .btn-ios{min-height:44px;width:100%}
+.col-msg{font-size:0.8125rem;color:var(--mute);min-height:1.2em}
+.col-msg.err{color:var(--bad)}
 .hdr-title{
   flex:1 0 100%;
   order:3;
@@ -2496,7 +2513,9 @@ table.pchk.is-single .col-res{width:10%}
       <a class="hdr-back" href="../" aria-label="กลับไปหน้ารายการคำนวณทั้งหมด">
         <span class="chev" aria-hidden="true">‹</span><span>กลับ</span>
       </a>
-      <h1 class="hdr-title">เสาชะลูด <span class="sub-std">ACI 318-25</span></h1>
+      <h1 class="hdr-title">เสาชะลูด <span class="sub-std">ACI 318-25</span>
+        <button type="button" class="col-chip" id="btnCol" aria-haspopup="dialog" aria-label="ชื่อเสา และเปิดเสาอื่น"><span class="col-chip-ic" aria-hidden="true">🏷</span><span id="colChipTxt">ตั้งชื่อเสา</span><span class="col-chip-ar" aria-hidden="true">▾</span></button>
+      </h1>
       <div class="hdr-actions">
         <button type="button" class="hdr-btn" id="btnDraw" aria-haspopup="dialog" aria-label="ดูแบบหน้าตัดและรูปเสาด้านข้าง">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -3487,8 +3506,17 @@ window.ColumnCalc = { defaults, compute, phiMnAt, curve };
 /* ============================================================================
    2. สถานะ, คำอธิบาย ⓘ, Bottom Sheet, SVG หน้าตัด/ด้านข้าง/กราฟ และพิมพ์ A4
    ============================================================================ */
-const STATE_KEY = 'col_aci318_25_state_v1';
-const META_KEY  = 'col_aci318_25_meta_v1';
+/* แยกข้อมูลตามเสา: ?col=<ชื่อเสา> → key ของเสานั้น; ไม่มี ?col= → key เดิม (v1) */
+function cleanColName(v){
+  return String(v || '').replace(/[^0-9A-Za-z\u0E00-\u0E7F-]/g, '').slice(0, 30);
+}
+const COL_NAME = (function(){
+  try { return cleanColName(new URLSearchParams(location.search).get('col')); } catch (e){ return ''; }
+})();
+const STATE_PREFIX = 'col_aci318_25_state_';
+const META_PREFIX  = 'col_aci318_25_meta_';
+const STATE_KEY = COL_NAME ? (STATE_PREFIX + COL_NAME) : 'col_aci318_25_state_v1';
+const META_KEY  = COL_NAME ? (META_PREFIX + COL_NAME)  : 'col_aci318_25_meta_v1';
 
 let state = loadState();
 let meta  = loadMeta();
@@ -3821,7 +3849,9 @@ function saveState(){
 
 function loadMeta(){
   try {
-    const m = JSON.parse(localStorage.getItem(META_KEY) || '{}');
+    let raw = localStorage.getItem(META_KEY);
+    if (raw === null && COL_NAME) raw = localStorage.getItem('col_aci318_25_meta_v1'); // ใช้ข้อมูลโครงการเดิมเป็นค่าตั้งต้น (อ่านอย่างเดียว)
+    const m = JSON.parse(raw || '{}');
     return {
       proj: typeof m.proj === 'string' ? m.proj : '',
       by:   typeof m.by   === 'string' ? m.by   : '',
@@ -5620,7 +5650,7 @@ function buildPrintTopHTML(inp, res, idPrefix){
   return (
     // 1. ชื่อรายการคำนวณ + ข้อมูลโครงการ + วันที่ + ข้อความเตือน
     '<div class="print-doc-hdr">' +
-      '<h1>รายการคำนวณเสาชะลูด (ACI 318-25)</h1>' +
+      '<h1>รายการคำนวณเสาชะลูด (ACI 318-25)' + (COL_NAME ? (' — เสา ' + esc(COL_NAME)) : '') + '</h1>' +
       '<span class="std">เสาคอนกรีตเสริมเหล็กรับแรงอัดและดัด 2 แกน</span>' +
     '</div>' +
     '<div class="print-meta">' +
@@ -6628,6 +6658,88 @@ const secIds = ['sec-1','sec-2','sec-3','sec-4','sec-5','sec-6','sec-7'];
 let activeNavId = 'sec-1';
 let navLockUntil = 0;
 
+/* ---- ชื่อเสา / เปิดเสาใหม่ (?col=) ---- */
+function colUrl(name){
+  const u = new URL(location.href);
+  if (name) u.searchParams.set('col', name); else u.searchParams.delete('col');
+  u.hash = '';
+  return u.toString();
+}
+function listSavedCols(){
+  const out = [];
+  try {
+    for (let i = 0; i < localStorage.length; i++){
+      const k = localStorage.key(i);
+      if (k && k.indexOf(STATE_PREFIX) === 0 && k !== 'col_aci318_25_state_v1'){
+        const n = cleanColName(k.slice(STATE_PREFIX.length));
+        if (n && n === k.slice(STATE_PREFIX.length)) out.push(n);
+      }
+    }
+  } catch (e){}
+  return out.sort(function(a, b){ return a.localeCompare(b, 'th', { numeric: true }); });
+}
+function openColTab(name){
+  const w = window.open(colUrl(name), '_blank');
+  if (!w) location.href = colUrl(name);
+}
+function renderColSheetBody(){
+  const cols = listSavedCols();
+  let list = '<a href="' + esc(colUrl('')) + '" target="_blank" rel="noopener"' + (COL_NAME ? '' : ' class="cur"') + '><span>หน้าเดิม (ไม่ระบุชื่อเสา)</span><span>' + (COL_NAME ? '↗' : 'อยู่ที่นี่') + '</span></a>';
+  cols.forEach(function(n){
+    list += '<a href="' + esc(colUrl(n)) + '" target="_blank" rel="noopener"' + (n === COL_NAME ? ' class="cur"' : '') + '><span>เสา ' + esc(n) + '</span><span>' + (n === COL_NAME ? 'อยู่ที่นี่' : '↗') + '</span></a>';
+  });
+  return '<p class="sec-sub">แต่ละเสามีลิงก์และข้อมูลแยกกัน เปิดหลายแท็บพร้อมกันได้ ข้อมูลไม่ทับกัน (เก็บในเบราว์เซอร์เครื่องนี้)</p>' +
+    '<div class="col-form">' +
+      '<label for="colNewName"><b>ชื่อเสาใหม่</b> (ตัวอักษร ตัวเลข หรือขีด เช่น 2C8)</label>' +
+      '<input id="colNewName" type="text" autocomplete="off" autocapitalize="characters" maxlength="30" placeholder="เช่น 2C10">' +
+      '<div class="col-msg" id="colMsg" role="status"></div>' +
+      '<button type="button" class="btn-ios primary" id="colOpenCopy">คัดลอกเสานี้ แล้วเปิดเป็นเสาใหม่</button>' +
+      '<button type="button" class="btn-ios secondary" id="colOpenBlank">เปิดเสาใหม่ (ค่าตัวอย่าง)</button>' +
+    '</div>' +
+    '<h4 style="margin:18px 0 0">เสาที่บันทึกไว้</h4>' +
+    '<div class="col-list">' + list + '</div>';
+}
+function setupColumnPicker(){
+  const chip = document.getElementById('btnCol');
+  const chipTxt = document.getElementById('colChipTxt');
+  if (COL_NAME){
+    chipTxt.textContent = 'เสา ' + COL_NAME;
+    chip.classList.add('has-name');
+    document.title = '[' + COL_NAME + '] ' + document.title;
+  }
+  chip.addEventListener('click', function(){
+    openSheet(COL_NAME ? ('เสา ' + COL_NAME) : 'ชื่อเสา / เปิดเสาอื่น', renderColSheetBody(), chip, false);
+    const inp = document.getElementById('colNewName');
+    const msg = document.getElementById('colMsg');
+    const getName = function(){
+      const raw = inp.value.trim();
+      const n = cleanColName(raw);
+      if (!n){ msg.textContent = 'กรุณาใส่ชื่อเสา (ตัวอักษร ตัวเลข หรือขีด)'; msg.className = 'col-msg err'; inp.focus(); return null; }
+      if (n !== raw){ inp.value = n; }
+      return n;
+    };
+    const exists = function(n){ try { return localStorage.getItem(STATE_PREFIX + n) !== null; } catch (e){ return false; } };
+    document.getElementById('colOpenCopy').addEventListener('click', function(){
+      const n = getName(); if (!n) return;
+      if (n === COL_NAME){ msg.textContent = 'นี่คือเสาที่เปิดอยู่แล้ว'; msg.className = 'col-msg err'; return; }
+      if (exists(n)){
+        msg.textContent = 'มีเสา ' + n + ' อยู่แล้ว — เปิดข้อมูลเดิมของเสานั้น (ไม่คัดลอกทับ)'; msg.className = 'col-msg';
+      } else {
+        try {
+          localStorage.setItem(STATE_PREFIX + n, JSON.stringify(state));
+          localStorage.setItem(META_PREFIX + n, JSON.stringify(meta));
+        } catch (e){}
+      }
+      openColTab(n);
+    });
+    document.getElementById('colOpenBlank').addEventListener('click', function(){
+      const n = getName(); if (!n) return;
+      if (exists(n)){ msg.textContent = 'มีเสา ' + n + ' อยู่แล้ว — เปิดข้อมูลเดิมของเสานั้น'; msg.className = 'col-msg'; }
+      openColTab(n);
+    });
+  });
+}
+
 function updateHeaderHeightVar(){
   const hdr = document.getElementById('appHeader');
   if (!hdr) return;
@@ -6887,6 +6999,8 @@ function bindEvents(){
     renderCasesEditor();
     recalcAndRender();
   });
+
+  setupColumnPicker();
 
   document.getElementById('btnReset').addEventListener('click', function(){
     state = defaults();
