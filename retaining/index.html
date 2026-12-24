@@ -1,0 +1,2289 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>กำแพงกันดิน คสล. &amp; เข็มพืดกันดินงานขุด — Rankine · ACI 318-25 · Free Earth Support</title>
+<meta name="description" content="รายการคำนวณออกแบบกำแพงกันดิน คสล. แบบยื่น (Cantilever RC Retaining Wall) ตามทฤษฎี Rankine และ ACI 318-25 และเข็มพืดกันดินงานขุด (Sheet Pile Wall — Free Earth Support &amp; Cantilever) พร้อมพิมพ์รายงาน PDF A4">
+<link rel="stylesheet" href="../shared/calc-kit.css">
+<style>
+  .mode-hero-switch{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:4px;
+    padding:4px;
+    border-radius:12px;
+    background:var(--input-bg);
+    border:1px solid var(--line);
+    margin-bottom:16px;
+  }
+  .mode-hero-btn{
+    min-height:48px;
+    padding:6px 10px;
+    border:none;
+    border-radius:9px;
+    background:transparent;
+    color:var(--ink-2);
+    font:inherit;
+    font-size:0.875rem;
+    font-weight:700;
+    cursor:pointer;
+    line-height:1.25;
+    transition:background var(--t-fast) var(--ease-out),color var(--t-fast) var(--ease-out),box-shadow var(--t-fast) var(--ease-out);
+  }
+  .mode-hero-btn small{
+    display:block;
+    font-size:0.72rem;
+    font-weight:500;
+    color:var(--mute);
+    margin-top:1px;
+  }
+  .mode-hero-btn[aria-pressed="true"]{
+    background:var(--accent-btn);
+    color:#ffffff;
+    box-shadow:0 2px 6px rgba(0,94,203,.25);
+  }
+  .mode-hero-btn[aria-pressed="true"] small{
+    color:rgba(255,255,255,.86);
+  }
+  .kpi-strip{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:8px;
+    margin-bottom:14px;
+  }
+  @media (min-width:560px){
+    .kpi-strip{grid-template-columns:repeat(4,minmax(0,1fr))}
+  }
+  .kpi-tile{
+    background:var(--card);
+    border:1px solid var(--line-soft);
+    border-radius:11px;
+    padding:9px 11px;
+    box-shadow:var(--shadow-sm);
+  }
+  .kpi-tile small{
+    display:block;
+    font-size:0.75rem;
+    font-weight:600;
+    color:var(--mute);
+  }
+  .kpi-tile b{
+    display:block;
+    font-size:1.08rem;
+    font-weight:800;
+    color:var(--ink);
+    font-variant-numeric:tabular-nums;
+    margin-top:2px;
+  }
+  .kpi-tile span{
+    font-size:0.75rem;
+    color:var(--mute);
+  }
+  .rebar-pair-row{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) 86px 76px 44px;
+    align-items:center;
+    column-gap:5px;
+    min-height:52px;
+    padding:4px 4px 4px 12px;
+    position:relative;
+  }
+  .rebar-pair-row + .rebar-pair-row::before{
+    content:"";
+    position:absolute;
+    top:0;left:12px;right:0;height:1px;
+    background:var(--line-soft);
+  }
+</style>
+</head>
+<body>
+
+<header class="app-header noprint" id="appHeader">
+  <div class="hdr-inner">
+    <div class="hdr-top">
+      <a class="hdr-back" href="../" aria-label="กลับไปหน้ารายการคำนวณทั้งหมด">
+        <span class="chev" aria-hidden="true">‹</span><span>กลับ</span>
+      </a>
+      <h1 class="hdr-title">กำแพงกันดิน &amp; เข็มพืด <span class="sub-std">Rankine · ACI 318-25</span>
+        <button type="button" class="col-chip" id="btnItem" aria-haspopup="dialog" aria-label="ชื่อกำแพง และเปิดกำแพงอื่น"><span class="col-chip-ic" aria-hidden="true">🏷</span><span id="itemChipTxt">ตั้งชื่อกำแพง</span><span class="col-chip-ar" aria-hidden="true">▾</span></button>
+      </h1>
+      <div class="hdr-actions">
+        <button type="button" class="hdr-btn" id="btnDraw" aria-haspopup="dialog" aria-label="ดูแบบรูปตัดและแผนภาพแรงดันดิน">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="2"/>
+            <line x1="3" y1="9" x2="21" y2="9"/>
+            <line x1="9" y1="21" x2="9" y2="9"/>
+          </svg>
+          <span><span class="lbl-extra">ดู</span>แบบ</span>
+        </button>
+        <button type="button" class="hdr-btn hdr-btn-status ok" id="btnSummary" aria-haspopup="dialog" aria-label="ผลรวมการตรวจสอบทั้งหมด">
+          <span id="hdrSummaryIcon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/>
+              <path d="M8.5 12.5l2.5 2.5 4.8-5.2"/>
+            </svg>
+          </span>
+          <span>ผลรวม</span>
+        </button>
+        <button type="button" class="hdr-btn" id="btnReport" aria-haspopup="dialog" aria-label="รายการคำนวณ A4 ดูตัวอย่างและพิมพ์ PDF">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="8" y1="13" x2="16" y2="13"/>
+            <line x1="8" y1="17" x2="14" y2="17"/>
+          </svg>
+          <span>รายการ<span class="lbl-extra">คำนวณ</span></span>
+        </button>
+      </div>
+    </div>
+
+    <nav class="nav-rail" id="navRail" aria-label="นำทางตามหัวข้อการคำนวณ">
+      <a class="nav-chip active" href="#sec-1" data-sec="sec-1" aria-current="location"><span class="nav-chip-pill">1 ข้อมูลออกแบบ</span></a>
+      <a class="nav-chip" href="#sec-2" data-sec="sec-2"><span class="nav-chip-pill">2 รูปตัด &amp; แรงดัน</span></a>
+      <a class="nav-chip" href="#sec-3" data-sec="sec-3"><span class="nav-chip-pill">3 เสถียรภาพ</span></a>
+      <a class="nav-chip" href="#sec-4" data-sec="sec-4"><span class="nav-chip-pill">4 กำลังหน้าตัด</span></a>
+      <a class="nav-chip" href="#sec-5" data-sec="sec-5"><span class="nav-chip-pill">5 สรุปผล</span></a>
+      <a class="nav-chip" href="#sec-report" data-sec="sec-report"><span class="nav-chip-pill">6 ข้อมูลรายงาน</span></a>
+    </nav>
+  </div>
+</header>
+
+<div class="page-shell">
+  <main class="main-layout">
+    <!-- ====================================================================
+         หัวข้อ 1. ข้อมูลที่ต้องกรอก (สลับ 2 โหมด: กำแพงกันดิน คสล. | เข็มพืดกันดิน)
+         ==================================================================== -->
+    <section class="app-sec input-col noprint" id="sec-1" aria-labelledby="h-sec-1">
+      <div class="warn-callout" role="note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+          <line x1="12" y1="9" x2="12" y2="13"/>
+          <line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+        <div><b>ข้อควรระวัง:</b> เครื่องมือช่วยตรวจสอบเบื้องต้น ต้องให้วิศวกรผู้มีใบอนุญาตตรวจสอบข้อมูลชั้นดินและรับรองก่อนนำไปใช้งานจริง</div>
+      </div>
+
+      <div class="sec-hdr">
+        <div>
+          <h2 id="h-sec-1">1. เลือกประเภทโครงสร้างและกรอกข้อมูล</h2>
+          <p class="sec-sub">คิดต่อความยาวกำแพง 1.00 เมตร · แตะปุ่ม ⓘ เพื่อดูค่าแนะนำ</p>
+        </div>
+      </div>
+
+      <!-- Top Segmented Mode Switch -->
+      <div class="mode-hero-switch" role="group" aria-label="เลือกประเภทโครงสร้างกันดิน">
+        <button type="button" class="mode-hero-btn" id="btnModeRc" aria-pressed="true">
+          กำแพงกันดิน คสล.
+          <small>Cantilever RC Wall · ACI 318-25</small>
+        </button>
+        <button type="button" class="mode-hero-btn" id="btnModeSp" aria-pressed="false">
+          เข็มพืดกันดินงานขุด
+          <small>Sheet Pile · Free Earth / แบบยื่น</small>
+        </button>
+      </div>
+
+      <!-- ================================================================
+           MODE 1 INPUTS: Cantilever RC Retaining Wall (rc_wall)
+           ================================================================ -->
+      <div id="panelInputsRc">
+        <div class="grp-block">
+          <div class="grp-head">
+            <h3 class="grp-title">1.1 มิติกำแพงกันดิน คสล. (ต่อยาว 1.00 ม.)</h3>
+            <span class="use-tag" id="tagBaseWidth">B = 2.80 ม.</span>
+          </div>
+          <div class="ios-card field-list">
+            <div class="field-row">
+              <label class="field-lbl" for="rc_H">ความสูงรวมกำแพง H</label>
+              <input class="field-input" id="rc_H" type="number" inputmode="decimal" step="0.05" min="0.8">
+              <span class="field-unit">ม.</span>
+              <button type="button" class="info-btn" data-help="rc_H" aria-label="คำอธิบายความสูงรวมกำแพง H"></button>
+            </div>
+            <div class="field-row">
+              <label class="field-lbl" for="rc_tBase">ความหนาแผ่นฐาน tbase</label>
+              <input class="field-input" id="rc_tBase" type="number" inputmode="decimal" step="0.05" min="0.15">
+              <span class="field-unit">ม.</span>
+              <button type="button" class="info-btn" data-help="rc_tBase" aria-label="คำอธิบายความหนาแผ่นฐาน"></button>
+            </div>
+            <div class="field-row">
+              <label class="field-lbl" for="rc_tTop">หนาปลายบนผนัง ttop</label>
+              <input class="field-input" id="rc_tTop" type="number" inputmode="decimal" step="0.05" min="0.15">
+              <span class="field-unit">ม.</span>
+              <button type="button" class="info-btn" data-help="rc_tStem" aria-label="คำอธิบายความหนาผนังกำแพง"></button>
+            </div>
+            <div class="field-row">
+              <label class="field-lbl" for="rc_tBot">หนาโคนผนังกำแพง tbot</label>
+              <input class="field-input" id="rc_tBot" type="number" inputmode="decimal" step="0.05" min="0.15">
+              <span class="field-unit">ม.</span>
+              <button type="button" class="info-btn" data-help="rc_tStem" aria-label="คำอธิบายความหนาโคนผนัง"></button>
+            </div>
+            <div class="field-row">
+              <label class="field-lbl" for="rc_bToe">ระยะยื่นฐานหน้า Btoe</label>
+              <input class="field-input" id="rc_bToe" type="number" inputmode="decimal" step="0.05" min="0.1">
+              <span class="field-unit">ม.</span>
+              <button type="button" class="info-btn" data-help="rc_bToe" aria-label="คำอธิบายระยะยื่นฐานหน้า Toe"></button>
+            </div>
+            <div class="field-row">
+              <label class="field-lbl" for="rc_bHeel">ระยะยื่นฐานหลัง Bheel</label>
+              <input class="field-input" id="rc_bHeel" type="number" inputmode="decimal" step="0.05" min="0.1">
+              <span class="field-unit">ม.</span>
+              <button type="button" class="info-btn" data-help="rc_bHeel" aria-label="คำอธิบายระยะยื่นฐานหลัง Heel"></button>
+            </div>
+            <div class="field-row">
+              <label class="field-lbl" for="rc_Df">ดินถมด้านหน้าถึงท้องฐาน Df</label>
+              <input class="field-input" id="rc_Df" type="number" inputmode="decimal" step="0.05" min="0">
+              <span class="field-unit">ม.</span>
+              <button type="button" class="info-btn" data-help="rc_Df" aria-label="คำอธิบายความลึกฝังดินด้านหน้า Df"></button>
+            </div>
+            <div class="field-row">
+              <label class="field-lbl" for="rc_dKey">ความลึกเดือยกันเลื่อน dkey</label>
+              <input class="field-input" id="rc_dKey" type="number" inputmode="decimal" step="0.05" min="0">
+              <span class="field-unit">ม.</span>
+              <button type="button" class="info-btn" data-help="rc_dKey" aria-label="คำอธิบายเดือยกันเลื่อน Shear Key"></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grp-block">
+          <div class="grp-head">
+            <h3 class="grp-title">1.2 ดินถมหลังกำแพง น้ำใต้ดิน &amp; น้ำหนักจร</h3>
+            <span class="use-tag">Rankine Active</span>
+          </div>
+          <div class="ios-card field-list">
+            <div class="field-row">
+              <label class="field-lbl" for="rc_gamma1">หน่วยน้ำหนักดินถม γ1</label>
+              <input class="field-input" id="rc_gamma1" type="number" inputmode="decimal" step="0.05" min="1">
+              <span class="field-unit">ตัน/ม.³</span>
+              <button type="button" class="info-btn" data-help="rc_soil1" aria-label="คำอธิบายดินถมหลังกำแพง"></button>
+            </div>
+            <div class="field-row">
+              <label class="field-lbl" for="rc_phi1">มุมเสียดทานดินถม φ1</label>
+              <input class="field-input" id="rc_phi1" type="number" inputmode="decimal" step="1" min="15" max="45">
+              <span class="field-unit">องศา</span>
+              <button type="button" class="info-btn" data-help="rc_soil1" aria-label="คำอธิบายมุมเสียดทานดินถม"></button>
+            </div>
+            <div class="field-row">
+              <label class="field-lbl" for="rc_beta">มุมลาดเอียงดินถม β</label>
+              <input class="field-input" id="rc_beta" type="number" inputmode="decimal" step="1" min="0" max="35">
+              <span class="field-unit">องศา</span>
+              <button type="button" class="info-btn" data-help="rc_beta" aria-label="คำอธิบายมุมลาดเอียงดินถมหลังกำแพง"></button>
+            </div>
+            <div class="field-row">
+              <label class="field-lbl" for="rc_q">น้ำหนักบรรทุกจรบนดิน q</label>
+              <input class="field-input" id="rc_q" type="number" inputmode="decimal" step="0.1" min="0">
+              <span class="field-unit">ตัน/ม.²</span>
+              <button type="button" class="info-btn" data-help="rc_q" aria-label="คำอธิบายน้ำหนักจรแผ่สม่ำเสมอ"></button>
+            </div>
+            <div class="field-row">
+              <label class="field-lbl" for="rc_hw">ระดับน้ำหลังกำแพงเหนือท้องฐาน hw</label>
+              <input class="field-input" id="rc_hw" type="number" inputmode="decimal" step="0.1" min="0">
+              <span class="field-unit">ม.</span>
+              <button type="button" class="info-btn" data-help="rc_hw" aria-label="คำอธิบายระดับน้ำใต้ดินหลังกำแพง"></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grp-block">
+          <div class="grp-head">
+            <h3 class="grp-title">1.3 ดินฐานรากและกำลังแบกทาน</h3>
+            <span class="use-tag">Sliding &amp; Bearing</span>
+          </div>
+          <div class="ios-card field-list">
+            <div class="field-row">
+              <label class="field-lbl" for="rc_gamma2">หน่วยน้ำหนักดินฐานราก γ2</label>
+              <input class="field-input" id="rc_gamma2" type="number" inputmode="decimal" step="0.05" min="1">
+              <span class="field-unit">ตัน/ม.³</span>
+              <button type="button" class="info-btn" data-help="rc_soil2" aria-label="คำอธิบายดินใต้ฐานราก"></button>
+            </div>
+            <div class="field-row">
+              <label class="field-lbl" for="rc_phi2">มุมเสียดทานดินฐานราก φ2</label>
+              <input class="field-input" id="rc_phi2" type="number" inputmode="decimal" step="1" min="0" max="45">
+              <span class="field-unit">องศา</span>
+              <button type="button" class="info-btn" data-help="rc_soil2" aria-label="คำอธิบายมุมเสียดทานดินฐานราก"></button>
+            </div>
+            <div class="field-row">
+              <label class="field-lbl" for="rc_c2">แรงยึดเหนี่ยวดินฐานราก c2</label>
+              <input class="field-input" id="rc_c2" type="number" inputmode="decimal" step="0.1" min="0">
+              <span class="field-unit">ตัน/ม.²</span>
+              <button type="button" class="info-btn" data-help="rc_soil2" aria-label="คำอธิบายแรงยึดเหนี่ยวดินฐานราก"></button>
+            </div>
+            <div class="field-row">
+              <label class="field-lbl" for="rc_qa">กำลังรับน้ำหนักดินปลอดภัย qa</label>
+              <input class="field-input" id="rc_qa" type="number" inputmode="decimal" step="0.5" min="1">
+              <span class="field-unit">ตัน/ม.²</span>
+              <button type="button" class="info-btn" data-help="rc_qa" aria-label="คำอธิบายกำลังแบกทานดินปลอดภัย"></button>
+            </div>
+            <div class="field-row is-seg">
+              <span class="field-lbl">คิดแรงดันดินต้านหน้าฐาน Pp</span>
+              <div class="seg-ctrl cols-3" role="group" aria-label="สัดส่วนการคิดแรงดันดินพาสซีฟด้านหน้า">
+                <button type="button" class="seg-btn" id="seg_pp_0" aria-pressed="true">0%</button>
+                <button type="button" class="seg-btn" id="seg_pp_50" aria-pressed="false">50%</button>
+                <button type="button" class="seg-btn" id="seg_pp_100" aria-pressed="false">100%</button>
+              </div>
+              <button type="button" class="info-btn" data-help="rc_passivePct" aria-label="คำอธิบายการคิดแรงดันดินพาสซีฟด้านหน้า"></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grp-block">
+          <div class="grp-head">
+            <h3 class="grp-title">1.4 วัสดุ คสล. &amp; เหล็กเสริมหลัก (ACI 318-25)</h3>
+            <span class="use-tag">USD 1.2D+1.6H</span>
+          </div>
+          <div class="ios-card field-list">
+            <div class="field-row">
+              <label class="field-lbl" for="rc_fc">กำลังอัดคอนกรีต f'c</label>
+              <input class="field-input" id="rc_fc" type="number" inputmode="decimal" step="10" min="140">
+              <span class="field-unit">ksc</span>
+              <button type="button" class="info-btn" data-help="rc_mat" aria-label="คำอธิบายกำลังอัดคอนกรีต"></button>
+            </div>
+            <div class="field-row is-select">
+              <label class="field-lbl" for="rc_fy">กำลังครากเหล็กเสริม fy</label>
+              <select class="field-input" id="rc_fy">
+                <option value="3000">SD30 (fy = 3,000 ksc)</option>
+                <option value="4000" selected>SD40 (fy = 4,000 ksc)</option>
+                <option value="5000">SD50 (fy = 5,000 ksc)</option>
+              </select>
+              <button type="button" class="info-btn" data-help="rc_mat" aria-label="คำอธิบายชั้นคุณภาพเหล็กเสริม"></button>
+            </div>
+
+            <div class="field-subhead"><span>เหล็กเสริมรับแรงดัด (ขนาด @ ระยะเรียง ซม.)</span><span class="sub-meta">ต่อความกว้าง 1.00 ม.</span></div>
+
+            <div class="rebar-pair-row">
+              <label class="field-lbl" for="rc_stemBar">โคนผนัง (เหล็กตั้งด้านดิน)</label>
+              <select class="field-input" id="rc_stemBar">
+                <option value="12">DB12</option>
+                <option value="16" selected>DB16</option>
+                <option value="20">DB20</option>
+                <option value="25">DB25</option>
+              </select>
+              <input class="field-input" id="rc_stemSp" type="number" inputmode="decimal" step="2.5" min="5" max="35" aria-label="ระยะเรียงเหล็กโคนผนัง ซม.">
+              <button type="button" class="info-btn" data-help="rc_rebar" aria-label="คำอธิบายเหล็กเสริมโคนผนัง"></button>
+            </div>
+
+            <div class="rebar-pair-row">
+              <label class="field-lbl" for="rc_toeBar">ฐานหน้า Toe (เหล็กล่าง)</label>
+              <select class="field-input" id="rc_toeBar">
+                <option value="12">DB12</option>
+                <option value="16" selected>DB16</option>
+                <option value="20">DB20</option>
+                <option value="25">DB25</option>
+              </select>
+              <input class="field-input" id="rc_toeSp" type="number" inputmode="decimal" step="2.5" min="5" max="35" aria-label="ระยะเรียงเหล็กฐานหน้า ซม.">
+              <button type="button" class="info-btn" data-help="rc_rebar" aria-label="คำอธิบายเหล็กเสริมฐานหน้า Toe"></button>
+            </div>
+
+            <div class="rebar-pair-row">
+              <label class="field-lbl" for="rc_heelBar">ฐานหลัง Heel (เหล็กบน)</label>
+              <select class="field-input" id="rc_heelBar">
+                <option value="12">DB12</option>
+                <option value="16" selected>DB16</option>
+                <option value="20">DB20</option>
+                <option value="25">DB25</option>
+              </select>
+              <input class="field-input" id="rc_heelSp" type="number" inputmode="decimal" step="2.5" min="5" max="35" aria-label="ระยะเรียงเหล็กฐานหลัง ซม.">
+              <button type="button" class="info-btn" data-help="rc_rebar" aria-label="คำอธิบายเหล็กเสริมฐานหลัง Heel"></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================================================================
+           MODE 2 INPUTS: Sheet Pile Wall (sheet_pile)
+           ================================================================ -->
+      <div id="panelInputsSp" style="display:none">
+        <div class="grp-block">
+          <div class="grp-head">
+            <h3 class="grp-title">1.1 ระบบค้ำยันและมิติงานขุด (ต่อยาว 1.00 ม.)</h3>
+            <span class="use-tag" id="tagPileLen">ยาวรวม 9.00 ม.</span>
+          </div>
+          <div class="ios-card field-list">
+            <div class="field-row is-seg">
+              <span class="field-lbl">ระบบรับแรงเข็มพืด</span>
+              <div class="seg-ctrl" role="group" aria-label="เลือกระบบค้ำยันเข็มพืด">
+                <button type="button" class="seg-btn" id="seg_sp_propped" aria-pressed="true">ค้ำยัน 1 ชั้น</button>
+                <button type="button" class="seg-btn" id="seg_sp_cant" aria-pressed="false">แบบยื่น</button>
+              </div>
+              <button type="button" class="info-btn" data-help="sp_support" aria-label="คำอธิบายระบบเข็มพืดมีค้ำยันเทียบกับแบบยื่น"></button>
+            </div>
+
+            <div class="field-row">
+              <label class="field-lbl" for="sp_Hexc">ความลึกขุดดิน Hexc</label>
+              <input class="field-input" id="sp_Hexc" type="number" inputmode="decimal" step="0.1" min="0.5">
+              <span class="field-unit">ม.</span>
+              <button type="button" class="info-btn" data-help="sp_Hexc" aria-label="คำอธิบายความลึกหน้างานขุด"></button>
+            </div>
+
+            <div class="field-row" id="row_sp_zs">
+              <label class="field-lbl" for="sp_zs">ระดับค้ำยัน/สมอรั้งจากปากบ่อ zs</label>
+              <input class="field-input" id="sp_zs" type="number" inputmode="decimal" step="0.1" min="0">
+              <span class="field-unit">ม.</span>
+              <button type="button" class="info-btn" data-help="sp_zs" aria-label="คำอธิบายระดับติดตั้งค้ำยัน Strut"></button>
+            </div>
+
+            <div class="field-row">
+              <label class="field-lbl" for="sp_Dprov">ระยะปักเข็มพืดใต้ก้นบ่อ Dprov</label>
+              <input class="field-input" id="sp_Dprov" type="number" inputmode="decimal" step="0.25" min="0.5">
+              <span class="field-unit">ม.</span>
+              <button type="button" class="info-btn" data-help="sp_Dprov" aria-label="คำอธิบายความลึกฝังเข็มพืดใต้ระดับขุด"></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grp-block">
+          <div class="grp-head">
+            <h3 class="grp-title">1.2 ชั้นดิน น้ำใต้ดิน &amp; น้ำหนักบรรทุกจร</h3>
+            <span class="use-tag">Rankine + Water</span>
+          </div>
+          <div class="ios-card field-list">
+            <div class="field-row">
+              <label class="field-lbl" for="sp_gamma">หน่วยน้ำหนักดินชื้น γ</label>
+              <input class="field-input" id="sp_gamma" type="number" inputmode="decimal" step="0.05" min="1">
+              <span class="field-unit">ตัน/ม.³</span>
+              <button type="button" class="info-btn" data-help="sp_soil" aria-label="คำอธิบายหน่วยน้ำหนักดิน"></button>
+            </div>
+            <div class="field-row">
+              <label class="field-lbl" for="sp_gammaSat">หน่วยน้ำหนักดินอิ่มตัว γsat</label>
+              <input class="field-input" id="sp_gammaSat" type="number" inputmode="decimal" step="0.05" min="1.2">
+              <span class="field-unit">ตัน/ม.³</span>
+              <button type="button" class="info-btn" data-help="sp_soil" aria-label="คำอธิบายหน่วยน้ำหนักดินอิ่มตัว"></button>
+            </div>
+            <div class="field-row">
+              <label class="field-lbl" for="sp_phi">มุมเสียดทานภายในดิน φ</label>
+              <input class="field-input" id="sp_phi" type="number" inputmode="decimal" step="1" min="0" max="45">
+              <span class="field-unit">องศา</span>
+              <button type="button" class="info-btn" data-help="sp_soil" aria-label="คำอธิบายมุมเสียดทานของดิน"></button>
+            </div>
+            <div class="field-row">
+              <label class="field-lbl" for="sp_c">แรงยึดเหนี่ยวของดิน c</label>
+              <input class="field-input" id="sp_c" type="number" inputmode="decimal" step="0.1" min="0">
+              <span class="field-unit">ตัน/ม.²</span>
+              <button type="button" class="info-btn" data-help="sp_soil" aria-label="คำอธิบายค่าแรงยึดเหนี่ยวของดิน"></button>
+            </div>
+            <div class="field-row">
+              <label class="field-lbl" for="sp_q">น้ำหนักจรข้างบ่อขุด q</label>
+              <input class="field-input" id="sp_q" type="number" inputmode="decimal" step="0.1" min="0">
+              <span class="field-unit">ตัน/ม.²</span>
+              <button type="button" class="info-btn" data-help="sp_q" aria-label="คำอธิบายน้ำหนักจรเครื่องจักรหรือกองดินข้างบ่อ"></button>
+            </div>
+            <div class="field-row">
+              <label class="field-lbl" for="sp_zw1">ระดับน้ำหลังเข็มพืดลึกจากผิวดิน zw1</label>
+              <input class="field-input" id="sp_zw1" type="number" inputmode="decimal" step="0.1" min="0">
+              <span class="field-unit">ม.</span>
+              <button type="button" class="info-btn" data-help="sp_water" aria-label="คำอธิบายระดับน้ำใต้ดินหลังเข็มพืด"></button>
+            </div>
+            <div class="field-row">
+              <label class="field-lbl" for="sp_zw2">ระดับน้ำในบ่อขุดลึกจากก้นบ่อ zw2</label>
+              <input class="field-input" id="sp_zw2" type="number" inputmode="decimal" step="0.1" min="0">
+              <span class="field-unit">ม.</span>
+              <button type="button" class="info-btn" data-help="sp_water" aria-label="คำอธิบายระดับน้ำฝั่งในบ่อขุด"></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grp-block">
+          <div class="grp-head">
+            <h3 class="grp-title">1.3 หน้าตัดเข็มพืดเหล็ก (Steel Sheet Pile)</h3>
+            <span class="use-tag">ASD Stress</span>
+          </div>
+          <div class="ios-card field-list">
+            <div class="field-row is-select">
+              <label class="field-lbl" for="sp_section">ขนาดเข็มพืดเหล็ก</label>
+              <select class="field-input" id="sp_section">
+                <option value="FSP-II">FSP-II (Sx = 874 ซม.³/ม.)</option>
+                <option value="FSP-IIA">FSP-IIA (Sx = 1,200 ซม.³/ม.)</option>
+                <option value="FSP-III">FSP-III (Sx = 1,340 ซม.³/ม.)</option>
+                <option value="FSP-IIIA">FSP-IIIA (Sx = 1,520 ซม.³/ม.)</option>
+                <option value="FSP-IV" selected>FSP-IV (Sx = 2,270 ซม.³/ม.)</option>
+                <option value="FSP-VL">FSP-VL (Sx = 3,150 ซม.³/ม.)</option>
+                <option value="custom">กำหนดค่า Sx เอง</option>
+              </select>
+              <button type="button" class="info-btn" data-help="sp_section" aria-label="คำอธิบายหน้าตัดเข็มพืดเหล็ก"></button>
+            </div>
+
+            <div class="field-row is-hidden" id="row_sp_customSx">
+              <label class="field-lbl" for="sp_customSx">โมดูลัสหน้าตัด Sx (ต่อ 1 ม.)</label>
+              <input class="field-input" id="sp_customSx" type="number" inputmode="decimal" step="10" min="50">
+              <span class="field-unit">ซม.³/ม.</span>
+              <button type="button" class="info-btn" data-help="sp_section" aria-label="คำอธิบายโมดูลัสหน้าตัด Sx"></button>
+            </div>
+
+            <div class="field-row">
+              <label class="field-lbl" for="sp_Fy">กำลังครากเหล็กเข็มพืด Fy</label>
+              <input class="field-input" id="sp_Fy" type="number" inputmode="decimal" step="50" min="1500">
+              <span class="field-unit">ksc</span>
+              <button type="button" class="info-btn" data-help="sp_Fy" aria-label="คำอธิบายกำลังครากเข็มพืดเหล็ก"></button>
+            </div>
+
+            <div class="field-row is-seg">
+              <span class="field-lbl">หน่วยแรงดัดยอมให้ Fb</span>
+              <div class="seg-ctrl" role="group" aria-label="สัดส่วนหน่วยแรงดัดยอมให้">
+                <button type="button" class="seg-btn" id="seg_fb_060" aria-pressed="true">0.60 Fy</button>
+                <button type="button" class="seg-btn" id="seg_fb_065" aria-pressed="false">0.65 Fy (ชั่วคราว)</button>
+              </div>
+              <button type="button" class="info-btn" data-help="sp_Fy" aria-label="คำอธิบายหน่วยแรงดัดที่ยอมให้"></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="reset-wrap">
+        <button type="button" class="btn-ios secondary" id="btnResetAll">คืนค่าเริ่มต้นทั้งหมด</button>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         คอลัมน์ขวา: ภาพ SVG 2 ช่อง, รายการคำนวณ 2 หมวด, สรุปผล & รายงาน PDF
+         ==================================================================== -->
+    <div class="results-col">
+      <div id="errBoxWrap"></div>
+
+      <!-- หัวข้อ 2. รูปตัดโครงสร้างและแผนภาพแรงดันดิน / โมเมนต์ -->
+      <section class="app-sec" id="sec-2" aria-labelledby="h-sec-2">
+        <div class="sec-hdr">
+          <div>
+            <h2 id="h-sec-2">2. รูปตัดโครงสร้าง &amp; แผนภาพแรงดันดิน</h2>
+            <p class="sec-sub" id="subSec2">อัปเดตตามสัดส่วนจริงทุกครั้งที่ปรับตัวเลข</p>
+          </div>
+        </div>
+
+        <div class="kpi-strip" id="kpiStrip"></div>
+
+        <div class="live-draw-card">
+          <div class="draw-grid">
+            <div class="draw-box">
+              <h4 id="svgTitle1">รูปตัดโครงสร้างกันดิน</h4>
+              <div class="svgbox" id="svgPanel1"></div>
+              <p class="draw-cap" id="svgCap1"></p>
+            </div>
+            <div class="draw-box">
+              <h4 id="svgTitle2">แผนภาพแรงดันดินและแรงภายใน</h4>
+              <div class="chartbox" id="svgPanel2"></div>
+              <p class="draw-cap" id="svgCap2"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- หัวข้อ 3. แรงดันดิน Rankine และเสถียรภาพภายนอก / ระยะฝังเข็มพืด -->
+      <section class="app-sec" id="sec-3" aria-labelledby="h-sec-3">
+        <div class="sec-hdr">
+          <div>
+            <h2 id="h-sec-3">3. แรงดันดินด้านข้าง &amp; การตรวจสอบเสถียรภาพ</h2>
+            <p class="sec-sub" id="subSec3">แตะที่แต่ละหัวข้อเพื่อเปิดดูสูตรและการแทนค่าตัวเลข</p>
+          </div>
+          <div id="badgeSec3"></div>
+        </div>
+        <div id="chkSec3"></div>
+      </section>
+
+      <!-- หัวข้อ 4. ออกแบบหน้าตัด คสล. (ACI 318-25) หรือ ตรวจสอบเข็มพืดเหล็ก -->
+      <section class="app-sec" id="sec-4" aria-labelledby="h-sec-4">
+        <div class="sec-hdr">
+          <div>
+            <h2 id="h-sec-4">4. ตรวจสอบกำลังหน้าตัดโครงสร้าง</h2>
+            <p class="sec-sub" id="subSec4">ตรวจสอบโมเมนต์ดัดและแรงเฉือนที่หน้าตัดวิกฤต</p>
+          </div>
+          <div id="badgeSec4"></div>
+        </div>
+        <div id="chkSec4"></div>
+      </section>
+
+      <!-- หัวข้อ 5. สรุปผลการตรวจสอบทั้งหมด -->
+      <section class="app-sec" id="sec-5" aria-labelledby="h-sec-5">
+        <div class="sec-hdr">
+          <div>
+            <h2 id="h-sec-5">5. สรุปผลการตรวจสอบ</h2>
+            <p class="sec-sub">ตารางสรุปอัตราส่วนความปลอดภัยและกำลังรับแรงทุกหัวข้อ</p>
+          </div>
+        </div>
+
+        <div id="verdictWrap"></div>
+        <div class="sum-tbl-wrap" style="display:block" id="sumTableWrap"></div>
+      </section>
+
+      <!-- หัวข้อ 6. ข้อมูลรายงาน PDF -->
+      <section class="app-sec noprint" id="sec-report" aria-labelledby="h-sec-report">
+        <div class="sec-hdr">
+          <div>
+            <h2 id="h-sec-report">6. ข้อมูลรายงาน</h2>
+            <p class="sec-sub">แสดงบนหัวกระดาษในตัวอย่างรายการคำนวณ A4 และเมื่อพิมพ์ PDF (เว้นว่างได้)</p>
+          </div>
+          <span class="use-tag">ใช้ในรายงาน PDF</span>
+        </div>
+        <div class="ios-card field-list">
+          <div class="field-row is-text">
+            <label class="field-lbl" for="pj_proj">ชื่อโครงการ</label>
+            <input class="field-input txt" id="pj_proj" type="text" autocomplete="off" placeholder="เว้นว่างได้">
+            <button type="button" class="info-btn" data-help="proj" aria-label="คำอธิบายชื่อโครงการ"></button>
+          </div>
+          <div class="field-row is-text">
+            <label class="field-lbl" for="pj_by">ผู้คำนวณ</label>
+            <input class="field-input txt" id="pj_by" type="text" autocomplete="off" placeholder="เว้นว่างได้">
+            <button type="button" class="info-btn" data-help="by" aria-label="คำอธิบายผู้คำนวณ"></button>
+          </div>
+          <div class="field-row is-text">
+            <label class="field-lbl" for="pj_lic">เลขใบอนุญาต</label>
+            <input class="field-input txt" id="pj_lic" type="text" autocomplete="off" placeholder="เว้นว่างได้">
+            <button type="button" class="info-btn" data-help="lic" aria-label="คำอธิบายเลขใบอนุญาต"></button>
+          </div>
+          <div class="field-row is-text">
+            <label class="field-lbl" for="pj_date">วันที่</label>
+            <input class="field-input txt" id="pj_date" type="date" autocomplete="off">
+            <button type="button" class="info-btn" data-help="date" aria-label="คำอธิบายวันที่คำนวณ"></button>
+          </div>
+        </div>
+
+        <div id="ckFooterContainer"></div>
+      </section>
+
+      <p class="footnote noprint">ค่าที่กรอกบันทึกอยู่ในเบราว์เซอร์ของคุณเท่านั้น · อ้างอิงทฤษฎีแรงดันดิน Rankine, ACI 318-25 และวิธี Free Earth Support</p>
+    </div>
+  </main>
+</div>
+
+<!-- Shared iOS Bottom Sheet / Desktop Modal Dialog -->
+<div class="sheet-backdrop noprint" id="sheetBackdrop" aria-hidden="true">
+  <div class="sheet-panel" id="sheetPanel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" tabindex="-1">
+    <div class="sheet-handle-zone" id="sheetHandleZone" aria-hidden="true">
+      <div class="sheet-handle"></div>
+    </div>
+    <div class="sheet-hdr">
+      <h3 class="sheet-title" id="sheetTitle">รายละเอียด</h3>
+      <button type="button" class="sheet-close" id="sheetCloseBtn" aria-label="ปิดหน้าต่าง">ปิด</button>
+    </div>
+    <div class="sheet-body" id="sheetBody"></div>
+  </div>
+</div>
+
+<!-- Full-Screen A4 Calculation Report Preview Overlay -->
+<div class="report-overlay noprint" id="reportOverlay" role="dialog" aria-modal="true" aria-labelledby="reportTitle" aria-hidden="true">
+  <div class="report-topbar">
+    <h2 class="report-title" id="reportTitle">รายการคำนวณ A4</h2>
+    <div class="report-actions">
+      <button type="button" class="report-print-btn" id="btnReportPrint">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="6 9 6 2 18 2 18 9"/>
+          <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+          <rect x="6" y="14" width="12" height="8"/>
+        </svg>
+        <span>พิมพ์ / บันทึก PDF</span>
+      </button>
+      <button type="button" class="sheet-close" id="btnReportClose" aria-label="ปิดตัวอย่างรายการคำนวณ">ปิด</button>
+    </div>
+  </div>
+  <div class="report-viewport" id="reportViewport">
+    <div class="a4-scale-outer" id="a4ScaleOuter">
+      <div class="a4-sheet" id="a4Sheet"></div>
+    </div>
+  </div>
+</div>
+
+<script src="../shared/config.js"></script>
+<script src="../shared/calc-kit.js"></script>
+<script>
+(function(){
+'use strict';
+
+/* ============================================================================
+   1. Pure Engineering Engine — Exposed on window.RetainingCalc
+      - Mode 1 ('rc_wall'): Cantilever RC Retaining Wall (Rankine + ACI 318-25 USD)
+      - Mode 2 ('sheet_pile'): Propped/Anchored (Free Earth Support) & Cantilever Sheet Pile
+   ============================================================================ */
+const SHEET_PILE_CATALOG = {
+  'FSP-II':   { name: 'FSP-II',   Sx: 874,  w: 120, h: 200 },
+  'FSP-IIA':  { name: 'FSP-IIA',  Sx: 1200, w: 114, h: 270 },
+  'FSP-III':  { name: 'FSP-III',  Sx: 1340, w: 150, h: 250 },
+  'FSP-IIIA': { name: 'FSP-IIIA', Sx: 1520, w: 141, h: 300 },
+  'FSP-IV':   { name: 'FSP-IV',   Sx: 2270, w: 190, h: 400 },
+  'FSP-VL':   { name: 'FSP-VL',   Sx: 3150, w: 210, h: 450 }
+};
+
+const BAR_CATALOG = {
+  12: { db: 1.2, area: 1.1310, label: 'DB12' },
+  16: { db: 1.6, area: 2.0106, label: 'DB16' },
+  20: { db: 2.0, area: 3.1416, label: 'DB20' },
+  25: { db: 2.5, area: 4.9087, label: 'DB25' }
+};
+
+const GAMMA_C = 2.40; // ton/m³
+const GAMMA_W = 1.00; // ton/m³
+const ES_KSC  = 2040000;
+
+function numOr(v, fb){
+  const x = Number(v);
+  return Number.isFinite(x) ? x : fb;
+}
+
+function defaultState(){
+  return {
+    wallMode: 'rc_wall',     // 'rc_wall' | 'sheet_pile'
+
+    /* Mode 1: Cantilever RC Retaining Wall */
+    H: 3.50,                 // m (total height)
+    tBase: 0.40,             // m
+    tTop: 0.25,              // m
+    tBot: 0.35,              // m
+    bToe: 0.80,              // m
+    bHeel: 1.65,             // m
+    Df: 0.80,                // m
+    dKey: 0.00,              // m
+    gamma1: 1.80,            // ton/m³
+    gammaSat1: 2.00,         // ton/m³
+    phi1: 30,                // deg
+    beta: 0,                 // deg
+    q: 0.80,                 // ton/m²
+    hw: 0.00,                // m above base bottom
+    gamma2: 1.85,            // ton/m³
+    phi2: 30,                // deg
+    c2: 1.20,                // ton/m²
+    qa: 15.0,                // ton/m²
+    passivePct: 0,           // 0 | 50 | 100
+    fc: 240,                 // ksc
+    fy: 4000,                // ksc
+    stemBar: 16,             // mm
+    stemSp: 15,              // cm
+    toeBar: 16,              // mm
+    toeSp: 15,               // cm
+    heelBar: 16,             // mm
+    heelSp: 15,              // cm
+
+    /* Mode 2: Sheet Pile Wall */
+    spSupport: 'propped',    // 'propped' | 'cantilever'
+    spHexc: 3.50,            // m
+    spZs: 0.80,              // m from ground surface
+    spDprov: 5.50,           // m below excavation bottom
+    spGamma: 1.80,           // ton/m³
+    spGammaSat: 2.00,        // ton/m³
+    spPhi: 30,               // deg
+    spC: 0.50,               // ton/m²
+    spQ: 1.00,               // ton/m²
+    spZw1: 2.00,             // m below ground surface (behind wall)
+    spZw2: 0.00,             // m below excavation floor (in excavation)
+    spSection: 'FSP-IV',     // catalog key or 'custom'
+    spCustomSx: 2000,        // cm³/m
+    spFy: 3000,              // ksc (SY295)
+    spFbFactor: 0.60         // 0.60 | 0.65
+  };
+}
+
+function calcRankineKa(phiDeg, betaDeg){
+  const phi = (phiDeg * Math.PI) / 180;
+  const beta = (betaDeg * Math.PI) / 180;
+  if (betaDeg <= 1e-6){
+    return (1 - Math.sin(phi)) / (1 + Math.sin(phi));
+  }
+  const cb = Math.cos(beta);
+  const cp = Math.cos(phi);
+  const rad = Math.max(0, cb * cb - cp * cp);
+  const sq = Math.sqrt(rad);
+  return cb * ((cb - sq) / (cb + sq));
+}
+
+function calcRankineKp(phiDeg){
+  const phi = (phiDeg * Math.PI) / 180;
+  return (1 + Math.sin(phi)) / (1 - Math.sin(phi));
+}
+
+/* ACI 318-25 1.00m strip (b = 100 cm) flexural & one-way shear check */
+function checkRcStripACI(Mu_tm, Vu_t, h_m, cover_cm, barMm, spacing_cm, fc, fy){
+  const b = 100; // cm
+  const h = h_m * 100; // cm
+  const bar = BAR_CATALOG[barMm] || BAR_CATALOG[16];
+  const d = Math.max(3, h - cover_cm - bar.db / 2);
+  const As = (100 / spacing_cm) * bar.area; // cm²/m
+  const rhoMin = fy >= 4000 ? Math.max(0.0014, 0.0018 * (4000 / fy)) : 0.0020;
+  const AsMin = rhoMin * b * h;
+  const asMinOk = As >= AsMin - 1e-6;
+
+  const beta1 = Math.max(0.65, Math.min(0.85, 0.85 - 0.05 * ((fc - 280) / 70)));
+  const a = (As * fy) / (0.85 * fc * b);
+  const c = a / beta1;
+  const epsT = c > 0 ? (0.003 * (d - c) / c) : 0.05;
+  const epsTy = fy / ES_KSC;
+  let phiB = 0.90;
+  if (epsT <= epsTy) phiB = 0.65;
+  else if (epsT < epsTy + 0.003) phiB = 0.65 + 0.25 * ((epsT - epsTy) / 0.003);
+
+  const phiMn = Math.max(0, (phiB * As * fy * (d - a / 2)) / 100000); // ton-m/m
+  const flexRatio = phiMn > 0 ? (Mu_tm / phiMn) : 999;
+  const flexOk = flexRatio <= 1.00 + 1e-6 && asMinOk;
+
+  const phiV = 0.75;
+  const phiVc = (phiV * 0.53 * Math.sqrt(fc) * b * d) / 1000; // ton/m
+  const shearRatio = phiVc > 0 ? (Vu_t / phiVc) : 999;
+  const shearOk = shearRatio <= 1.00 + 1e-6;
+
+  return {
+    barLabel: bar.label + ' @ ' + spacing_cm + ' ซม.',
+    h_cm: h,
+    d_cm: d,
+    As: As,
+    AsMin: AsMin,
+    asMinOk: asMinOk,
+    a_cm: a,
+    phiB: phiB,
+    Mu: Mu_tm,
+    phiMn: phiMn,
+    flexRatio: flexRatio,
+    flexOk: flexOk,
+    Vu: Vu_t,
+    phiVc: phiVc,
+    shearRatio: shearRatio,
+    shearOk: shearOk,
+    ok: flexOk && shearOk
+  };
+}
+
+function computeRcWall(s){
+  const errors = [];
+  if (!(s.H > 0.5)) errors.push('ความสูงรวมกำแพง H ต้องมากกว่า 0.50 ม.');
+  if (!(s.tBase >= 0.15 && s.tBase < s.H - 0.2)) errors.push('ความหนาแผ่นฐาน tbase ต้องน้อยกว่า H อย่างน้อย 0.20 ม.');
+  if (!(s.tTop >= 0.12 && s.tBot >= s.tTop)) errors.push('ความหนาโคนผนัง tbot ต้องไม่น้อยกว่าปลายบน ttop');
+  if (s.bToe < 0 || s.bHeel < 0 || (s.bToe + s.tBot + s.bHeel) < 0.4) errors.push('ความกว้างฐานราก B ต้องมากกว่า 0.40 ม.');
+  if (s.beta > s.phi1) errors.push('มุมลาดเอียงดินถม β (' + s.beta + '°) ต้องไม่เกินมุมเสียดทานดินถม φ1 (' + s.phi1 + '°)');
+  if (!(s.qa > 0)) errors.push('กำลังรับน้ำหนักดินปลอดภัย qa ต้องมากกว่า 0 ตัน/ตร.ม.');
+  if (!(s.fc >= 120 && s.fy >= 2000)) errors.push('กำลังวัสดุ คสล. f\'c หรือ fy ไม่ถูกต้อง');
+  if (!(s.stemSp > 0 && s.toeSp > 0 && s.heelSp > 0)) errors.push('ระยะเรียงเหล็กเสริมต้องมากกว่า 0 ซม.');
+
+  if (errors.length){
+    return { ok: false, wallMode: 'rc_wall', errors: errors, state: s };
+  }
+
+  const Hstem = s.H - s.tBase;
+  const B = s.bToe + s.tBot + s.bHeel;
+  const betaRad = (s.beta * Math.PI) / 180;
+  const hSlope = s.bHeel * Math.tan(betaRad);
+  const Hv = s.H + hSlope; // virtual vertical plane height at heel edge x = B
+
+  const Ka = calcRankineKa(s.phi1, s.beta);
+  const Kp = calcRankineKp(s.phi2);
+
+  const hwEff = Math.max(0, Math.min(s.hw, Hv));
+  const hDry = Hv - hwEff;
+  const gammaSub1 = Math.max(0.50, (s.gammaSat1 || (s.gamma1 + 0.20)) - GAMMA_W);
+
+  /* Active forces on virtual back plane Hv */
+  const Fq  = Ka * s.q * Hv;
+  const yq  = Hv / 2;
+  const Fs1 = 0.5 * Ka * s.gamma1 * hDry * hDry;
+  const ys1 = hwEff + hDry / 3;
+  const Fs2 = Ka * s.gamma1 * hDry * hwEff;
+  const ys2 = hwEff / 2;
+  const Fs3 = 0.5 * Ka * gammaSub1 * hwEff * hwEff;
+  const ys3 = hwEff / 3;
+
+  const PaTotal = Fq + Fs1 + Fs2 + Fs3;
+  const Pah = PaTotal * Math.cos(betaRad);
+  const Pav = PaTotal * Math.sin(betaRad);
+  const MoEarth = (Fq * yq + Fs1 * ys1 + Fs2 * ys2 + Fs3 * ys3) * Math.cos(betaRad);
+
+  const Pw = 0.5 * GAMMA_W * hwEff * hwEff;
+  const yw = hwEff / 3;
+  const MoWater = Pw * yw;
+
+  const Hd = Pah + Pw;
+  const MO = MoEarth + MoWater;
+
+  /* Active pressure values at top & bottom of virtual plane (for SVG diagram) */
+  const pTopActive = Ka * s.q * Math.cos(betaRad);
+  const pBotEarth  = Ka * (s.q + s.gamma1 * hDry + gammaSub1 * hwEff) * Math.cos(betaRad);
+  const pBotWater  = GAMMA_W * hwEff;
+  const pBotTotal  = pBotEarth + pBotWater;
+
+  /* Vertical Dead Weights & Stabilizing Moments about Toe (x = 0) */
+  const bKey = s.tBot;
+  const wBase = GAMMA_C * B * s.tBase;
+  const xBase = B / 2;
+
+  const tBatter = s.tBot - s.tTop;
+  const wStemRect = GAMMA_C * s.tTop * Hstem;
+  const xStemRect = s.bToe + s.tBot - s.tTop / 2;
+
+  const wStemTri = GAMMA_C * 0.5 * tBatter * Hstem;
+  const xStemTri = s.bToe + (2 / 3) * tBatter;
+
+  const wKey = s.dKey > 0 ? (GAMMA_C * bKey * s.dKey) : 0;
+  const xKey = s.bToe + bKey / 2;
+
+  const wHeelRect = s.gamma1 * s.bHeel * Hstem;
+  const xHeelRect = s.bToe + s.tBot + s.bHeel / 2;
+
+  const wHeelTri = 0.5 * s.gamma1 * s.bHeel * hSlope;
+  const xHeelTri = s.bToe + s.tBot + (2 / 3) * s.bHeel;
+
+  const sumV_noQ = wBase + wStemRect + wStemTri + wKey + wHeelRect + wHeelTri + Pav;
+  const MR_noQ = wBase * xBase + wStemRect * xStemRect + wStemTri * xStemTri +
+                 wKey * xKey + wHeelRect * xHeelRect + wHeelTri * xHeelTri + Pav * B;
+
+  const wSurchargeHeel = s.q * s.bHeel;
+  const sumV_withQ = sumV_noQ + wSurchargeHeel;
+  const MR_withQ = MR_noQ + wSurchargeHeel * xHeelRect;
+
+  /* 1) Overturning Check (conservative: live q excluded from stabilizing heel weight) */
+  const FS_OT = MO > 0 ? (MR_noQ / MO) : 99;
+  const otOk = FS_OT >= 2.00 - 1e-6;
+
+  /* 2) Sliding Check */
+  const deltaB = (2 / 3) * s.phi2 * (Math.PI / 180);
+  const mu = Math.tan(deltaB);
+  const ca = (2 / 3) * s.c2;
+
+  const kPass = (Number(s.passivePct) || 0) / 100;
+  const DfEff = Math.max(0, s.Df);
+  const PpFrontFull = 0.5 * Kp * s.gamma2 * DfEff * DfEff + 2 * s.c2 * Math.sqrt(Kp) * DfEff;
+  const DtotalKey = DfEff + Math.max(0, s.dKey);
+  const PpKeyDelta = s.dKey > 0
+    ? (0.5 * Kp * s.gamma2 * (DtotalKey * DtotalKey - DfEff * DfEff) + 2 * s.c2 * Math.sqrt(Kp) * s.dKey)
+    : 0;
+  const PpEff = kPass * PpFrontFull + PpKeyDelta;
+
+  const F_fric = sumV_noQ * mu;
+  const F_adh  = ca * B;
+  const FR = F_fric + F_adh + PpEff;
+  const FS_SL = Hd > 0 ? (FR / Hd) : 99;
+  const slOk = FS_SL >= 1.50 - 1e-6;
+
+  /* 3) Eccentricity & 4) Soil Bearing Pressure (check both with & without q on heel) */
+  function calcBearingCase(V, MR_val){
+    const xR = V > 0 ? ((MR_val - MO) / V) : 0;
+    const e = B / 2 - xR;
+    const eAbs = Math.abs(e);
+    let qMax = 0, qMin = 0;
+    if (xR <= 0){
+      qMax = 999; qMin = 0;
+    } else if (eAbs <= B / 6 + 1e-9){
+      qMax = (V / B) * (1 + (6 * eAbs) / B);
+      qMin = (V / B) * (1 - (6 * eAbs) / B);
+    } else {
+      const effLen = 3 * (e >= 0 ? xR : (B - xR));
+      qMax = effLen > 0 ? ((2 * V) / effLen) : 999;
+      qMin = 0;
+    }
+    return { V: V, MR: MR_val, xR: xR, e: e, eAbs: eAbs, qMax: qMax, qMin: qMin };
+  }
+
+  const bcNoQ = calcBearingCase(sumV_noQ, MR_noQ);
+  const bcWithQ = calcBearingCase(sumV_withQ, MR_withQ);
+  const govEcc = bcNoQ.eAbs >= bcWithQ.eAbs ? bcNoQ : bcWithQ;
+  const govBear = bcWithQ.qMax >= bcNoQ.qMax ? bcWithQ : bcNoQ;
+
+  const eLimit = B / 6;
+  const eccOk = govEcc.xR > 0 && govEcc.eAbs <= eLimit + 1e-6;
+  const bearOk = govBear.qMax <= s.qa + 1e-6 && eccOk;
+
+  /* 5) Internal RC Design per ACI 318-25 (1.2D + 1.6H + 1.6L + 1.6F) */
+  /* 5.1 Stem Base (height Hstem above top of base slab) */
+  const hwStem = Math.max(0, Math.min(s.hw - s.tBase, Hstem));
+  const hDryStem = Hstem - hwStem;
+  const Fq_st  = Ka * s.q * Hstem * Math.cos(betaRad);
+  const Fs1_st = 0.5 * Ka * s.gamma1 * hDryStem * hDryStem * Math.cos(betaRad);
+  const Fs2_st = Ka * s.gamma1 * hDryStem * hwStem * Math.cos(betaRad);
+  const Fs3_st = 0.5 * Ka * gammaSub1 * hwStem * hwStem * Math.cos(betaRad);
+  const Fw_st  = 0.5 * GAMMA_W * hwStem * hwStem;
+
+  const V_stem_srv = Fq_st + Fs1_st + Fs2_st + Fs3_st + Fw_st;
+  const M_stem_srv = Fq_st * (Hstem / 2) +
+                     Fs1_st * (hwStem + hDryStem / 3) +
+                     Fs2_st * (hwStem / 2) +
+                     Fs3_st * (hwStem / 3) +
+                     Fw_st * (hwStem / 3);
+  const Mu_stem = 1.6 * M_stem_srv;
+  const Vu_stem = 1.6 * V_stem_srv;
+  const rcStem = checkRcStripACI(Mu_stem, Vu_stem, s.tBot, 5.0, s.stemBar, s.stemSp, s.fc, s.fy);
+
+  /* Factored base bearing profile under 1.2D + 1.6(H+L+F) */
+  const Vu_base = 1.2 * (wBase + wStemRect + wStemTri + wKey + wHeelRect + wHeelTri) + 1.6 * (wSurchargeHeel + Pav);
+  const MRu_base = 1.2 * (wBase * xBase + wStemRect * xStemRect + wStemTri * xStemTri + wKey * xKey + wHeelRect * xHeelRect + wHeelTri * xHeelTri) +
+                   1.6 * (wSurchargeHeel * xHeelRect + Pav * B);
+  const MOu_base = 1.6 * MO;
+  const xRu = Vu_base > 0 ? Math.max(0.05 * B, (MRu_base - MOu_base) / Vu_base) : (B / 2);
+  const eu = Math.min(B / 3, Math.max(-B / 3, B / 2 - xRu));
+  const quToeEdge  = Math.max(0, (Vu_base / B) * (1 + (6 * eu) / B));
+  const quHeelEdge = Math.max(0, (Vu_base / B) * (1 - (6 * eu) / B));
+  const quAt = function(x){
+    return quToeEdge + (quHeelEdge - quToeEdge) * (x / B);
+  };
+
+  /* 5.2 Toe Slab at front face of stem (x = bToe) */
+  const Ltoe = s.bToe;
+  const quStemFront = quAt(Ltoe);
+  const wSelfBaseU = 0.9 * GAMMA_C * s.tBase; // conservative 0.9D counteracting upward soil pressure
+  const V_up_toe = 0.5 * (quToeEdge + quStemFront) * Ltoe;
+  const M_up_toe = (quStemFront * Ltoe * Ltoe) / 2 + ((quToeEdge - quStemFront) * Ltoe * Ltoe) / 3;
+  const Mu_toe = Math.max(0.05, M_up_toe - 0.5 * wSelfBaseU * Ltoe * Ltoe);
+  const dBase_m = Math.max(0.08, s.tBase - 0.083);
+  const xShearToe = Math.max(0, Ltoe - dBase_m);
+  const quShearToe = quAt(xShearToe);
+  const Vu_toe = xShearToe > 0
+    ? Math.max(0.05, 0.5 * (quToeEdge + quShearToe) * xShearToe - wSelfBaseU * xShearToe)
+    : Math.max(0.05, V_up_toe - wSelfBaseU * Ltoe);
+  const rcToe = checkRcStripACI(Mu_toe, Vu_toe, s.tBase, 7.5, s.toeBar, s.toeSp, s.fc, s.fy);
+
+  /* 5.3 Heel Slab at back face of stem (x = bToe + tBot) */
+  const Lheel = s.bHeel;
+  const quStemBack = quAt(s.bToe + s.tBot);
+  const wDownHeelU = 1.2 * (GAMMA_C * s.tBase + s.gamma1 * (Hstem + 0.5 * hSlope)) + 1.6 * s.q;
+  const M_down_heel = 0.5 * wDownHeelU * Lheel * Lheel;
+  const M_up_heel = (quStemBack * Lheel * Lheel) / 2 + ((quHeelEdge - quStemBack) * Lheel * Lheel) / 3;
+  const Mu_heel = Math.max(0.05, M_down_heel - 0.9 * M_up_heel);
+  const Vu_heel = Math.max(0.05, wDownHeelU * Lheel - 0.9 * 0.5 * (quStemBack + quHeelEdge) * Lheel);
+  const rcHeel = checkRcStripACI(Mu_heel, Vu_heel, s.tBase, 7.5, s.heelBar, s.heelSp, s.fc, s.fy);
+
+  const allChecks = [otOk, slOk, eccOk, bearOk, rcStem.ok, rcToe.ok, rcHeel.ok];
+  const nFail = allChecks.filter(function(x){ return !x; }).length;
+
+  return {
+    ok: true,
+    wallMode: 'rc_wall',
+    errors: [],
+    state: s,
+    Hstem: Hstem,
+    B: B,
+    Hv: Hv,
+    Ka: Ka,
+    Kp: Kp,
+    hwEff: hwEff,
+    Pah: Pah,
+    Pav: Pav,
+    Pw: Pw,
+    Hd: Hd,
+    MO: MO,
+    pTopActive: pTopActive,
+    pBotEarth: pBotEarth,
+    pBotWater: pBotWater,
+    pBotTotal: pBotTotal,
+    sumV: sumV_noQ,
+    MR: MR_noQ,
+    FS_OT: FS_OT,
+    otOk: otOk,
+    mu: mu,
+    ca: ca,
+    F_fric: F_fric,
+    F_adh: F_adh,
+    PpEff: PpEff,
+    FR: FR,
+    FS_SL: FS_SL,
+    slOk: slOk,
+    xR: govEcc.xR,
+    e: govEcc.eAbs,
+    eSigned: govEcc.e,
+    eLimit: eLimit,
+    eccOk: eccOk,
+    qMax: govBear.qMax,
+    qMin: govBear.qMin,
+    bearOk: bearOk,
+    rcStem: rcStem,
+    rcToe: rcToe,
+    rcHeel: rcHeel,
+    nFail: nFail,
+    overallStatus: nFail > 0 ? 'fail' : 'pass'
+  };
+}
+
+function computeSheetPile(s){
+  const errors = [];
+  const isProp = s.spSupport !== 'cantilever';
+  if (!(s.spHexc >= 0.5)) errors.push('ความลึกขุดดิน Hexc ต้องตั้งแต่ 0.50 ม. ขึ้นไป');
+  if (isProp && !(s.spZs >= 0 && s.spZs < s.spHexc)) errors.push('ระดับค้ำยัน zs ต้องอยู่เหนือระดับก้นบ่อขุด (0 ≤ zs < Hexc)');
+  if (!(s.spDprov >= 0.5)) errors.push('ระยะปักเข็มพืดใต้ก้นบ่อ Dprov ต้องตั้งแต่ 0.50 ม. ขึ้นไป');
+  if (!(s.spGamma > 0 && s.spGammaSat >= s.spGamma)) errors.push('หน่วยน้ำหนักดินอิ่มตัว γsat ต้องไม่น้อยกว่า γ');
+  if (s.spPhi < 0 || s.spPhi > 45) errors.push('มุมเสียดทานของดิน φ ต้องอยู่ในช่วง 0°–45°');
+  if (s.spPhi === 0 && s.spC <= 0) errors.push('กรุณาระบุมุมเสียดทาน φ หรือค่าแรงยึดเหนี่ยว c อย่างน้อย 1 ค่า');
+
+  const cat = SHEET_PILE_CATALOG[s.spSection];
+  const Sx = cat ? cat.Sx : numOr(s.spCustomSx, 0);
+  if (!(Sx > 10)) errors.push('โมดูลัสหน้าตัดเข็มพืด Sx ต้องมากกว่า 10 ซม.³/ม.');
+  if (!(s.spFy >= 1000)) errors.push('กำลังครากเหล็กเข็มพืด Fy ต้องมากกว่า 1,000 ksc');
+
+  if (errors.length){
+    return { ok: false, wallMode: 'sheet_pile', errors: errors, state: s };
+  }
+
+  const Hexc = s.spHexc;
+  const zs = isProp ? s.spZs : 0;
+  const Dprov = s.spDprov;
+  const Lpile = Hexc + Dprov;
+  const zw1 = Math.max(0, s.spZw1);
+  const zw2Abs = Hexc + Math.max(0, s.spZw2);
+  const gammaSub = Math.max(0.40, s.spGammaSat - GAMMA_W);
+
+  const Ka = calcRankineKa(s.spPhi, 0);
+  const Kp = calcRankineKp(s.spPhi);
+  const sqrtKa = Math.sqrt(Ka);
+  const sqrtKp = Math.sqrt(Kp);
+
+  /* Active + Water pressure behind wall at depth z >= 0 */
+  function activePressAt(z){
+    const zDry = Math.min(z, zw1);
+    const zWet = Math.max(0, z - zw1);
+    const sigV = s.spQ + s.spGamma * zDry + gammaSub * zWet;
+    const pa = Math.max(0, Ka * sigV - 2 * s.spC * sqrtKa);
+    const u1 = GAMMA_W * zWet;
+    return { pa: pa, u1: u1, tot: pa + u1 };
+  }
+
+  /* Passive + Water pressure in front of wall at depth z >= Hexc */
+  function passivePressAt(z){
+    if (z < Hexc - 1e-12) return { pp: 0, u2: 0, tot: 0 };
+    const y = Math.max(0, z - Hexc);
+    const zw2Rel = Math.max(0, s.spZw2);
+    const yDry = Math.min(y, zw2Rel);
+    const yWet = Math.max(0, y - zw2Rel);
+    const sigV2 = s.spGamma * yDry + gammaSub * yWet;
+    const pp = Kp * sigV2 + 2 * s.spC * sqrtKp;
+    const u2 = GAMMA_W * yWet;
+    return { pp: pp, u2: u2, tot: pp + u2 };
+  }
+
+  /* Integrate active & passive forces and moments for candidate embedment D */
+  function evalEquilibrium(D){
+    const zBot = Hexc + D;
+    const nSteps = Math.max(120, Math.ceil(zBot / 0.04));
+    const dz = zBot / nSteps;
+
+    let Fact = 0, Fpass = 0;
+    let Mact = 0, Mpass = 0; // about zs (if propped) or about zBot (if cantilever)
+
+    for (let i = 0; i < nSteps; i++){
+      const z0 = i * dz, z1 = (i + 1) * dz, zm = 0.5 * (z0 + z1);
+      const a0 = activePressAt(z0).tot, a1 = activePressAt(z1).tot;
+      const dFa = 0.5 * (a0 + a1) * dz;
+      const armA = isProp ? (zm - zs) : (zBot - zm);
+      Fact += dFa;
+      Mact += dFa * armA;
+
+      if (z1 > Hexc){
+        const zp0 = Math.max(Hexc, z0);
+        const dzp = z1 - zp0;
+        if (dzp > 0){
+          const zpm = 0.5 * (zp0 + z1);
+          const p0 = passivePressAt(zp0).tot, p1 = passivePressAt(z1).tot;
+          const dFp = 0.5 * (p0 + p1) * dzp;
+          const armP = isProp ? (zpm - zs) : (zBot - zpm);
+          Fpass += dFp;
+          Mpass += dFp * armP;
+        }
+      }
+    }
+    return { D: D, Fact: Fact, Fpass: Fpass, Mact: Mact, Mpass: Mpass };
+  }
+
+  const atProv = evalEquilibrium(Dprov);
+  const FS_passive = atProv.Mact > 0 ? (atProv.Mpass / atProv.Mact) : 99;
+  const fsPassOk = FS_passive >= 1.50 - 1e-6;
+
+  /* Solve Equilibrium Embedment Deq where Mpass(Deq) == Mact(Deq) */
+  let eqFound = false;
+  let Deq = 0.5;
+  let lo = 0.05, hi = 0.5;
+  for (let probe = 0.5; probe <= 40; probe += 0.5){
+    const ev = evalEquilibrium(probe);
+    if (ev.Mpass >= ev.Mact && ev.Mact > 0){
+      hi = probe;
+      eqFound = true;
+      break;
+    }
+    lo = probe;
+  }
+  if (eqFound){
+    for (let it = 0; it < 36; it++){
+      const mid = 0.5 * (lo + hi);
+      const ev = evalEquilibrium(mid);
+      if (ev.Mpass < ev.Mact) lo = mid;
+      else hi = mid;
+    }
+    Deq = 0.5 * (lo + hi);
+  } else {
+    Deq = Infinity;
+  }
+
+  const embedRatio = eqFound && Deq > 0 ? (Dprov / Deq) : 0;
+  const embedOk = eqFound && embedRatio >= 1.20 - 1e-6;
+
+  /* Compute V(z) & M(z) diagram along actual pile [0, Lpile] under mobilized passive equilibrium
+     fMob = Mact(Dprov) / Mpass(Dprov) ensures ΣM = 0 and M(Lpile) = 0 cleanly */
+  const fMob = atProv.Mpass > 1e-9 ? (atProv.Mact / atProv.Mpass) : 1.0;
+  const Rs = isProp ? Math.max(0, atProv.Fact - fMob * atProv.Fpass) : 0;
+  const Rtoe = !isProp ? (atProv.Fact - fMob * atProv.Fpass) : 0;
+
+  const nPts = 180;
+  const dzPlot = Lpile / nPts;
+  const profile = [];
+  let Vcur = 0;
+  let Mcur = 0;
+  let strutApplied = !isProp;
+  let maxAbsM = 0;
+  let zMaxM = 0;
+  let zZeroShear = Hexc;
+  let prevV = 0;
+
+  for (let i = 0; i <= nPts; i++){
+    const z = i * dzPlot;
+    if (i > 0){
+      const zPrev = (i - 1) * dzPlot;
+      /* Check if strut zs lies inside (zPrev, z] */
+      if (!strutApplied && z >= zs - 1e-9){
+        const dz1 = Math.max(0, zs - zPrev);
+        const dz2 = Math.max(0, z - zs);
+        if (dz1 > 0){
+          const qA = activePressAt(zPrev + 0.5 * dz1).tot - (zPrev + 0.5 * dz1 >= Hexc ? fMob * passivePressAt(zPrev + 0.5 * dz1).tot : 0);
+          Mcur += Vcur * dz1 + 0.5 * qA * dz1 * dz1;
+          Vcur += qA * dz1;
+        }
+        Vcur -= Rs;
+        strutApplied = true;
+        if (dz2 > 0){
+          const zm2 = zs + 0.5 * dz2;
+          const qB = activePressAt(zm2).tot - (zm2 >= Hexc ? fMob * passivePressAt(zm2).tot : 0);
+          Mcur += Vcur * dz2 + 0.5 * qB * dz2 * dz2;
+          Vcur += qB * dz2;
+        }
+      } else {
+        const zm = 0.5 * (zPrev + z);
+        const qNet = activePressAt(zm).tot - (zm >= Hexc ? fMob * passivePressAt(zm).tot : 0);
+        const Vnext = Vcur + qNet * dzPlot;
+        if (zPrev >= zs && ((prevV <= 0 && Vnext >= 0) || (prevV >= 0 && Vnext <= 0)) && Math.abs(Vnext - prevV) > 1e-9){
+          zZeroShear = zPrev + (Math.abs(prevV) / Math.abs(Vnext - prevV)) * dzPlot;
+        }
+        Mcur += Vcur * dzPlot + 0.5 * qNet * dzPlot * dzPlot;
+        Vcur = Vnext;
+      }
+    } else if (isProp && zs <= 1e-9){
+      Vcur = -Rs;
+      strutApplied = true;
+    }
+
+    prevV = Vcur;
+    if (Math.abs(Mcur) > maxAbsM){
+      maxAbsM = Math.abs(Mcur);
+      zMaxM = z;
+    }
+
+    const ap = activePressAt(z);
+    const pp = passivePressAt(z);
+    profile.push({
+      z: z,
+      pAct: ap.tot,
+      pPass: pp.tot,
+      V: Vcur,
+      M: Mcur
+    });
+  }
+
+  const Mmax = maxAbsM; // ton-m/m
+  const Fb = s.spFbFactor * s.spFy; // ksc
+  const fb = (Mmax * 100000) / Sx; // ksc
+  const stressRatio = Fb > 0 ? (fb / Fb) : 999;
+  const stressOk = stressRatio <= 1.00 + 1e-6;
+
+  const allChecks = [fsPassOk, embedOk, stressOk];
+  const nFail = allChecks.filter(function(x){ return !x; }).length;
+
+  return {
+    ok: true,
+    wallMode: 'sheet_pile',
+    errors: [],
+    state: s,
+    isProp: isProp,
+    Hexc: Hexc,
+    zs: zs,
+    Dprov: Dprov,
+    Lpile: Lpile,
+    zw1: zw1,
+    zw2Abs: zw2Abs,
+    Ka: Ka,
+    Kp: Kp,
+    Fact: atProv.Fact,
+    Fpass: atProv.Fpass,
+    Mact: atProv.Mact,
+    Mpass: atProv.Mpass,
+    FS_passive: FS_passive,
+    fsPassOk: fsPassOk,
+    eqFound: eqFound,
+    Deq: Deq,
+    Dreq12: eqFound ? (1.20 * Deq) : Infinity,
+    embedRatio: embedRatio,
+    embedOk: embedOk,
+    Rs: Rs,
+    Rtoe: Rtoe,
+    zZeroShear: zMaxM > 0 ? zMaxM : zZeroShear,
+    Mmax: Mmax,
+    zMaxM: zMaxM,
+    sectionName: cat ? cat.name : 'กำหนดเอง',
+    Sx: Sx,
+    Fy: s.spFy,
+    Fb: Fb,
+    fb: fb,
+    stressRatio: stressRatio,
+    stressOk: stressOk,
+    pActExc: activePressAt(Hexc).tot,
+    pActTip: activePressAt(Lpile).tot,
+    pPassTip: passivePressAt(Lpile).tot,
+    profile: profile,
+    nFail: nFail,
+    overallStatus: nFail > 0 ? 'fail' : 'pass'
+  };
+}
+
+function compute(rawState){
+  const s = Object.assign({}, defaultState(), rawState || {});
+  if (s.wallMode === 'sheet_pile') return computeSheetPile(s);
+  return computeRcWall(s);
+}
+
+window.RetainingCalc = {
+  compute: compute,
+  defaultState: defaultState,
+  SHEET_PILE_CATALOG: SHEET_PILE_CATALOG,
+  BAR_CATALOG: BAR_CATALOG
+};
+
+/* ============================================================================
+   2. Vector SVG Renderers & UI Wiring
+   ============================================================================ */
+if (typeof window === 'undefined' || !window.CalcKit || !document.getElementById('appHeader')) return;
+
+const CK = window.CalcKit;
+const esc = CK.esc;
+const fmt = CK.fmt;
+
+const HELP_MAP = {
+  rc_H: {
+    title: 'ความสูงรวมกำแพงกันดิน (H)',
+    desc: 'ความสูงวัดจากระดับท้องแผ่นฐานรากถึงระดับหลังผนังกำแพงด้านบน (ความสูงผนัง Hstem = H − tbase)',
+    rec: 'กำแพงกันดิน คสล. แบบยื่น (Cantilever) เหมาะสมที่สุดสำหรับความสูง H = 1.80–6.00 เมตร'
+  },
+  rc_tBase: {
+    title: 'ความหนาแผ่นฐานราก (tbase)',
+    desc: 'ความหนาแผ่นคอนกรีตฐานรากรับแรงดัดและแรงเฉือนจากแผ่นฐานหน้า (Toe) และแผ่นฐานหลัง (Heel)',
+    rec: 'ค่าแนะนำเบื้องต้น tbase ≈ 0.08H ถึง 0.12H (ไม่น้อยกว่า 0.25–0.30 ม.)'
+  },
+  rc_tStem: {
+    title: 'ความหนาผนังกำแพง (ttop และ tbot)',
+    desc: 'ความหนาปลายบนผนัง (ttop) และโคนผนังติดแผ่นฐาน (tbot) โดยด้านติดดินถมตั้งดิ่งและเอียงผายออกด้านหน้า',
+    rec: 'ttop ≥ 0.20–0.25 ม. · tbot ≈ 0.08H ถึง 0.12H เพื่อให้รับแรงเฉือนโดยไม่ต้องใส่เหล็กปลอกรับเฉือน'
+  },
+  rc_bToe: {
+    title: 'ระยะยื่นแผ่นฐานด้านหน้า (Btoe)',
+    desc: 'ความกว้างฐานยื่นด้านหน้าโคนผนัง ช่วยเพิ่มแขนโมเมนต์ต้านการพลิกคว่ำและลดแรงดันดินกดใต้ปลายฐาน',
+    rec: 'ค่าแนะนำเบื้องต้น Btoe ≈ (0.15 ถึง 0.25) × H'
+  },
+  rc_bHeel: {
+    title: 'ระยะยื่นแผ่นฐานด้านหลัง (Bheel)',
+    desc: 'ความกว้างฐานยื่นด้านหลังใต้ดินถม น้ำหนักดินถมเหนือ Heel เป็นแรงหลักที่ช่วยต้านการพลิกคว่ำและการเลื่อนไถล',
+    rec: 'ความกว้างฐานรวม B = Btoe + tbot + Bheel มักอยู่ในช่วง (0.55 ถึง 0.75) × H'
+  },
+  rc_Df: {
+    title: 'ความลึกดินถมด้านหน้าถึงท้องฐาน (Df)',
+    desc: 'ระยะฝังฐานรากจากผิวดินด้านหน้าถึงระดับท้องแผ่นฐาน',
+    rec: 'ควรฝังฐานอย่างน้อย Df ≥ 0.50–1.00 ม. เพื่อป้องกันการชะล้างหน้าดิน'
+  },
+  rc_dKey: {
+    title: 'ความลึกเดือยกันเลื่อนใต้ท้องฐาน (Shear Key, dkey)',
+    desc: 'ครีบคอนกรีตยื่นลงใต้ท้องแผ่นฐานเพื่อเพิ่มแรงดันดินต้าน (Passive Pressure) กรณี FS เลื่อนไถลไม่ถึง 1.50 (ใส่ 0.00 ม. หากไม่ใช้เดือย)',
+    rec: 'หาก FS_SL < 1.50 แนะนำเพิ่ม dkey = 0.30–0.60 ม. ใต้โคนผนัง'
+  },
+  rc_soil1: {
+    title: 'คุณสมบัติดินถมหลังกำแพง (γ1, φ1)',
+    desc: 'ควรใช้วัสดุมวลหยาบระบายน้ำดี เช่น ทรายหยาบหรือหินคลุกบดอัดแน่น เพื่อลดแรงดันดินด้านข้างและแรงดันน้ำ',
+    rec: 'ทราย/วัสดุคัดขนาดบดอัด: γ1 ≈ 1.75–1.90 ตัน/ลบ.ม., φ1 ≈ 30°–34°'
+  },
+  rc_beta: {
+    title: 'มุมลาดเอียงผิวดินถมหลังกำแพง (β)',
+    desc: 'มุมเอียงของผิวดินถมเทียบกับแนวราบ (ต้องไม่เกินมุมเสียดทาน φ1 ตามทฤษฎี Rankine)',
+    rec: 'ผิวดินระดับราบใช้ β = 0°'
+  },
+  rc_q: {
+    title: 'น้ำหนักบรรทุกจรบนผิวดินหลังกำแพง (Surcharge, q)',
+    desc: 'น้ำหนักจรแผ่สม่ำเสมอบนผิวดินด้านหลัง เช่น ถนนจราจร ลานจอดรถ หรือกองวัสดุ',
+    rec: 'ทางเท้า/สวน 0.30–0.50 ตัน/ตร.ม. · ถนนรถยนต์ทั่วไป 0.80–1.20 ตัน/ตร.ม. · รถบรรทุกหนัก 1.50–2.00 ตัน/ตร.ม.'
+  },
+  rc_hw: {
+    title: 'ระดับน้ำใต้ดินหลังกำแพงเหนือท้องฐาน (hw)',
+    desc: 'ความสูงของน้ำขังหลังกำแพงวัดจากท้องแผ่นฐาน หากติดตั้งท่อระบายน้ำข้างกำแพง (Weep Holes) และชั้นกรวดกรองน้ำสมบูรณ์ สามารถใช้ hw = 0 ม.',
+    rec: 'ควรทำ Weep Holes ทุกระยะ 1.50–2.00 ม. เพื่อลดแรงดันน้ำสถิต'
+  },
+  rc_soil2: {
+    title: 'คุณสมบัติดินใต้ฐานราก (γ2, φ2, c2)',
+    desc: 'พารามิเตอร์ดินเดิมใต้ท้องฐานราก ใช้คำนวณแรงเสียดทานต้านการเลื่อนไถล (μ = tan(2φ2/3), ca = 2c2/3) และแรงดันดินพาสซีฟ',
+    rec: 'อ้างอิงผลเจาะสำรวจชั้นดิน (Soil Boring Log) ณ ระดับวางฐานราก'
+  },
+  rc_qa: {
+    title: 'กำลังรับน้ำหนักปลอดภัยของดินฐานราก (qa)',
+    desc: 'หน่วยแรงแบกทานของดินที่ยอมให้ (Allowable Bearing Capacity) สำหรับฐานรากตื้น',
+    rec: 'ดินเหนียวแข็งปานกลาง–แข็ง 8–15 ตัน/ตร.ม. · ทรายแน่นปานกลาง–แน่น 15–25 ตัน/ตร.ม.'
+  },
+  rc_passivePct: {
+    title: 'สัดส่วนการคิดแรงดันดินพาสซีฟด้านหน้า (Pp)',
+    desc: 'ดินถมด้านหน้าปลาย Toe อาจถูกขุดเปิดซ่อมท่อหรือถูกน้ำเซาะในอนาคต วิศวกรส่วนใหญ่นิยมใช้ 0% (อนุรักษ์นิยม) และคิดเฉพาะส่วนเดือยกันเลื่อนใต้ฐาน',
+    rec: 'แนะนำ 0% เพื่อความปลอดภัยสูงสุด (หรือ 50% หากมีพื้นคอนกรีตถาวรปิดทับด้านหน้า)'
+  },
+  rc_mat: {
+    title: 'กำลังวัสดุคอนกรีตและเหล็กเสริม',
+    desc: 'ออกแบบด้วยวิธีกำลังประลัย (Strength Design Method) ตาม ACI 318-25 โดยใช้ตัวคูณน้ำหนักบรรทุก 1.2D + 1.6H + 1.6L',
+    rec: 'คอนกรีตโครงสร้างฐานราก/กำแพงกันดินแนะนำ f\'c ≥ 240 ksc (ทรงกระบอก) และเหล็กข้ออ้อย SD40'
+  },
+  rc_rebar: {
+    title: 'เหล็กเสริมหลักรับแรงดัด (ต่อความยาวกำแพง 1.00 ม.)',
+    desc: 'โคนผนังวางเหล็กตั้งด้านติดดินถม (รับแรงดึงจากดินดัน), ฐานหน้า Toe วางเหล็กล่าง (รับแรงดันดินหงายขึ้น), ฐานหลัง Heel วางเหล็กบน (รับน้ำหนักดินกดลง)',
+    rec: 'ระยะเรียงเหล็กเสริมทั่วไป 10–20 ซม. และต้องมีพื้นที่เหล็กไม่น้อยกว่า As,min ตาม ACI 318-25'
+  },
+  sp_support: {
+    title: 'ระบบเข็มพืดมีค้ำยัน 1 ชั้น vs แบบยื่น',
+    desc: 'เข็มพืดแบบยื่น (Cantilever) อาศัยระยะปักดินต้านล้วนๆ เหมาะกับงานขุดลึกไม่เกิน 2.5–3.5 ม. ส่วนงานขุดลึกกว่านั้นควรติดตั้งค้ำยันเหล็ก (Strut/Bracing) หรือสมอรั้งดิน (Tieback) คำนวณด้วยวิธี Free Earth Support',
+    rec: 'งานขุดลึก > 3.0–3.5 ม. ในดินอ่อนถึงปานกลาง แนะนำใช้ระบบมีค้ำยัน (Propped)',
+    std: 'USS Steel Sheet Piling Design Manual / Das'
+  },
+  sp_Hexc: {
+    title: 'ความลึกงานขุดดิน (Hexc)',
+    desc: 'ความลึกจากระดับผิวดินเดิมด้านหลังเข็มพืดถึงระดับก้นบ่อขุด',
+    rec: 'ตรวจสอบความลึกขุดสูงสุดตามขั้นตอนก่อสร้างจริง (รวมเผื่อขุดทรายรองพื้น)'
+  },
+  sp_zs: {
+    title: 'ระดับติดตั้งค้ำยัน / สมอรั้ง (zs)',
+    desc: 'ความลึกของแนวค้ำยัน (Wale & Strut) วัดจากระดับผิวดินปากบ่อลงมา',
+    rec: 'ทั่วไปติดตั้งที่ความลึก zs = 0.50–1.50 ม. จากผิวดินปากบ่อ'
+  },
+  sp_Dprov: {
+    title: 'ระยะปักเข็มพืดใต้ก้นบ่อขุด (Dprov)',
+    desc: 'ความลึกของปลายเข็มพืดที่ปักฝังลงใต้ระดับก้นบ่อขุด ความยาวเข็มพืดรวม L = Hexc + Dprov',
+    rec: 'ควรมีระยะฝังไม่น้อยกว่า 1.20–1.40 เท่าของระยะสมดุล Deq และมี FS โมเมนต์ต้านพาสซีฟ ≥ 1.50'
+  },
+  sp_soil: {
+    title: 'พารามิเตอร์ชั้นดิน (γ, γsat, φ, c)',
+    desc: 'คุณสมบัติชั้นดินสำหรับคำนวณแรงดันดินเชิงรุก (Ka) และเชิงรับ (Kp) ตามทฤษฎี Rankine',
+    rec: 'ตรวจสอบทั้งสภาวะระบายน้ำได้ (c\'-φ\') และดินเหนียวไม่ระบายน้ำตามสภาพดินหน้างาน'
+  },
+  sp_q: {
+    title: 'น้ำหนักบรรทุกจรข้างปากบ่อขุด (Surcharge, q)',
+    desc: 'น้ำหนักแผ่สม่ำเสมอจากรถแบ็คโฮ รถบรรทุก กองดิน หรืออาคารข้างเคียงบริเวณขอบบ่อขุด',
+    rec: 'งานขุดใกล้ถนนหรือมีเครื่องจักรทำงานข้างบ่อ แนะนำใช้ q ≥ 1.00–1.50 ตัน/ตร.ม.'
+  },
+  sp_water: {
+    title: 'ระดับน้ำใต้ดินหลังเข็มพืด (zw1) และในบ่อขุด (zw2)',
+    desc: 'zw1 วัดลึกจากผิวดินเดิมด้านหลังเข็มพืด ส่วน zw2 วัดลึกจากระดับก้นบ่อขุดลงไป (zw2 = 0 ม. หมายถึงสูบน้ำแห้งเสมอพื้นก้นบ่อขุด)',
+    rec: 'แรงดันน้ำมีผลต่อโมเมนต์และแรงค้ำยันสูงมาก ควรตรวจสอบระดับน้ำใต้ดินตามฤดูกาล'
+  },
+  sp_section: {
+    title: 'หน้าตัดเข็มพืดเหล็กรีดร้อน (Steel Sheet Pile)',
+    desc: 'โมดูลัสหน้าตัด Sx ต่อความกว้างกำแพง 1.00 เมตร ตามมาตรฐาน JIS A 5528 (FSP-II ถึง FSP-VL) หรือระบุค่า Sx เอง',
+    rec: 'งานขุดทั่วไปในไทยนิยมใช้ FSP-III (Sx = 1,340) และ FSP-IV (Sx = 2,270 ซม.³/ม.)'
+  },
+  sp_Fy: {
+    title: 'กำลังครากเข็มพืดเหล็ก (Fy) และหน่วยแรงดัดยอมให้ (Fb)',
+    desc: 'เกรดเข็มพืดมาตรฐาน JIS SY295 มี Fy ≈ 3,000 ksc (295 MPa) และ SY390 มี Fy ≈ 3,980 ksc โดยหน่วยแรงดัดยอมให้ Fb = 0.60Fy (ถาวร) หรือ 0.65Fy (งานชั่วคราว)',
+    rec: 'เข็มพืด SY295 ใช้ Fy = 3,000 ksc → Fb = 1,800 ksc'
+  },
+  proj: { title: 'ชื่อโครงการ', desc: 'ระบุชื่อโครงการสำหรับแสดงบนหัวกระดาษรายงาน PDF A4 (เว้นว่างได้)' },
+  by:   { title: 'ผู้คำนวณ', desc: 'ระบุชื่อวิศวกรผู้คำนวณ (หากเว้นว่าง ระบบจะพิมพ์เส้นประว่างไว้ให้ลงนามมือ)' },
+  lic:  { title: 'เลขใบอนุญาต กว.', desc: 'ระบุเลขทะเบียนใบอนุญาตประกอบวิชาชีพวิศวกรรมควบคุมของผู้คำนวณ (เว้นว่างได้)' },
+  date: { title: 'วันที่คำนวณ', desc: 'วันที่จัดทำรายการคำนวณสำหรับแสดงในรายงาน PDF A4' }
+};
+
+/* ---------------- SVG Renderers for Mode 1 (Cantilever RC Wall) ---------------- */
+function buildRcCrossSVG(res, isPrint){
+  const s = res.state;
+  const cInk  = isPrint ? '#111827' : 'var(--ink)';
+  const cMute = isPrint ? '#4b5563' : 'var(--mute)';
+  const cConc = isPrint ? '#cbd5e1' : 'rgba(148,163,184,0.42)';
+  const cConcS= isPrint ? '#334155' : '#475569';
+  const cSoil = isPrint ? 'rgba(217,119,6,0.10)' : 'rgba(245,158,11,0.16)';
+
+  const maxSpan = Math.max(res.Hv + s.dKey, res.B * 1.15, 2.5);
+  const sc = 152 / maxSpan;
+  const xToe = 66;
+  const yBaseBot = 196;
+
+  const pxB = res.B * sc;
+  const pxToe = s.bToe * sc;
+  const pxTbot = s.tBot * sc;
+  const pxTtop = s.tTop * sc;
+  const pxTbase = Math.max(10, s.tBase * sc);
+  const pxHstem = Math.max(30, res.Hstem * sc);
+  const pxKey = s.dKey > 0 ? Math.max(10, s.dKey * sc) : 0;
+
+  const xStemF = xToe + pxToe;
+  const xStemB = xStemF + pxTbot;
+  const xStemTopF = xStemB - pxTtop;
+  const xHeelEnd = xToe + pxB;
+  const yBaseTop = yBaseBot - pxTbase;
+  const yStemTop = yBaseTop - pxHstem;
+  const yHeelGround = yStemTop - (res.Hv - s.H) * sc;
+  const yFrontGround = yBaseBot - Math.max(0, s.Df) * sc;
+
+  let wallPts = [
+    xToe + ',' + yBaseBot,
+    xToe + ',' + yBaseTop,
+    xStemF + ',' + yBaseTop,
+    xStemTopF + ',' + yStemTop,
+    xStemB + ',' + yStemTop,
+    xStemB + ',' + yBaseTop,
+    xHeelEnd + ',' + yBaseTop,
+    xHeelEnd + ',' + yBaseBot
+  ];
+  if (pxKey > 0){
+    wallPts.push(
+      xStemB + ',' + yBaseBot,
+      xStemB + ',' + (yBaseBot + pxKey),
+      xStemF + ',' + (yBaseBot + pxKey),
+      xStemF + ',' + yBaseBot
+    );
+  }
+
+  let svg = '<svg viewBox="0 0 360 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="รูปตัดกำแพงกันดิน คสล. แบบยื่น">';
+
+  /* Backfill soil polygon */
+  svg += '<polygon points="' + xStemB.toFixed(1) + ',' + yStemTop.toFixed(1) + ' ' +
+    (xHeelEnd + 36).toFixed(1) + ',' + (yHeelGround - 36 * Math.tan((s.beta * Math.PI) / 180)).toFixed(1) + ' ' +
+    (xHeelEnd + 36).toFixed(1) + ',' + yBaseTop.toFixed(1) + ' ' +
+    xStemB.toFixed(1) + ',' + yBaseTop.toFixed(1) + '" fill="' + cSoil + '"/>';
+  svg += '<line x1="' + xStemB.toFixed(1) + '" y1="' + yStemTop.toFixed(1) + '" x2="' + (xHeelEnd + 36).toFixed(1) + '" y2="' + (yHeelGround - 36 * Math.tan((s.beta * Math.PI) / 180)).toFixed(1) + '" stroke="#b45309" stroke-width="1.6"/>';
+
+  /* Front ground line */
+  if (s.Df > 0){
+    svg += '<rect x="24" y="' + yFrontGround.toFixed(1) + '" width="' + (xStemF - 24).toFixed(1) + '" height="' + Math.max(0, yBaseTop - yFrontGround).toFixed(1) + '" fill="' + cSoil + '"/>';
+    svg += '<line x1="24" y1="' + yFrontGround.toFixed(1) + '" x2="' + xStemF.toFixed(1) + '" y2="' + yFrontGround.toFixed(1) + '" stroke="#b45309" stroke-width="1.5"/>';
+  }
+
+  /* Groundwater line behind wall */
+  if (res.hwEff > 0){
+    const yWl = yBaseBot - res.hwEff * sc;
+    svg += '<line x1="' + xStemB.toFixed(1) + '" y1="' + yWl.toFixed(1) + '" x2="' + (xHeelEnd + 34).toFixed(1) + '" y2="' + yWl.toFixed(1) + '" stroke="#0284c7" stroke-width="1.5" stroke-dasharray="4 3"/>';
+    svg += '<text x="' + (xHeelEnd + 32).toFixed(1) + '" y="' + (yWl - 4).toFixed(1) + '" text-anchor="end" font-size="9.5" font-weight="700" fill="#0284c7">WL hw=' + fmt(res.hwEff, 2) + 'ม.</text>';
+  }
+
+  /* Concrete wall polygon */
+  svg += '<polygon points="' + wallPts.join(' ') + '" fill="' + cConc + '" stroke="' + cConcS + '" stroke-width="2"/>';
+
+  /* Schematic Rebars (Red dashed/solid lines: Stem back, Toe bottom, Heel top) */
+  svg += '<line x1="' + (xStemB - 4).toFixed(1) + '" y1="' + (yStemTop + 6).toFixed(1) + '" x2="' + (xStemB - 4).toFixed(1) + '" y2="' + (yBaseBot - 4).toFixed(1) + '" stroke="#dc2626" stroke-width="1.8"/>';
+  svg += '<line x1="' + (xToe + 5).toFixed(1) + '" y1="' + (yBaseBot - 4).toFixed(1) + '" x2="' + (xStemB + 12).toFixed(1) + '" y2="' + (yBaseBot - 4).toFixed(1) + '" stroke="#0066d6" stroke-width="1.8"/>';
+  svg += '<line x1="' + (xStemF - 8).toFixed(1) + '" y1="' + (yBaseTop + 4).toFixed(1) + '" x2="' + (xHeelEnd - 5).toFixed(1) + '" y2="' + (yBaseTop + 4).toFixed(1) + '" stroke="#059669" stroke-width="1.8"/>';
+
+  /* Virtual vertical plane dashed line */
+  svg += '<line x1="' + xHeelEnd.toFixed(1) + '" y1="' + yHeelGround.toFixed(1) + '" x2="' + xHeelEnd.toFixed(1) + '" y2="' + yBaseBot.toFixed(1) + '" stroke="#6366f1" stroke-width="1.2" stroke-dasharray="3 3"/>';
+
+  /* Dimensions */
+  svg += '<line x1="' + xToe.toFixed(1) + '" y1="226" x2="' + xHeelEnd.toFixed(1) + '" y2="226" stroke="' + cInk + '" stroke-width="1.2"/>';
+  svg += '<text x="' + ((xToe + xHeelEnd) / 2).toFixed(1) + '" y="241" text-anchor="middle" font-size="11" font-weight="700" fill="' + cInk + '">B = ' + fmt(res.B, 2) + ' ม. (Toe ' + fmt(s.bToe, 2) + ' + ' + fmt(s.tBot, 2) + ' + Heel ' + fmt(s.bHeel, 2) + ')</text>';
+
+  svg += '<line x1="56" y1="' + yStemTop.toFixed(1) + '" x2="56" y2="' + yBaseBot.toFixed(1) + '" stroke="' + cInk + '" stroke-width="1.2"/>';
+  svg += '<text x="52" y="' + ((yStemTop + yBaseBot) / 2).toFixed(1) + '" text-anchor="end" font-size="10" font-weight="700" fill="' + cInk + '">H=' + fmt(s.H, 2) + 'ม.</text>';
+
+  svg += '<text x="180" y="18" text-anchor="middle" font-size="11.5" font-weight="700" fill="' + cInk + '">กำแพงกันดิน คสล. สูง ' + fmt(s.H, 2) + ' ม. · ฐานกว้าง ' + fmt(res.B, 2) + ' ม.</text>';
+  svg += '<text x="' + (xHeelEnd + 4).toFixed(1) + '" y="' + (yStemTop - 6).toFixed(1) + '" text-anchor="middle" font-size="10" fill="' + cMute + '">q = ' + fmt(s.q, 2) + ' ตัน/ม.²</text>';
+  svg += '</svg>';
+  return svg;
+}
+
+function buildRcPressureSVG(res, isPrint){
+  const s = res.state;
+  const cInk  = isPrint ? '#111827' : 'var(--ink)';
+  const cMute = isPrint ? '#4b5563' : 'var(--mute)';
+  const cAxis = isPrint ? '#475569' : 'var(--mute)';
+
+  /* Left half: Lateral Active Pressure Diagram; Bottom: Bearing Trapezoid */
+  const yTop = 30, yBot = 152;
+  const xWall = 205;
+  const pScale = 95 / Math.max(1.0, res.pBotTotal);
+  const wTop = res.pTopActive * pScale;
+  const wBot = res.pBotTotal * pScale;
+
+  /* Bearing trapezoid under [xL..xR] */
+  const xBL = 44, xBR = 205;
+  const qRef = Math.max(s.qa, res.qMax, 1);
+  const qScale = 52 / qRef;
+  const hQmax = Math.min(62, res.qMax * qScale);
+  const hQmin = Math.min(62, Math.max(0, res.qMin) * qScale);
+  const hQa   = Math.min(62, s.qa * qScale);
+  const yB0 = 176;
+  const cBear = res.bearOk ? 'rgba(16,185,129,0.28)' : 'rgba(239,68,68,0.28)';
+  const cBearS= res.bearOk ? '#059669' : '#dc2626';
+
+  let svg = '<svg viewBox="0 0 380 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="แผนภาพแรงดันดินและหน่วยแรงกดใต้ฐานราก">';
+
+  /* Virtual vertical plane & active pressure polygon */
+  svg += '<line x1="' + xWall + '" y1="' + yTop + '" x2="' + xWall + '" y2="' + yBot + '" stroke="' + cAxis + '" stroke-width="2"/>';
+  svg += '<polygon points="' + xWall + ',' + yTop + ' ' + (xWall + wTop).toFixed(1) + ',' + yTop + ' ' + (xWall + wBot).toFixed(1) + ',' + yBot + ' ' + xWall + ',' + yBot + '" fill="rgba(239,68,68,0.20)" stroke="#dc2626" stroke-width="1.8"/>';
+
+  /* Resultant Hd arrow */
+  const yHd = yBot - (res.MO / Math.max(0.01, res.Hd)) / Math.max(0.5, res.Hv) * (yBot - yTop);
+  const yHdClamped = Math.max(yTop + 16, Math.min(yBot - 12, yHd));
+  svg += '<line x1="' + (xWall + wBot * 0.78 + 26).toFixed(1) + '" y1="' + yHdClamped.toFixed(1) + '" x2="' + (xWall + 4) + '" y2="' + yHdClamped.toFixed(1) + '" stroke="#dc2626" stroke-width="2.2"/>';
+  svg += '<polygon points="' + (xWall + 3) + ',' + yHdClamped.toFixed(1) + ' ' + (xWall + 11) + ',' + (yHdClamped - 4).toFixed(1) + ' ' + (xWall + 11) + ',' + (yHdClamped + 4).toFixed(1) + '" fill="#dc2626"/>';
+  svg += '<text x="' + (xWall + wTop + 6).toFixed(1) + '" y="' + (yTop + 10) + '" font-size="10" fill="' + cMute + '">' + fmt(res.pTopActive, 2) + ' ต./ม.²</text>';
+  svg += '<text x="' + (xWall + wBot + 6).toFixed(1) + '" y="' + (yBot - 2) + '" font-size="10.5" font-weight="700" fill="#dc2626">' + fmt(res.pBotTotal, 2) + ' ต./ม.²</text>';
+  svg += '<text x="' + (xWall + 14) + '" y="' + (yHdClamped - 7).toFixed(1) + '" font-size="11" font-weight="800" fill="#dc2626">Hd = ' + fmt(res.Hd, 2) + ' ตัน/ม.</text>';
+
+  /* Stabilizing ΣV arrow on left side of virtual wall */
+  const xRes = xBL + Math.max(0, Math.min(1, res.xR / Math.max(0.1, res.B))) * (xBR - xBL);
+  svg += '<line x1="' + xRes.toFixed(1) + '" y1="74" x2="' + xRes.toFixed(1) + '" y2="' + (yBot - 3) + '" stroke="#0066d6" stroke-width="2.2"/>';
+  svg += '<polygon points="' + xRes.toFixed(1) + ',' + yBot + ' ' + (xRes - 4).toFixed(1) + ',' + (yBot - 8) + ' ' + (xRes + 4).toFixed(1) + ',' + (yBot - 8) + '" fill="#0066d6"/>';
+  svg += '<text x="' + xRes.toFixed(1) + '" y="67" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0066d6">ΣV = ' + fmt(res.sumV, 2) + ' ตัน/ม.</text>';
+  svg += '<text x="' + xRes.toFixed(1) + '" y="54" text-anchor="middle" font-size="9.5" fill="' + cMute + '">e = ' + fmt(res.e, 3) + ' ม. (≤ ' + fmt(res.eLimit, 3) + ')</text>';
+
+  /* Base slab reference line + Bearing pressure diagram */
+  svg += '<line x1="' + xBL + '" y1="' + yB0 + '" x2="' + xBR + '" y2="' + yB0 + '" stroke="' + cAxis + '" stroke-width="2"/>';
+  svg += '<polygon points="' + xBL + ',' + yB0 + ' ' + xBL + ',' + (yB0 + hQmax).toFixed(1) + ' ' + xBR + ',' + (yB0 + hQmin).toFixed(1) + ' ' + xBR + ',' + yB0 + '" fill="' + cBear + '" stroke="' + cBearS + '" stroke-width="1.8"/>';
+  svg += '<line x1="' + (xBL - 6) + '" y1="' + (yB0 + hQa).toFixed(1) + '" x2="' + (xBR + 10) + '" y2="' + (yB0 + hQa).toFixed(1) + '" stroke="#d97706" stroke-width="1.3" stroke-dasharray="4 3"/>';
+
+  svg += '<text x="' + xBL + '" y="' + (yB0 + Math.max(hQmax, hQa) + 14).toFixed(1) + '" font-size="10.5" font-weight="700" fill="' + cBearS + '">qmax = ' + fmt(res.qMax, 2) + '</text>';
+  svg += '<text x="' + xBR + '" y="' + (yB0 + Math.max(hQmin, 10) + 14).toFixed(1) + '" text-anchor="end" font-size="10" fill="' + cMute + '">qmin = ' + fmt(res.qMin, 2) + '</text>';
+  svg += '<text x="' + (xBR + 14) + '" y="' + (yB0 + hQa + 4).toFixed(1) + '" font-size="10" font-weight="700" fill="#d97706">qa = ' + fmt(s.qa, 1) + ' ตัน/ม.²</text>';
+  svg += '<text x="190" y="18" text-anchor="middle" font-size="11.5" font-weight="700" fill="' + cInk + '">แรงดันดิน Ka=' + fmt(res.Ka, 3) + ' &amp; แรงดันใต้ฐานราก</text>';
+  svg += '</svg>';
+  return svg;
+}
+
+/* ---------------- SVG Renderers for Mode 2 (Sheet Pile Wall) ---------------- */
+function buildSpPressureSVG(res, isPrint){
+  const cInk  = isPrint ? '#111827' : 'var(--ink)';
+  const cMute = isPrint ? '#4b5563' : 'var(--mute)';
+  const cSoil = isPrint ? 'rgba(217,119,6,0.10)' : 'rgba(245,158,11,0.16)';
+
+  const yTop = 34, yBot = 224;
+  const Htot = Math.max(1, res.Lpile);
+  const mapY = function(z){ return yTop + (z / Htot) * (yBot - yTop); };
+  const xPile = 175;
+  const yExc = mapY(res.Hexc);
+
+  const maxP = Math.max(1, res.pActTip, res.pPassTip);
+  const pSc = 115 / maxP;
+
+  let actPts = [xPile + ',' + yTop];
+  let passPts = [xPile + ',' + yExc.toFixed(1)];
+  res.profile.forEach(function(pt){
+    const py = mapY(pt.z).toFixed(1);
+    actPts.push((xPile + pt.pAct * pSc).toFixed(1) + ',' + py);
+    if (pt.z >= res.Hexc - 1e-6){
+      passPts.push((xPile - pt.pPass * pSc).toFixed(1) + ',' + py);
+    }
+  });
+  actPts.push(xPile + ',' + yBot);
+  passPts.push(xPile + ',' + yBot);
+
+  let svg = '<svg viewBox="0 0 360 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="รูปตัดเข็มพืดกันดินและแผนภาพแรงดันดิน">';
+
+  /* Soil blocks left (below excavation) and right (full height) */
+  svg += '<rect x="28" y="' + yExc.toFixed(1) + '" width="' + (xPile - 28) + '" height="' + (yBot - yExc).toFixed(1) + '" fill="' + cSoil + '"/>';
+  svg += '<rect x="' + xPile + '" y="' + yTop + '" width="155" height="' + (yBot - yTop) + '" fill="' + cSoil + '"/>';
+  svg += '<line x1="28" y1="' + yExc.toFixed(1) + '" x2="' + xPile + '" y2="' + yExc.toFixed(1) + '" stroke="#b45309" stroke-width="1.6"/>';
+  svg += '<line x1="' + xPile + '" y1="' + yTop + '" x2="330" y2="' + yTop + '" stroke="#b45309" stroke-width="1.6"/>';
+
+  /* Pressure polygons */
+  svg += '<polygon points="' + actPts.join(' ') + '" fill="rgba(239,68,68,0.22)" stroke="#dc2626" stroke-width="1.6"/>';
+  svg += '<polygon points="' + passPts.join(' ') + '" fill="rgba(16,185,129,0.22)" stroke="#059669" stroke-width="1.6"/>';
+
+  /* Water levels */
+  if (res.zw1 <= res.Lpile){
+    const yW1 = mapY(res.zw1);
+    svg += '<line x1="' + xPile + '" y1="' + yW1.toFixed(1) + '" x2="330" y2="' + yW1.toFixed(1) + '" stroke="#0284c7" stroke-width="1.3" stroke-dasharray="4 3"/>';
+    svg += '<text x="328" y="' + (yW1 - 3).toFixed(1) + '" text-anchor="end" font-size="9.5" font-weight="700" fill="#0284c7">WL1 (' + fmt(res.zw1, 1) + 'ม.)</text>';
+  }
+
+  /* Equilibrium depth Deq marker */
+  if (res.eqFound && res.Deq <= res.Dprov * 1.4){
+    const yEq = Math.min(242, mapY(res.Hexc + res.Deq));
+    svg += '<line x1="42" y1="' + yEq.toFixed(1) + '" x2="310" y2="' + yEq.toFixed(1) + '" stroke="#6366f1" stroke-width="1.2" stroke-dasharray="3 3"/>';
+    svg += '<text x="44" y="' + (yEq - 3).toFixed(1) + '" font-size="9.5" font-weight="700" fill="#6366f1">Deq=' + fmt(res.Deq, 2) + 'ม.</text>';
+  }
+
+  /* Sheet pile vertical line */
+  svg += '<line x1="' + xPile + '" y1="' + (yTop - 6) + '" x2="' + xPile + '" y2="' + yBot + '" stroke="#1e293b" stroke-width="3.6"/>';
+
+  /* Strut arrow if propped */
+  if (res.isProp){
+    const yS = mapY(res.zs);
+    svg += '<line x1="92" y1="' + yS.toFixed(1) + '" x2="' + (xPile - 4) + '" y2="' + yS.toFixed(1) + '" stroke="#0066d6" stroke-width="2.6"/>';
+    svg += '<polygon points="' + (xPile - 3) + ',' + yS.toFixed(1) + ' ' + (xPile - 11) + ',' + (yS - 4.5).toFixed(1) + ' ' + (xPile - 11) + ',' + (yS + 4.5).toFixed(1) + '" fill="#0066d6"/>';
+    svg += '<text x="88" y="' + (yS + 4).toFixed(1) + '" text-anchor="end" font-size="10.5" font-weight="800" fill="#0066d6">Rs=' + fmt(res.Rs, 2) + ' ต./ม.</text>';
+  }
+
+  /* Labels */
+  svg += '<text x="32" y="' + ((yTop + yExc) / 2).toFixed(1) + '" font-size="10.5" font-weight="700" fill="' + cInk + '">ขุด ' + fmt(res.Hexc, 2) + ' ม.</text>';
+  svg += '<text x="32" y="' + (yExc + 14).toFixed(1) + '" font-size="10" fill="' + cMute + '">ฝัง D=' + fmt(res.Dprov, 2) + ' ม.</text>';
+  svg += '<text x="180" y="18" text-anchor="middle" font-size="11.5" font-weight="700" fill="' + cInk + '">เข็มพืด ' + esc(res.sectionName) + ' ยาวรวม ' + fmt(res.Lpile, 2) + ' ม.</text>';
+  svg += '<text x="180" y="242" text-anchor="middle" font-size="10" fill="' + cMute + '">แดง: แรงดันดินรุก+น้ำ (Ka=' + fmt(res.Ka, 3) + ') · เขียว: แรงดันดินต้าน (Kp=' + fmt(res.Kp, 2) + ')</text>';
+  svg += '</svg>';
+  return svg;
+}
+
+function buildSpMomentSVG(res, isPrint){
+  const cInk  = isPrint ? '#111827' : 'var(--ink)';
+  const cMute = isPrint ? '#4b5563' : 'var(--mute)';
+  const cGrid = isPrint ? '#e2e8f0' : 'var(--line-soft)';
+  const cAxis = isPrint ? '#475569' : 'var(--mute)';
+
+  const yTop = 34, yBot = 220;
+  const xZero = 175;
+  const Htot = Math.max(1, res.Lpile);
+  const mapY = function(z){ return yTop + (z / Htot) * (yBot - yTop); };
+  const mRef = Math.max(0.5, res.Mmax);
+  const mSc = 128 / mRef;
+
+  let mPts = [xZero + ',' + yTop];
+  res.profile.forEach(function(pt){
+    mPts.push((xZero + pt.M * mSc).toFixed(1) + ',' + mapY(pt.z).toFixed(1));
+  });
+  mPts.push(xZero + ',' + yBot);
+
+  const yExc = mapY(res.Hexc);
+  const yMax = mapY(res.zMaxM);
+  const ptMax = res.profile.reduce(function(best, cur){
+    return Math.abs(cur.M) > Math.abs(best.M) ? cur : best;
+  }, res.profile[0]);
+  const xPeak = xZero + ptMax.M * mSc;
+  const cMom = res.stressOk ? '#0066d6' : '#dc2626';
+  const cMomFill = res.stressOk ? 'rgba(0,102,214,0.18)' : 'rgba(220,38,38,0.20)';
+
+  let svg = '<svg viewBox="0 0 380 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="แผนภาพโมเมนต์ดัดในเข็มพืด M(z)">';
+
+  /* Depth grid lines */
+  const zStep = Htot > 12 ? 3 : (Htot > 6 ? 2 : 1);
+  for (let zv = 0; zv <= Htot + 0.01; zv += zStep){
+    const py = mapY(zv).toFixed(1);
+    svg += '<line x1="48" y1="' + py + '" x2="345" y2="' + py + '" stroke="' + cGrid + '" stroke-width="1"/>';
+    svg += '<text x="42" y="' + (Number(py) + 3.5).toFixed(1) + '" text-anchor="end" font-size="9.5" fill="' + cMute + '">' + fmt(zv, 0) + 'ม.</text>';
+  }
+
+  /* Excavation level line */
+  svg += '<line x1="48" y1="' + yExc.toFixed(1) + '" x2="345" y2="' + yExc.toFixed(1) + '" stroke="#b45309" stroke-width="1.2" stroke-dasharray="4 3"/>';
+  svg += '<text x="344" y="' + (yExc - 3).toFixed(1) + '" text-anchor="end" font-size="9.5" fill="#b45309">ก้นบ่อ ' + fmt(res.Hexc, 2) + 'ม.</text>';
+
+  /* Zero moment vertical axis & M(z) curve */
+  svg += '<polygon points="' + mPts.join(' ') + '" fill="' + cMomFill + '" stroke="' + cMom + '" stroke-width="2.2"/>';
+  svg += '<line x1="' + xZero + '" y1="' + yTop + '" x2="' + xZero + '" y2="' + yBot + '" stroke="' + cAxis + '" stroke-width="1.6"/>';
+
+  /* Peak Mmax marker */
+  svg += '<line x1="' + xZero + '" y1="' + yMax.toFixed(1) + '" x2="' + xPeak.toFixed(1) + '" y2="' + yMax.toFixed(1) + '" stroke="#dc2626" stroke-width="1.4" stroke-dasharray="3 2"/>';
+  svg += '<circle cx="' + xPeak.toFixed(1) + '" cy="' + yMax.toFixed(1) + '" r="4.5" fill="#dc2626" stroke="#ffffff" stroke-width="1.5"/>';
+  const anc = xPeak >= xZero ? 'start' : 'end';
+  const dx = xPeak >= xZero ? 7 : -7;
+  svg += '<text x="' + Math.min(342, Math.max(52, xPeak + dx)).toFixed(1) + '" y="' + (yMax - 6).toFixed(1) + '" text-anchor="' + anc + '" font-size="10.5" font-weight="800" fill="#dc2626">Mmax = ' + fmt(res.Mmax, 2) + ' ต.-ม./ม.</text>';
+  svg += '<text x="' + Math.min(342, Math.max(52, xPeak + dx)).toFixed(1) + '" y="' + (yMax + 8).toFixed(1) + '" text-anchor="' + anc + '" font-size="9.5" fill="' + cMute + '">(ที่ความลึก z = ' + fmt(res.zMaxM, 2) + ' ม.)</text>';
+
+  svg += '<text x="195" y="18" text-anchor="middle" font-size="11.5" font-weight="700" fill="' + cInk + '">แผนภาพโมเมนต์ดัด M(z) · fb = ' + fmt(res.fb, 0) + ' / ' + fmt(res.Fb, 0) + ' ksc</text>';
+  svg += '<text x="195" y="241" text-anchor="middle" font-size="10" fill="' + cMute + '">โมเมนต์สูงสุดเกิดที่จุดแรงเฉือนเป็นศูนย์ (V = 0 ที่ z ≈ ' + fmt(res.zZeroShear, 2) + ' ม.)</text>';
+  svg += '</svg>';
+  return svg;
+}
+
+/* ---------------- Checklist Builders ---------------- */
+function buildRcSec3Items(res){
+  const s = res.state;
+  return [
+    CK.makeCheckItem(
+      '3.1', 'สัมประสิทธิ์แรงดันดิน Rankine (Ka และ Kp)',
+      'Ka = ' + fmt(res.Ka, 4) + ' · Kp = ' + fmt(res.Kp, 3), '–', 'info', 'φ1=' + s.phi1 + '°, β=' + s.beta + '°',
+      s.beta > 0 ? 'Ka = cosβ·(cosβ − √(cos²β−cos²φ1)) / (cosβ + √(cos²β−cos²φ1))' : 'Ka = (1 − sinφ1)/(1 + sinφ1) ,  Kp = (1 + sinφ2)/(1 − sinφ2)',
+      'Ka = ' + fmt(res.Ka, 4) + ', Kp = ' + fmt(res.Kp, 3) + ' (ความสูงระนาบเสมือน Hv = ' + fmt(res.Hv, 2) + ' ม.)',
+      'Rankine Earth Pressure Theory', 'rc3_ka'
+    ),
+    CK.makeCheckItem(
+      '3.2', 'แรงผลักแนวราบรวม (Hd) และโมเมนต์พลิกคว่ำรอบปลาย Toe (MO)',
+      'Hd = ' + fmt(res.Hd, 2) + ' ต./ม. · MO = ' + fmt(res.MO, 2), 'ตัน-ม./ม.', 'info', res.Pw > 0 ? ('รวมแรงน้ำ ' + fmt(res.Pw, 2) + ' ต./ม.') : 'ไม่มีน้ำขังหลังกำแพง',
+      'Hd = Pah + Pw ,  MO = Σ(Fi · yi)',
+      'Pah = ' + fmt(res.Pah, 2) + ' + Pw = ' + fmt(res.Pw, 2) + ' → Hd = ' + fmt(res.Hd, 2) + ' ตัน/ม., MO = ' + fmt(res.MO, 2) + ' ตัน-ม./ม.',
+      'External Driving Loads', 'rc3_mo'
+    ),
+    CK.makeCheckItem(
+      '3.3', 'ตรวจสอบความปลอดภัยต้านการพลิกคว่ำ (FS_OT ≥ 2.00)',
+      fmt(res.FS_OT, 2), 'เท่า', res.otOk ? 'pass' : 'fail',
+      res.otOk ? '✓ ผ่าน (≥ 2.00)' : '✕ ต่ำกว่า 2.00',
+      'FS_OT = MR / MO ≥ 2.00   (ΣV = ' + fmt(res.sumV, 2) + ' ตัน/ม.)',
+      fmt(res.MR, 2) + ' / ' + fmt(res.MO, 2),
+      'เกณฑ์เสถียรภาพต้านการพลิกคว่ำ', 'rc3_ot'
+    ),
+    CK.makeCheckItem(
+      '3.4', 'ตรวจสอบความปลอดภัยต้านการเลื่อนไถล (FS_SL ≥ 1.50)',
+      fmt(res.FS_SL, 2), 'เท่า', res.slOk ? 'pass' : 'fail',
+      res.slOk ? '✓ ผ่าน (≥ 1.50)' : '✕ ต่ำกว่า 1.50',
+      'FS_SL = (ΣV·tan(2φ2/3) + (2c2/3)·B + Pp,eff) / Hd ≥ 1.50',
+      '(' + fmt(res.F_fric, 2) + ' + ' + fmt(res.F_adh, 2) + ' + ' + fmt(res.PpEff, 2) + ') / ' + fmt(res.Hd, 2),
+      'เกณฑ์เสถียรภาพต้านการเลื่อนไถล', 'rc3_sl'
+    ),
+    CK.makeCheckItem(
+      '3.5', 'ตรวจสอบระยะเยื้องศูนย์ของแรงลัพธ์ใต้ฐาน (e ≤ B / 6)',
+      fmt(res.e, 3), 'ม.', res.eccOk ? 'pass' : 'fail',
+      res.eccOk ? ('✓ อยู่ใน Middle Third (≤ ' + fmt(res.eLimit, 3) + ')') : ('✕ เกิน B/6 (' + fmt(res.eLimit, 3) + ' ม.)'),
+      'xR = (MR − MO) / ΣV ,  e = |B/2 − xR| ≤ B / 6',
+      'xR = ' + fmt(res.xR, 3) + ' ม. → e = |' + fmt(res.B / 2, 3) + ' − ' + fmt(res.xR, 3) + '|',
+      'Middle-Third Rule (ไม่เกิดแรงดึงใต้ฐาน)', 'rc3_ecc'
+    ),
+    CK.makeCheckItem(
+      '3.6', 'ตรวจสอบหน่วยแรงแบกทานของดินใต้ฐานราก (qmax ≤ qa)',
+      fmt(res.qMax, 2), 'ตัน/ม.²', res.bearOk ? 'pass' : 'fail',
+      res.bearOk ? ('✓ ผ่าน (≤ ' + fmt(s.qa, 1) + ')') : ('✕ เกิน qa (' + fmt(s.qa, 1) + ')'),
+      'qmax,min = (ΣV / B) · (1 ± 6e / B) ≤ qa',
+      'qmax = ' + fmt(res.qMax, 2) + ' ตัน/ม.², qmin = ' + fmt(res.qMin, 2) + ' ตัน/ม.² (qa = ' + fmt(s.qa, 2) + ')',
+      'Allowable Soil Bearing Check', 'rc3_bear'
+    )
+  ];
+}
+
+function buildRcSec4Items(res){
+  const st = res.rcStem, to = res.rcToe, he = res.rcHeel;
+  return [
+    CK.makeCheckItem(
+      '4.1', 'โคนผนังกำแพง (Stem Base) — โมเมนต์ดัดประลัย (' + st.barLabel + ')',
+      'Mu = ' + fmt(st.Mu, 2) + ' ≤ φMn = ' + fmt(st.phiMn, 2), 'ตัน-ม./ม.', st.flexOk ? 'pass' : 'fail',
+      st.flexOk ? ('✓ ผ่าน (' + fmt(st.flexRatio * 100, 0) + '%)') : (st.asMinOk ? '✕ เหล็กไม่พอรับดัด' : '✕ ต่ำกว่า As,min'),
+      'φMn = φ·As·fy·(d − a/2) ≥ Mu = 1.6·Mstem ,  As ≥ As,min',
+      'As = ' + fmt(st.As, 2) + ' ซม.²/ม. (As,min = ' + fmt(st.AsMin, 2) + '), d = ' + fmt(st.d_cm, 1) + ' ซม. → φMn = ' + fmt(st.phiMn, 2),
+      'ACI 318-25 Sec. 22.2 & 11.6', 'rc4_stem_m'
+    ),
+    CK.makeCheckItem(
+      '4.2', 'โคนผนังกำแพง (Stem Base) — แรงเฉือนทางเดียว (Vu ≤ φVc)',
+      'Vu = ' + fmt(st.Vu, 2) + ' ≤ φVc = ' + fmt(st.phiVc, 2), 'ตัน/ม.', st.shearOk ? 'pass' : 'fail',
+      st.shearOk ? ('✓ ผ่าน (' + fmt(st.shearRatio * 100, 0) + '%)') : '✕ ต้องเพิ่มความหนา tbot',
+      'φVc = 0.75 × 0.53·√f\'c · b · d / 1000 ≥ Vu',
+      '0.75 × 0.53 × √' + res.state.fc + ' × 100 × ' + fmt(st.d_cm, 1) + ' / 1000 = ' + fmt(st.phiVc, 2),
+      'ACI 318-25 Sec. 22.5.5.1', 'rc4_stem_v'
+    ),
+    CK.makeCheckItem(
+      '4.3', 'แผ่นฐานด้านหน้า (Toe Slab) — โมเมนต์ดัด & แรงเฉือน (' + to.barLabel + ')',
+      'Mu/φMn = ' + fmt(to.flexRatio, 2) + ' · Vu/φVc = ' + fmt(to.shearRatio, 2), 'เท่า', to.ok ? 'pass' : 'fail',
+      to.ok ? '✓ ผ่านดัดและเฉือน' : '✕ ไม่ผ่าน',
+      'Mu = ' + fmt(to.Mu, 2) + ' ≤ φMn = ' + fmt(to.phiMn, 2) + ' ต.-ม./ม. ,  Vu = ' + fmt(to.Vu, 2) + ' ≤ φVc = ' + fmt(to.phiVc, 2) + ' ต./ม.',
+      'As = ' + fmt(to.As, 2) + ' ซม.²/ม. (As,min = ' + fmt(to.AsMin, 2) + '), d = ' + fmt(to.d_cm, 1) + ' ซม.',
+      'ACI 318-25 Sec. 13.2.7 & 22.5', 'rc4_toe'
+    ),
+    CK.makeCheckItem(
+      '4.4', 'แผ่นฐานด้านหลัง (Heel Slab) — โมเมนต์ดัด & แรงเฉือน (' + he.barLabel + ')',
+      'Mu/φMn = ' + fmt(he.flexRatio, 2) + ' · Vu/φVc = ' + fmt(he.shearRatio, 2), 'เท่า', he.ok ? 'pass' : 'fail',
+      he.ok ? '✓ ผ่านดัดและเฉือน' : '✕ ไม่ผ่าน',
+      'Mu = ' + fmt(he.Mu, 2) + ' ≤ φMn = ' + fmt(he.phiMn, 2) + ' ต.-ม./ม. ,  Vu = ' + fmt(he.Vu, 2) + ' ≤ φVc = ' + fmt(he.phiVc, 2) + ' ต./ม.',
+      'As = ' + fmt(he.As, 2) + ' ซม.²/ม. (As,min = ' + fmt(he.AsMin, 2) + '), d = ' + fmt(he.d_cm, 1) + ' ซม.',
+      'ACI 318-25 Sec. 13.2.7 & 22.5', 'rc4_heel'
+    )
+  ];
+}
+
+function buildSpSec3Items(res){
+  const s = res.state;
+  const refPtTxt = res.isProp ? ('จุดค้ำยัน zs = ' + fmt(res.zs, 2) + ' ม.') : ('ปลายเข็มพืด z = ' + fmt(res.Lpile, 2) + ' ม.');
+  const deqValTxt = res.eqFound ? fmt(res.Deq, 2) : '> 40.0';
+
+  return [
+    CK.makeCheckItem(
+      '3.1', 'สัมประสิทธิ์แรงดันดิน Rankine (Ka และ Kp)',
+      'Ka = ' + fmt(res.Ka, 4) + ' · Kp = ' + fmt(res.Kp, 3), '–', 'info', 'φ=' + s.spPhi + '°, c=' + fmt(s.spC, 2) + ' ต./ม.²',
+      'Ka = tan²(45° − φ/2) ,  Kp = tan²(45° + φ/2)',
+      'pa(z) = max(0, Ka·σ\'v − 2c√Ka) ,  pp(z) = Kp·σ\'v + 2c√Kp',
+      'Rankine Earth Pressure Theory', 'sp3_ka'
+    ),
+    CK.makeCheckItem(
+      '3.2', 'สมดุลโมเมนต์แรงดันดินรุก (Mact) และแรงดันดินต้าน (Mpass) รอบ' + refPtTxt,
+      'Mpass = ' + fmt(res.Mpass, 2) + ' / Mact = ' + fmt(res.Mact, 2), 'ตัน-ม./ม.', 'info', 'ที่ Dprov = ' + fmt(res.Dprov, 2) + ' ม.',
+      'Mact = ∫(pa + u1)·arm dz ,  Mpass = ∫(pp + u2)·arm dz',
+      'Fact = ' + fmt(res.Fact, 2) + ' ต./ม., Fpass = ' + fmt(res.Fpass, 2) + ' ต./ม.',
+      res.isProp ? 'Free Earth Support Method' : 'Cantilever Sheet Pile Equilibrium', 'sp3_mom'
+    ),
+    CK.makeCheckItem(
+      '3.3', 'อัตราส่วนปลอดภัยโมเมนต์ดินต้านพาสซีฟ (FS_passive ≥ 1.50)',
+      fmt(res.FS_passive, 2), 'เท่า', res.fsPassOk ? 'pass' : 'fail',
+      res.fsPassOk ? '✓ ผ่าน (≥ 1.50)' : '✕ ต่ำกว่า 1.50 (เพิ่ม Dprov)',
+      'FS_passive = Mpass(Dprov) / Mact(Dprov) ≥ 1.50',
+      fmt(res.Mpass, 2) + ' / ' + fmt(res.Mact, 2),
+      'USS Steel Sheet Piling Design Manual', 'sp3_fs'
+    ),
+    CK.makeCheckItem(
+      '3.4', 'ตรวจสอบระยะปักเข็มพืดเทียบกับระยะสมดุล (Dprov / Deq ≥ 1.20)',
+      res.eqFound ? (fmt(res.embedRatio, 2) + ' เท่า (Deq = ' + deqValTxt + ' ม.)') : 'ไม่พบสมดุล', '–', res.embedOk ? 'pass' : 'fail',
+      res.embedOk ? ('✓ ผ่าน (Dprov ≥ ' + fmt(res.Dreq12, 2) + ' ม.)') : '✕ ระยะฝังสั้นเกินไป',
+      'หาค่า Deq ที่ทำให้ Mpass(Deq) = Mact(Deq) แล้วตรวจ Dprov ≥ 1.20·Deq',
+      res.eqFound ? ('Dprov = ' + fmt(res.Dprov, 2) + ' / Deq = ' + fmt(res.Deq, 2)) : 'ชั้นดินอ่อนเกินกว่าจะต้านได้โดยไม่มีค้ำยันเพิ่ม',
+      'Penetration Depth Safety Check (20%–40% Rule)', 'sp3_deq'
+    )
+  ];
+}
+
+function buildSpSec4Items(res){
+  const items = [];
+  if (res.isProp){
+    items.push(CK.makeCheckItem(
+      '4.1', 'แรงปฏิกิริยาในค้ำยัน / สมอรั้ง (Strut / Anchor Force, Rs)',
+      fmt(res.Rs, 2), 'ตัน/ม.', 'info', 'ที่ความลึก zs = ' + fmt(res.zs, 2) + ' ม.',
+      'Rs = ∫(pa + u1) dz − f_mob · ∫(pp + u2) dz   (ต่อความยาวกำแพง 1.00 ม.)',
+      fmt(res.Fact, 2) + ' − ' + fmt(res.Fact - res.Rs, 2) + ' = ' + fmt(res.Rs, 2) + ' ตัน/ม. (นำไปออกแบบ Wale & Strut)',
+      'Free Earth Support Strut Reaction', 'sp4_rs'
+    ));
+  } else {
+    items.push(CK.makeCheckItem(
+      '4.1', 'แรงต้านกลับที่ปลายเข็มพืดแบบยื่น (Equivalent Toe Reaction)',
+      fmt(Math.abs(res.Rtoe), 2), 'ตัน/ม.', 'info', 'แบบยื่นไม่มีค้ำยัน',
+      'Rtoe = ∫(pa + u1) dz − f_mob · ∫(pp + u2) dz',
+      'สมดุลแรงเฉือนที่ปลายล่างของเข็มพืดแบบยื่น (Simplified Blum Method)',
+      'Cantilever Sheet Pile Mechanics', 'sp4_rs'
+    ));
+  }
+
+  items.push(CK.makeCheckItem(
+    '4.2', 'ตำแหน่งแรงเฉือนเป็นศูนย์ (z_V=0) และโมเมนต์ดัดสูงสุด (Mmax)',
+    fmt(res.Mmax, 2), 'ตัน-ม./ม.', 'info', 'ที่ความลึก z = ' + fmt(res.zMaxM, 2) + ' ม.',
+    'Mmax = max |M(z)| ณ ตำแหน่งที่แรงเฉือน V(z) = 0',
+    'เกิดที่ความลึก z = ' + fmt(res.zMaxM, 2) + ' ม. จากระดับปากบ่อ',
+    'Bending Moment Diagram Analysis', 'sp4_mmax'
+  ));
+
+  items.push(CK.makeCheckItem(
+    '4.3', 'ตรวจสอบหน่วยแรงดัดในเข็มพืดเหล็ก ' + res.sectionName + ' (fb ≤ Fb)',
+    fmt(res.fb, 0) + ' ≤ ' + fmt(res.Fb, 0), 'ksc', res.stressOk ? 'pass' : 'fail',
+    res.stressOk ? ('✓ ผ่าน (' + fmt(res.stressRatio * 100, 1) + '%)') : ('✕ เกิน Fb (' + fmt(res.stressRatio * 100, 1) + '%)'),
+    'fb = (Mmax × 100,000) / Sx ≤ Fb = ' + fmt(res.state.spFbFactor, 2) + '·Fy',
+    '(' + fmt(res.Mmax, 2) + ' × 100,000) / ' + fmt(res.Sx, 0) + ' = ' + fmt(res.fb, 1) + ' ksc (Fb = ' + fmt(res.Fb, 0) + ' ksc)',
+    'ASD Steel Sheet Pile Design (JIS A 5528)', 'sp4_fb'
+  ));
+
+  return items;
+}
+
+function buildSummaryTableHTML(res){
+  if (res.wallMode === 'rc_wall'){
+    const rows = [
+      ['เสถียรภาพต้านการพลิกคว่ำ (FS_OT)', 'FS = ' + fmt(res.FS_OT, 2), '≥ 2.00', res.otOk],
+      ['เสถียรภาพต้านการเลื่อนไถล (FS_SL)', 'FS = ' + fmt(res.FS_SL, 2), '≥ 1.50', res.slOk],
+      ['ระยะเยื้องศูนย์ใต้ฐานราก (e)', 'e = ' + fmt(res.e, 3) + ' ม.', '≤ B/6 = ' + fmt(res.eLimit, 3) + ' ม.', res.eccOk],
+      ['หน่วยแรงดันดินใต้ฐานรากสูงสุด (qmax)', fmt(res.qMax, 2) + ' ตัน/ม.²', '≤ qa = ' + fmt(res.state.qa, 2) + ' ตัน/ม.²', res.bearOk],
+      ['กำลังดัดและเฉือน โคนผนัง (' + res.rcStem.barLabel + ')', 'Mu/φMn = ' + fmt(res.rcStem.flexRatio, 2) + ', Vu/φVc = ' + fmt(res.rcStem.shearRatio, 2), '≤ 1.00 & As ≥ As,min', res.rcStem.ok],
+      ['กำลังดัดและเฉือน ฐานหน้า Toe (' + res.rcToe.barLabel + ')', 'Mu/φMn = ' + fmt(res.rcToe.flexRatio, 2) + ', Vu/φVc = ' + fmt(res.rcToe.shearRatio, 2), '≤ 1.00 & As ≥ As,min', res.rcToe.ok],
+      ['กำลังดัดและเฉือน ฐานหลัง Heel (' + res.rcHeel.barLabel + ')', 'Mu/φMn = ' + fmt(res.rcHeel.flexRatio, 2) + ', Vu/φVc = ' + fmt(res.rcHeel.shearRatio, 2), '≤ 1.00 & As ≥ As,min', res.rcHeel.ok]
+    ];
+    let h = '<table class="sumtbl"><thead><tr><th class="l">รายการตรวจสอบ (กำแพงกันดิน คสล.)</th><th>ค่าที่คำนวณได้</th><th>เกณฑ์มาตรฐาน</th><th class="c">ผลตรวจ</th></tr></thead><tbody>';
+    rows.forEach(function(r){
+      h += '<tr><td class="l"><b>' + esc(r[0]) + '</b></td><td>' + esc(r[1]) + '</td><td>' + esc(r[2]) + '</td><td class="c">' +
+        (r[3] ? CK.badgeHTML('pass', '✓ ผ่าน') : CK.badgeHTML('fail', '✕ ไม่ผ่าน')) + '</td></tr>';
+    });
+    h += '</tbody></table>';
+    return h;
+  }
+
+  const rowsSp = [
+    ['อัตราส่วนปลอดภัยโมเมนต์ดินต้าน (FS_passive)', 'FS = ' + fmt(res.FS_passive, 2), '≥ 1.50', res.fsPassOk],
+    ['อัตราส่วนระยะฝังเข็มพืด (Dprov / Deq)', res.eqFound ? (fmt(res.embedRatio, 2) + ' เท่า (Deq=' + fmt(res.Deq, 2) + ' ม.)') : 'ไม่พบสมดุล', '≥ 1.20 เท่า', res.embedOk],
+    [res.isProp ? 'แรงดันในค้ำยัน / สมอรั้ง (Rs)' : 'โมเมนต์ดัดสูงสุดในเข็มพืด (Mmax)', res.isProp ? (fmt(res.Rs, 2) + ' ตัน/ม. (ที่ zs=' + fmt(res.zs, 2) + ' ม.)') : (fmt(res.Mmax, 2) + ' ตัน-ม./ม.'), 'ข้อมูลออกแบบค้ำยัน', true],
+    ['หน่วยแรงดัดในเข็มพืด ' + res.sectionName + ' (Sx=' + fmt(res.Sx, 0) + ' ซม.³/ม.)', 'fb = ' + fmt(res.fb, 0) + ' ksc (' + fmt(res.stressRatio * 100, 1) + '%)', '≤ Fb = ' + fmt(res.Fb, 0) + ' ksc', res.stressOk]
+  ];
+  let hSp = '<table class="sumtbl"><thead><tr><th class="l">รายการตรวจสอบ (เข็มพืดกันดินงานขุด)</th><th>ค่าที่คำนวณได้</th><th>เกณฑ์มาตรฐาน</th><th class="c">ผลตรวจ</th></tr></thead><tbody>';
+  rowsSp.forEach(function(r){
+    hSp += '<tr><td class="l"><b>' + esc(r[0]) + '</b></td><td>' + esc(r[1]) + '</td><td>' + esc(r[2]) + '</td><td class="c">' +
+      (r[3] ? CK.badgeHTML('pass', '✓ ผ่าน') : CK.badgeHTML('fail', '✕ ไม่ผ่าน')) + '</td></tr>';
+  });
+  hSp += '</tbody></table>';
+  return hSp;
+}
+
+function buildVerdictBlock(res){
+  if (res.wallMode === 'rc_wall'){
+    const sub = 'กำแพงสูง H = ' + fmt(res.state.H, 2) + ' ม., ฐานกว้าง B = ' + fmt(res.B, 2) + ' ม. · FS_OT = ' +
+      fmt(res.FS_OT, 2) + ' · FS_SL = ' + fmt(res.FS_SL, 2) + ' · qmax = ' + fmt(res.qMax, 2) + '/' + fmt(res.state.qa, 1) + ' ตัน/ม.²';
+    if (res.overallStatus === 'fail'){
+      return CK.buildVerdictHTML('bad', '✕ กำแพงกันดิน คสล. ไม่ผ่านเกณฑ์ ' + res.nFail + ' หัวข้อ', sub);
+    }
+    return CK.buildVerdictHTML('ok', '✓ กำแพงกันดิน คสล. ผ่านเกณฑ์เสถียรภาพและกำลังวัสดุ ACI 318-25 ครบทุกข้อ', sub);
+  }
+
+  const subSp = 'ขุดลึก Hexc = ' + fmt(res.Hexc, 2) + ' ม., ฝัง Dprov = ' + fmt(res.Dprov, 2) + ' ม. (รวม ' + fmt(res.Lpile, 2) + ' ม.) · ' +
+    (res.isProp ? ('แรงค้ำยัน Rs = ' + fmt(res.Rs, 2) + ' ตัน/ม. · ') : 'แบบยื่น · ') +
+    'Mmax = ' + fmt(res.Mmax, 2) + ' ต.-ม./ม. · ' + res.sectionName + ' fb/Fb = ' + fmt(res.stressRatio, 2);
+  if (res.overallStatus === 'fail'){
+    return CK.buildVerdictHTML('bad', '✕ เข็มพืดกันดินไม่ผ่านเกณฑ์ ' + res.nFail + ' หัวข้อ', subSp);
+  }
+  return CK.buildVerdictHTML('ok', '✓ เข็มพืดกันดินผ่านเกณฑ์ระยะฝังและหน่วยแรงดัดครบทุกข้อ', subSp);
+}
+
+/* Strict Legal Rule: buildReportHTML NEVER includes developer's name or ภย.87843 */
+function buildReportHTML(rawState, meta, itemName){
+  const res = compute(rawState);
+  const isSp = (rawState && rawState.wallMode === 'sheet_pile');
+  const docTitle = isSp
+    ? 'รายการคำนวณออกแบบเข็มพืดกันดินงานขุด (Sheet Pile Wall)'
+    : 'รายการคำนวณออกแบบกำแพงกันดินคอนกรีตเสริมเหล็กแบบยื่น';
+  const docSub = isSp ? 'Rankine · Free Earth Support / Cantilever' : 'Rankine Theory · ACI 318-25 (USD)';
+  const docStd = isSp ? 'USS Steel Sheet Piling Manual / JIS A 5528' : 'ACI 318-25 & Rankine Earth Pressure';
+
+  if (!res.ok){
+    return CK.buildPrintDocHeaderHTML({ title: docTitle, subtitle: docSub, standard: docStd, meta: meta, itemName: itemName }) +
+      '<div class="err-box"><h3>ข้อมูลไม่สมบูรณ์</h3><p>' + esc(res.errors.join(' · ')) + '</p></div>';
+  }
+
+  const s = res.state;
+  if (!isSp){
+    const itemsAll = buildRcSec3Items(res).concat(buildRcSec4Items(res));
+    return CK.buildPrintDocHeaderHTML({ title: docTitle, subtitle: docSub, standard: docStd, meta: meta, itemName: itemName }) +
+      '<div class="print-sec-title">1. ข้อมูลมิติกำแพงกันดิน ชั้นดิน และวัสดุ (คิดต่อความยาวกำแพง 1.00 ม.)</div>' +
+      '<table class="ptbl"><tbody>' +
+        '<tr><th style="width:23%">ความสูงรวม H / แผ่นฐาน</th><td style="width:27%">H = ' + fmt(s.H, 2) + ' ม. / tbase = ' + fmt(s.tBase, 2) + ' ม.</td><th style="width:23%">ความหนาผนัง ttop / tbot</th><td>' + fmt(s.tTop, 2) + ' / ' + fmt(s.tBot, 2) + ' ม.</td></tr>' +
+        '<tr><th>ความกว้างฐาน B</th><td>' + fmt(res.B, 2) + ' ม. (Toe ' + fmt(s.bToe, 2) + ' + Heel ' + fmt(s.bHeel, 2) + ')</td><th>ฝังหน้า Df / เดือย dkey</th><td>Df = ' + fmt(s.Df, 2) + ' ม. / dkey = ' + fmt(s.dKey, 2) + ' ม.</td></tr>' +
+        '<tr><th>ดินถมหลังกำแพง</th><td>γ1 = ' + fmt(s.gamma1, 2) + ' ต./ม.³, φ1 = ' + s.phi1 + '°, β = ' + s.beta + '°</td><th>น้ำหนักจร q / น้ำ hw</th><td>q = ' + fmt(s.q, 2) + ' ต./ม.² / hw = ' + fmt(s.hw, 2) + ' ม.</td></tr>' +
+        '<tr><th>ดินฐานราก &amp; qa</th><td>γ2 = ' + fmt(s.gamma2, 2) + ', φ2 = ' + s.phi2 + '°, c2 = ' + fmt(s.c2, 2) + ', qa = ' + fmt(s.qa, 1) + ' ต./ม.²</td><th>วัสดุ คสล.</th><td>f\'c = ' + s.fc + ' ksc, fy = ' + s.fy + ' ksc</td></tr>' +
+      '</tbody></table>' +
+
+      '<div class="print-sec-title">2. รูปตัดกำแพงกันดินและแผนภาพแรงดันดิน / แรงดันใต้ฐานราก</div>' +
+      '<div class="print-draw-grid">' +
+        '<div class="print-draw-cell"><h4>รูปตัดกำแพงกันดิน คสล.</h4>' + buildRcCrossSVG(res, true) + '</div>' +
+        '<div class="print-draw-cell"><h4>แผนภาพแรงดันดินและแรงแบกทาน</h4>' + buildRcPressureSVG(res, true) + '</div>' +
+      '</div>' +
+
+      '<div class="print-sec-title">3. รายการคำนวณตรวจสอบเสถียรภาพและออกแบบเหล็กเสริม (ACI 318-25)</div>' +
+      CK.buildPrintSingleTableHTML(itemsAll) +
+
+      '<div class="print-sec-title">4. ตารางสรุปผลการตรวจสอบ</div>' +
+      '<div class="sum-tbl-wrap">' + buildSummaryTableHTML(res) + '</div>' +
+      buildVerdictBlock(res) +
+      CK.buildPrintSignHTML(meta);
+  }
+
+  /* Sheet Pile A4 Report */
+  const itemsSp = buildSpSec3Items(res).concat(buildSpSec4Items(res));
+  return CK.buildPrintDocHeaderHTML({ title: docTitle, subtitle: docSub, standard: docStd, meta: meta, itemName: itemName }) +
+    '<div class="print-sec-title">1. ข้อมูลระบบเข็มพืดกันดิน ชั้นดิน และหน้าตัดเหล็ก (ต่อความยาว 1.00 ม.)</div>' +
+    '<table class="ptbl"><tbody>' +
+      '<tr><th style="width:24%">ระบบค้ำยัน</th><td style="width:26%">' + (res.isProp ? ('มีค้ำยัน 1 ชั้น ที่ zs = ' + fmt(res.zs, 2) + ' ม.') : 'แบบยื่นไม่มีค้ำยัน (Cantilever)') + '</td><th style="width:24%">ลึกขุด Hexc / ระยะฝัง Dprov</th><td>' + fmt(res.Hexc, 2) + ' ม. / ' + fmt(res.Dprov, 2) + ' ม. (รวม ' + fmt(res.Lpile, 2) + ' ม.)</td></tr>' +
+      '<tr><th>พารามิเตอร์ชั้นดิน</th><td>γ = ' + fmt(s.spGamma, 2) + ', γsat = ' + fmt(s.spGammaSat, 2) + ' ต./ม.³, φ = ' + s.spPhi + '°, c = ' + fmt(s.spC, 2) + ' ต./ม.²</td><th>น้ำหนักจร q &amp; ระดับน้ำ</th><td>q = ' + fmt(s.spQ, 2) + ' ต./ม.², zw1 = ' + fmt(s.spZw1, 2) + ' ม., zw2 = ' + fmt(s.spZw2, 2) + ' ม.</td></tr>' +
+      '<tr><th>หน้าตัดเข็มพืดเหล็ก</th><td>' + esc(res.sectionName) + ' (Sx = ' + fmt(res.Sx, 0) + ' ซม.³/ม.)</td><th>กำลังเหล็ก Fy / Fb</th><td>Fy = ' + fmt(res.Fy, 0) + ' ksc / Fb = ' + fmt(res.Fb, 0) + ' ksc</td></tr>' +
+    '</tbody></table>' +
+
+    '<div class="print-sec-title">2. รูปตัดเข็มพืด แผนภาพแรงดันดินสุทธิ และแผนภาพโมเมนต์ดัด M(z)</div>' +
+    '<div class="print-draw-grid">' +
+      '<div class="print-draw-cell"><h4>รูปตัดงานขุดและแรงดันดิน</h4>' + buildSpPressureSVG(res, true) + '</div>' +
+      '<div class="print-draw-cell"><h4>แผนภาพโมเมนต์ดัด M(z)</h4>' + buildSpMomentSVG(res, true) + '</div>' +
+    '</div>' +
+
+    '<div class="print-sec-title">3. รายการคำนวณสมดุลระยะฝัง แรงค้ำยัน และหน่วยแรงดัด</div>' +
+    CK.buildPrintSingleTableHTML(itemsSp) +
+
+    '<div class="print-sec-title">4. ตารางสรุปผลการตรวจสอบ</div>' +
+    '<div class="sum-tbl-wrap">' + buildSummaryTableHTML(res) + '</div>' +
+    buildVerdictBlock(res) +
+    CK.buildPrintSignHTML(meta);
+}
+
+/* ============================================================================
+   3. Interactive DOM Binding & Mode Switching
+   ============================================================================ */
+const expandedSec3 = new Set(['rc3_ot', 'rc3_sl', 'sp3_fs', 'sp3_deq']);
+const expandedSec4 = new Set(['rc4_stem_m', 'sp4_rs', 'sp4_fb']);
+
+let lastRes = null;
+
+const kit = CK.initTool({
+  toolId: 'retaining',
+  toolTitle: 'กำแพงกันดิน คสล. และเข็มพืดกันดินงานขุด',
+  itemLabel: 'กำแพง',
+  defaults: defaultState,
+  helpMap: HELP_MAP,
+  buildReportHTML: buildReportHTML,
+  onResetOrImport: function(){
+    syncInputsFromState();
+    recalculate();
+  },
+  openDrawingSheet: function(st, openSheet, trig){
+    const res = lastRes || compute(st);
+    if (!res.ok) return;
+    const html = res.wallMode === 'rc_wall'
+      ? ('<div class="draw-grid"><div class="draw-box"><h4>รูปตัดกำแพงกันดิน คสล.</h4><div class="svgbox">' + buildRcCrossSVG(res, false) + '</div></div>' +
+         '<div class="draw-box"><h4>แผนภาพแรงดันดินและแรงใต้ฐาน</h4><div class="chartbox">' + buildRcPressureSVG(res, false) + '</div></div></div>')
+      : ('<div class="draw-grid"><div class="draw-box"><h4>รูปตัดงานขุดและแรงดันดิน</h4><div class="svgbox">' + buildSpPressureSVG(res, false) + '</div></div>' +
+         '<div class="draw-box"><h4>แผนภาพโมเมนต์ดัด M(z)</h4><div class="chartbox">' + buildSpMomentSVG(res, false) + '</div></div></div>');
+    openSheet('แบบรูปตัดและแผนภาพแรงดันดิน', html, trig, true);
+  },
+  openSummarySheet: function(st, openSheet, trig){
+    const res = lastRes || compute(st);
+    if (!res.ok) return;
+    openSheet('สรุปผลการตรวจสอบทั้งหมด', buildVerdictBlock(res) + '<div class="sum-tbl-wrap" style="display:block">' + buildSummaryTableHTML(res) + '</div>', trig, true);
+  }
+});
+
+function getS(){ return kit.getState(); }
+
+function syncVisibility(){
+  const s = getS();
+  const isSp = s.wallMode === 'sheet_pile';
+  document.getElementById('btnModeRc').setAttribute('aria-pressed', isSp ? 'false' : 'true');
+  document.getElementById('btnModeSp').setAttribute('aria-pressed', isSp ? 'true' : 'false');
+  document.getElementById('panelInputsRc').style.display = isSp ? 'none' : '';
+  document.getElementById('panelInputsSp').style.display = isSp ? '' : 'none';
+
+  /* RC Passive buttons */
+  [0, 50, 100].forEach(function(pct){
+    const btn = document.getElementById('seg_pp_' + pct);
+    if (btn) btn.setAttribute('aria-pressed', Number(s.passivePct) === pct ? 'true' : 'false');
+  });
+
+  /* Sheet pile support & custom Sx */
+  const isProp = s.spSupport !== 'cantilever';
+  document.getElementById('seg_sp_propped').setAttribute('aria-pressed', isProp ? 'true' : 'false');
+  document.getElementById('seg_sp_cant').setAttribute('aria-pressed', isProp ? 'false' : 'true');
+  document.getElementById('row_sp_zs').classList.toggle('is-hidden', !isProp);
+  document.getElementById('row_sp_customSx').classList.toggle('is-hidden', s.spSection !== 'custom');
+
+  const is065 = Math.abs(Number(s.spFbFactor) - 0.65) < 0.01;
+  document.getElementById('seg_fb_060').setAttribute('aria-pressed', is065 ? 'false' : 'true');
+  document.getElementById('seg_fb_065').setAttribute('aria-pressed', is065 ? 'true' : 'false');
+}
+
+const NUM_BINDINGS = [
+  ['rc_H', 'H'], ['rc_tBase', 'tBase'], ['rc_tTop', 'tTop'], ['rc_tBot', 'tBot'],
+  ['rc_bToe', 'bToe'], ['rc_bHeel', 'bHeel'], ['rc_Df', 'Df'], ['rc_dKey', 'dKey'],
+  ['rc_gamma1', 'gamma1'], ['rc_phi1', 'phi1'], ['rc_beta', 'beta'], ['rc_q', 'q'], ['rc_hw', 'hw'],
+  ['rc_gamma2', 'gamma2'], ['rc_phi2', 'phi2'], ['rc_c2', 'c2'], ['rc_qa', 'qa'],
+  ['rc_fc', 'fc'], ['rc_stemSp', 'stemSp'], ['rc_toeSp', 'toeSp'], ['rc_heelSp', 'heelSp'],
+  ['sp_Hexc', 'spHexc'], ['sp_zs', 'spZs'], ['sp_Dprov', 'spDprov'],
+  ['sp_gamma', 'spGamma'], ['sp_gammaSat', 'spGammaSat'], ['sp_phi', 'spPhi'], ['sp_c', 'spC'],
+  ['sp_q', 'spQ'], ['sp_zw1', 'spZw1'], ['sp_zw2', 'spZw2'],
+  ['sp_customSx', 'spCustomSx'], ['sp_Fy', 'spFy']
+];
+
+const SEL_NUM_BINDINGS = [
+  ['rc_fy', 'fy'], ['rc_stemBar', 'stemBar'], ['rc_toeBar', 'toeBar'], ['rc_heelBar', 'heelBar']
+];
+
+function syncInputsFromState(){
+  const s = getS();
+  NUM_BINDINGS.forEach(function(p){
+    const el = document.getElementById(p[0]);
+    if (el) el.value = s[p[1]];
+  });
+  SEL_NUM_BINDINGS.forEach(function(p){
+    const el = document.getElementById(p[0]);
+    if (el) el.value = String(s[p[1]]);
+  });
+  document.getElementById('sp_section').value = s.spSection;
+  syncVisibility();
+}
+
+function recalculate(){
+  const s = getS();
+  document.getElementById('tagBaseWidth').textContent = 'B = ' + fmt(numOr(s.bToe, 0) + numOr(s.tBot, 0) + numOr(s.bHeel, 0), 2) + ' ม.';
+  document.getElementById('tagPileLen').textContent = 'ยาวรวม ' + fmt(numOr(s.spHexc, 0) + numOr(s.spDprov, 0), 2) + ' ม.';
+
+  const res = compute(s);
+  lastRes = res;
+
+  const errWrap = document.getElementById('errBoxWrap');
+  if (!res.ok){
+    errWrap.innerHTML = '<div class="err-box" role="alert"><h3>กรุณาตรวจสอบข้อมูลที่กรอก</h3><ul>' +
+      res.errors.map(function(e){ return '<li>' + esc(e) + '</li>'; }).join('') + '</ul></div>';
+    kit.updateHeaderStatus('bad', 'ข้อมูลไม่สมบูรณ์');
+    return;
+  }
+  errWrap.innerHTML = '';
+
+  if (res.wallMode === 'rc_wall'){
+    document.getElementById('kpiStrip').innerHTML =
+      '<div class="kpi-tile"><small>ต้านพลิกคว่ำ FS_OT</small><b>' + fmt(res.FS_OT, 2) + '</b><span>' + (res.otOk ? '✓ ≥ 2.00 ผ่าน' : '✕ < 2.00 ไม่ผ่าน') + '</span></div>' +
+      '<div class="kpi-tile"><small>ต้านเลื่อนไถล FS_SL</small><b>' + fmt(res.FS_SL, 2) + '</b><span>' + (res.slOk ? '✓ ≥ 1.50 ผ่าน' : '✕ < 1.50 ไม่ผ่าน') + '</span></div>' +
+      '<div class="kpi-tile"><small>แรงกดดินสูงสุด qmax</small><b>' + fmt(res.qMax, 2) + '</b><span>qa = ' + fmt(s.qa, 1) + ' ตัน/ม.²</span></div>' +
+      '<div class="kpi-tile"><small>เหล็กโคนผนัง Mu/φMn</small><b>' + fmt(res.rcStem.flexRatio, 2) + '</b><span>' + esc(res.rcStem.barLabel) + '</span></div>';
+
+    document.getElementById('svgTitle1').textContent = 'รูปตัดกำแพงกันดิน คสล. แบบยื่น';
+    document.getElementById('svgPanel1').innerHTML = buildRcCrossSVG(res, false);
+    document.getElementById('svgCap1').textContent = 'ความสูงรวม H = ' + fmt(s.H, 2) + ' ม. · ผนังสูง ' + fmt(res.Hstem, 2) + ' ม. · ฐานกว้าง B = ' + fmt(res.B, 2) + ' ม.';
+
+    document.getElementById('svgTitle2').textContent = 'แผนภาพแรงดันดิน Rankine & หน่วยแรงใต้ฐานราก';
+    document.getElementById('svgPanel2').innerHTML = buildRcPressureSVG(res, false);
+    document.getElementById('svgCap2').textContent = 'แรงผลัก Hd = ' + fmt(res.Hd, 2) + ' ตัน/ม. · qmax = ' + fmt(res.qMax, 2) + ' ตัน/ม.² (e = ' + fmt(res.e, 3) + ' ม.)';
+
+    document.getElementById('h-sec-3').textContent = '3. แรงดันดิน Rankine & เสถียรภาพภายนอกกำแพง';
+    document.getElementById('h-sec-4').textContent = '4. ออกแบบหน้าตัด คสล. และเหล็กเสริม (ACI 318-25)';
+    CK.renderCheckList('chkSec3', 'badgeSec3', buildRcSec3Items(res), null, expandedSec3);
+    CK.renderCheckList('chkSec4', 'badgeSec4', buildRcSec4Items(res), null, expandedSec4);
+  } else {
+    document.getElementById('kpiStrip').innerHTML =
+      '<div class="kpi-tile"><small>FS โมเมนต์พาสซีฟ</small><b>' + fmt(res.FS_passive, 2) + '</b><span>' + (res.fsPassOk ? '✓ ≥ 1.50 ผ่าน' : '✕ < 1.50 ไม่ผ่าน') + '</span></div>' +
+      '<div class="kpi-tile"><small>ระยะฝัง Dprov / Deq</small><b>' + (res.eqFound ? fmt(res.embedRatio, 2) : '–') + '</b><span>Deq = ' + (res.eqFound ? (fmt(res.Deq, 2) + ' ม.') : 'ไม่สมดุล') + '</span></div>' +
+      '<div class="kpi-tile"><small>' + (res.isProp ? 'แรงค้ำยัน Rs' : 'โมเมนต์สูงสุด Mmax') + '</small><b>' + (res.isProp ? (fmt(res.Rs, 2) + ' ต./ม.') : (fmt(res.Mmax, 2) + ' ต.-ม.')) + '</b><span>' + (res.isProp ? ('ที่ zs = ' + fmt(res.zs, 2) + ' ม.') : ('ที่ z = ' + fmt(res.zMaxM, 2) + ' ม.')) + '</span></div>' +
+      '<div class="kpi-tile"><small>หน่วยแรงเข็มพืด fb/Fb</small><b>' + fmt(res.stressRatio, 2) + '</b><span>' + fmt(res.fb, 0) + ' / ' + fmt(res.Fb, 0) + ' ksc</span></div>';
+
+    document.getElementById('svgTitle1').textContent = 'รูปตัดงานขุดเข็มพืดและแผนภาพแรงดันดิน';
+    document.getElementById('svgPanel1').innerHTML = buildSpPressureSVG(res, false);
+    document.getElementById('svgCap1').textContent = 'ขุดลึก ' + fmt(res.Hexc, 2) + ' ม. + ฝัง ' + fmt(res.Dprov, 2) + ' ม. = ยาวรวม ' + fmt(res.Lpile, 2) + ' ม.';
+
+    document.getElementById('svgTitle2').textContent = 'แผนภาพโมเมนต์ดัด M(z) ตามความลึกเข็มพืด';
+    document.getElementById('svgPanel2').innerHTML = buildSpMomentSVG(res, false);
+    document.getElementById('svgCap2').textContent = 'Mmax = ' + fmt(res.Mmax, 2) + ' ตัน-ม./ม. ที่ z = ' + fmt(res.zMaxM, 2) + ' ม. · หน้าตัด ' + res.sectionName;
+
+    document.getElementById('h-sec-3').textContent = '3. แรงดันดินด้านข้าง & ตรวจสอบระยะฝังเข็มพืด';
+    document.getElementById('h-sec-4').textContent = '4. แรงในค้ำยัน & ตรวจสอบหน่วยแรงดัดเข็มพืดเหล็ก';
+    CK.renderCheckList('chkSec3', 'badgeSec3', buildSpSec3Items(res), null, expandedSec3);
+    CK.renderCheckList('chkSec4', 'badgeSec4', buildSpSec4Items(res), null, expandedSec4);
+  }
+
+  document.getElementById('verdictWrap').innerHTML = buildVerdictBlock(res);
+  document.getElementById('sumTableWrap').innerHTML = buildSummaryTableHTML(res);
+  kit.updateHeaderStatus(res.overallStatus, 'สถานะการตรวจสอบกำแพงกันดิน');
+}
+
+function bindEvents(){
+  document.getElementById('btnModeRc').addEventListener('click', function(){
+    getS().wallMode = 'rc_wall'; kit.saveState(); syncVisibility(); recalculate();
+  });
+  document.getElementById('btnModeSp').addEventListener('click', function(){
+    getS().wallMode = 'sheet_pile'; kit.saveState(); syncVisibility(); recalculate();
+  });
+
+  [0, 50, 100].forEach(function(pct){
+    document.getElementById('seg_pp_' + pct).addEventListener('click', function(){
+      getS().passivePct = pct; kit.saveState(); syncVisibility(); recalculate();
+    });
+  });
+
+  document.getElementById('seg_sp_propped').addEventListener('click', function(){
+    getS().spSupport = 'propped'; kit.saveState(); syncVisibility(); recalculate();
+  });
+  document.getElementById('seg_sp_cant').addEventListener('click', function(){
+    getS().spSupport = 'cantilever'; kit.saveState(); syncVisibility(); recalculate();
+  });
+
+  document.getElementById('seg_fb_060').addEventListener('click', function(){
+    getS().spFbFactor = 0.60; kit.saveState(); syncVisibility(); recalculate();
+  });
+  document.getElementById('seg_fb_065').addEventListener('click', function(){
+    getS().spFbFactor = 0.65; kit.saveState(); syncVisibility(); recalculate();
+  });
+
+  NUM_BINDINGS.forEach(function(p){
+    const el = document.getElementById(p[0]);
+    const key = p[1];
+    el.addEventListener('input', function(){
+      const v = parseFloat(el.value);
+      if (Number.isFinite(v)){
+        getS()[key] = v;
+        kit.saveState();
+        recalculate();
+      }
+    });
+  });
+
+  SEL_NUM_BINDINGS.forEach(function(p){
+    const el = document.getElementById(p[0]);
+    const key = p[1];
+    el.addEventListener('change', function(){
+      getS()[key] = Number(el.value);
+      kit.saveState();
+      recalculate();
+    });
+  });
+
+  document.getElementById('sp_section').addEventListener('change', function(e){
+    getS().spSection = e.target.value;
+    kit.saveState();
+    syncVisibility();
+    recalculate();
+  });
+
+  document.getElementById('btnResetAll').addEventListener('click', function(){
+    kit.resetAll();
+  });
+}
+
+syncInputsFromState();
+bindEvents();
+recalculate();
+
+})();
+</script>
+</body>
+</html>

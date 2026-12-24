@@ -1,0 +1,1087 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>รายการคำนวณฐานรากแผ่ คสล. (Isolated Spread Footing) ตาม ACI 318-25</title>
+<meta name="description" content="รายการคำนวณฐานรากแผ่คอนกรีตเสริมเหล็ก (RC Spread Footing) ตรวจสอบแรงดันดินใช้งาน แรงเฉือนคานทางเดียว แรงเฉือนทะลุ 3 สมการ และเหล็กเสริม 2 ทิศทาง ตามมาตรฐาน ACI 318-25">
+<link rel="stylesheet" href="../shared/calc-kit.css">
+<style>
+.svg-wrap svg{width:100%;height:auto;display:block;margin:0 auto}
+</style>
+</head>
+<body>
+
+<header class="app-header noprint" id="appHeader">
+  <div class="hdr-inner">
+    <div class="hdr-top">
+      <a class="hdr-back" href="../" aria-label="กลับไปหน้ารายการคำนวณทั้งหมด">
+        <span class="chev" aria-hidden="true">‹</span><span>กลับ</span>
+      </a>
+      <h1 class="hdr-title">ฐานรากแผ่ คสล. <span class="sub-std">ACI 318-25</span>
+        <button type="button" class="col-chip" id="btnItem" aria-haspopup="dialog" aria-label="ตั้งชื่อฐานรากและสลับฐานรากอื่น"><span class="col-chip-ic" aria-hidden="true">🏷</span><span id="itemChipTxt">ตั้งชื่อฐานราก</span><span class="col-chip-ar" aria-hidden="true">▾</span></button>
+      </h1>
+      <div class="hdr-actions">
+        <button type="button" class="hdr-btn" id="btnDraw" aria-haspopup="dialog" aria-label="ดูแบบแปลนและรูปตัดฐานราก">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/>
+          </svg>
+          <span><span class="lbl-extra">ดู</span>แบบ</span>
+        </button>
+        <button type="button" class="hdr-btn hdr-btn-status ok" id="btnSummary" aria-haspopup="dialog" aria-label="ผลรวมการตรวจสอบทั้งหมด">
+          <span aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/><path d="M8.5 12.5l2.5 2.5 4.8-5.2"/>
+            </svg>
+          </span>
+          <span>ผลรวม</span>
+        </button>
+        <button type="button" class="hdr-btn" id="btnReport" aria-haspopup="dialog" aria-label="รายการคำนวณ A4 ดูตัวอย่างและพิมพ์ PDF">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/>
+          </svg>
+          <span>รายการ<span class="lbl-extra">คำนวณ</span></span>
+        </button>
+      </div>
+    </div>
+
+    <nav class="nav-rail" id="navRail" aria-label="นำทางตามหัวข้อการคำนวณ">
+      <a class="nav-chip active" href="#sec-1" data-sec="sec-1"><span class="nav-chip-pill">1 ข้อมูล</span></a>
+      <a class="nav-chip" href="#sec-2" data-sec="sec-2"><span class="nav-chip-pill">2 แรงดันดิน</span></a>
+      <a class="nav-chip" href="#sec-3" data-sec="sec-3"><span class="nav-chip-pill">3 แรงเฉือน &amp; ทะลุ</span></a>
+      <a class="nav-chip" href="#sec-4" data-sec="sec-4"><span class="nav-chip-pill">4 เหล็กเสริม X/Y</span></a>
+      <a class="nav-chip" href="#sec-5" data-sec="sec-5"><span class="nav-chip-pill">5 สรุปผล</span></a>
+      <a class="nav-chip" href="#sec-6" data-sec="sec-6"><span class="nav-chip-pill">6 ข้อมูลรายงาน</span></a>
+    </nav>
+  </div>
+</header>
+
+<div class="page-shell">
+  <main class="main-layout">
+    <!-- คอลัมน์ซ้าย: ข้อมูลนำเข้า -->
+    <section class="app-sec input-col noprint" id="sec-1" aria-labelledby="h-sec-1">
+      <div class="warn-callout" role="note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+        <div><b>ข้อควรระวัง:</b> แยกตรวจสอบแรงดันดินที่สภาวะใช้งาน (Service) และออกแบบคอนกรีตที่สภาวะประลัย (Ultimate) ตาม ACI 318-25 บทที่ 13 ต้องยืนยันค่า qa จากผลเจาะสำรวจดิน</div>
+      </div>
+
+      <div class="sec-hdr">
+        <div>
+          <h2 id="h-sec-1">1. ข้อมูลฐานราก ดิน และแรงตอม่อ</h2>
+          <p class="sec-sub">แตะ ⓘ เพื่อดูคำอธิบาย · รองรับทั้งหน่วยไทยและ SI</p>
+        </div>
+        <div class="unit-pill-bar" role="group" aria-label="ระบบหน่วย">
+          <button type="button" class="unit-pill-btn" id="unitBtnTH" aria-pressed="true">ไทย (ksc, ตัน)</button>
+          <button type="button" class="unit-pill-btn" id="unitBtnSI" aria-pressed="false">SI (MPa, kN)</button>
+        </div>
+      </div>
+
+      <!-- 1.1 มิติฐานรากและเสาตอม่อ -->
+      <div class="grp-block">
+        <div class="grp-head">
+          <h3 class="grp-title">1.1 มิติฐานราก เสาตอม่อ และชั้นดิน</h3>
+          <span class="use-tag">ACI 318-25 บทที่ 13</span>
+        </div>
+        <div class="ios-card field-list">
+          <div class="field-row">
+            <label class="field-lbl" for="in_Bx">ความกว้างฐานรากแนว X (Bx)</label>
+            <input class="field-input" id="in_Bx" type="number" inputmode="decimal" step="any" min="0.4">
+            <span class="field-unit">ม.</span>
+            <button type="button" class="info-btn" data-help="Bx" aria-label="คำอธิบาย Bx"></button>
+          </div>
+          <div class="field-row">
+            <label class="field-lbl" for="in_By">ความยาวฐานรากแนว Y (By)</label>
+            <input class="field-input" id="in_By" type="number" inputmode="decimal" step="any" min="0.4">
+            <span class="field-unit">ม.</span>
+            <button type="button" class="info-btn" data-help="By" aria-label="คำอธิบาย By"></button>
+          </div>
+          <div class="field-row">
+            <label class="field-lbl" for="in_h">ความหนาฐานราก h</label>
+            <input class="field-input" id="in_h" type="number" inputmode="decimal" step="any" min="15">
+            <span class="field-unit" data-u="len">ซม.</span>
+            <button type="button" class="info-btn" data-help="h" aria-label="คำอธิบายความหนาฐานราก"></button>
+          </div>
+          <div class="field-row">
+            <label class="field-lbl" for="in_cov">ระยะหุ้มคอนกรีตใต้ฐาน</label>
+            <input class="field-input" id="in_cov" type="number" inputmode="decimal" step="any" min="2">
+            <span class="field-unit" data-u="len">ซม.</span>
+            <button type="button" class="info-btn" data-help="cov" aria-label="คำอธิบายระยะหุ้มฐานราก"></button>
+          </div>
+          <div class="field-row">
+            <label class="field-lbl" for="in_cx">ขนาดเสาตอม่อแนว X (cx)</label>
+            <input class="field-input" id="in_cx" type="number" inputmode="decimal" step="any" min="10">
+            <span class="field-unit" data-u="len">ซม.</span>
+            <button type="button" class="info-btn" data-help="cx" aria-label="คำอธิบาย cx"></button>
+          </div>
+          <div class="field-row">
+            <label class="field-lbl" for="in_cy">ขนาดเสาตอม่อแนว Y (cy)</label>
+            <input class="field-input" id="in_cy" type="number" inputmode="decimal" step="any" min="10">
+            <span class="field-unit" data-u="len">ซม.</span>
+            <button type="button" class="info-btn" data-help="cy" aria-label="คำอธิบาย cy"></button>
+          </div>
+          <div class="field-row is-select">
+            <label class="field-lbl" for="in_colLoc">ตำแหน่งเสาบนฐานราก</label>
+            <select class="field-input" id="in_colLoc">
+              <option value="interior">เสากลางฐานราก (αs = 40)</option>
+              <option value="edge">เสาชิดขอบฐาน (αs = 30)</option>
+              <option value="corner">เสามุมฐาน (αs = 20)</option>
+            </select>
+            <button type="button" class="info-btn" data-help="colLoc" aria-label="คำอธิบายตำแหน่งเสา"></button>
+          </div>
+          <div class="field-row">
+            <label class="field-lbl" for="in_qa">กำลังรับน้ำหนักดินปลอดภัย qa</label>
+            <input class="field-input" id="in_qa" type="number" inputmode="decimal" step="any" min="0.5">
+            <span class="field-unit" data-u="soil">ตัน/ตร.ม.</span>
+            <button type="button" class="info-btn" data-help="qa" aria-label="คำอธิบาย qa"></button>
+          </div>
+          <div class="field-row">
+            <label class="field-lbl" for="in_hs">ความลึกดินถมเหนือหลังฐาน</label>
+            <input class="field-input" id="in_hs" type="number" inputmode="decimal" step="any" min="0">
+            <span class="field-unit">ม.</span>
+            <button type="button" class="info-btn" data-help="hs" aria-label="คำอธิบายความลึกดินถม"></button>
+          </div>
+          <div class="field-row">
+            <label class="field-lbl" for="in_gs">หน่วยน้ำหนักดินถม γs</label>
+            <input class="field-input" id="in_gs" type="number" inputmode="decimal" step="any" min="0">
+            <span class="field-unit" data-u="dens">ตัน/ลบ.ม.</span>
+            <button type="button" class="info-btn" data-help="gs" aria-label="คำอธิบายหน่วยน้ำหนักดิน"></button>
+          </div>
+          <div class="seg-row">
+            <div class="seg-head">
+              <span class="field-lbl">นิยามค่า qa ของดิน</span>
+              <button type="button" class="info-btn" data-help="qaType" aria-label="คำอธิบาย Gross vs Net qa"></button>
+            </div>
+            <div class="seg-ctrl" role="group" aria-label="นิยามค่า qa">
+              <button type="button" class="seg-btn" data-seg="qaType" data-val="gross" aria-pressed="true">qa รวมน้ำหนักฐาน+ดินถม</button>
+              <button type="button" class="seg-btn" data-seg="qaType" data-val="net" aria-pressed="false">qa สุทธิ (เฉพาะแรงตอม่อ)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1.2 แรงใช้งานและแรงประลัยจากตอม่อ -->
+      <div class="grp-block">
+        <div class="grp-head">
+          <h3 class="grp-title">1.2 แรงจากเสาตอม่อ (Service &amp; Ultimate)</h3>
+          <span class="use-tag">แยกตรวจดิน vs คอนกรีต</span>
+        </div>
+        <div class="ios-card field-list">
+          <div class="field-row">
+            <label class="field-lbl" for="in_Ps">แรงตามแนวแกนใช้งาน Ps</label>
+            <input class="field-input" id="in_Ps" type="number" inputmode="decimal" step="any" min="0.1">
+            <span class="field-unit" data-u="force">ตัน</span>
+            <button type="button" class="info-btn" data-help="Ps" aria-label="คำอธิบาย Ps"></button>
+          </div>
+          <div class="field-row">
+            <label class="field-lbl" for="in_Mxs">โมเมนต์ใช้งานเยื้องแนว X (Mx,s)</label>
+            <input class="field-input" id="in_Mxs" type="number" inputmode="decimal" step="any" min="0">
+            <span class="field-unit" data-u="mom">ตัน-ม.</span>
+            <button type="button" class="info-btn" data-help="Mxs" aria-label="คำอธิบาย Mxs"></button>
+          </div>
+          <div class="field-row">
+            <label class="field-lbl" for="in_Mys">โมเมนต์ใช้งานเยื้องแนว Y (My,s)</label>
+            <input class="field-input" id="in_Mys" type="number" inputmode="decimal" step="any" min="0">
+            <span class="field-unit" data-u="mom">ตัน-ม.</span>
+            <button type="button" class="info-btn" data-help="Mys" aria-label="คำอธิบาย Mys"></button>
+          </div>
+          <div class="field-row">
+            <label class="field-lbl" for="in_Pu">แรงตามแนวแกนประลัย Pu</label>
+            <input class="field-input" id="in_Pu" type="number" inputmode="decimal" step="any" min="0.1">
+            <span class="field-unit" data-u="force">ตัน</span>
+            <button type="button" class="info-btn" data-help="Pu" aria-label="คำอธิบาย Pu"></button>
+          </div>
+          <div class="field-row">
+            <label class="field-lbl" for="in_Mux">โมเมนต์ประลัยเยื้องแนว X (Mu,x)</label>
+            <input class="field-input" id="in_Mux" type="number" inputmode="decimal" step="any" min="0">
+            <span class="field-unit" data-u="mom">ตัน-ม.</span>
+            <button type="button" class="info-btn" data-help="Mux" aria-label="คำอธิบาย Mux"></button>
+          </div>
+          <div class="field-row">
+            <label class="field-lbl" for="in_Muy">โมเมนต์ประลัยเยื้องแนว Y (Mu,y)</label>
+            <input class="field-input" id="in_Muy" type="number" inputmode="decimal" step="any" min="0">
+            <span class="field-unit" data-u="mom">ตัน-ม.</span>
+            <button type="button" class="info-btn" data-help="Muy" aria-label="คำอธิบาย Muy"></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1.3 วัสดุและเหล็กตะแกรงใต้ฐานราก -->
+      <div class="grp-block">
+        <div class="grp-head">
+          <h3 class="grp-title">1.3 วัสดุและเหล็กเสริมตะแกรงล่าง</h3>
+          <span class="use-tag">มอก. 24</span>
+        </div>
+        <div class="ios-card field-list">
+          <div class="field-row">
+            <label class="field-lbl" for="in_fc">กำลังอัดคอนกรีต f'c</label>
+            <input class="field-input" id="in_fc" type="number" inputmode="decimal" step="any" min="1">
+            <span class="field-unit" data-u="stress">ksc</span>
+            <button type="button" class="info-btn" data-help="fc" aria-label="คำอธิบาย f'c"></button>
+          </div>
+          <div class="field-row">
+            <label class="field-lbl" for="in_fy">กำลังครากเหล็กเสริม fy</label>
+            <input class="field-input" id="in_fy" type="number" inputmode="decimal" step="any" min="1">
+            <span class="field-unit" data-u="stress">ksc</span>
+            <button type="button" class="info-btn" data-help="fy" aria-label="คำอธิบาย fy"></button>
+          </div>
+          <div class="field-row is-select">
+            <label class="field-lbl" for="in_barX">ขนาดเหล็กวางตามแนว X</label>
+            <select class="field-input" id="in_barX">
+              <option value="DB12">DB12 (1.131 ซม.²)</option>
+              <option value="DB16">DB16 (2.011 ซม.²)</option>
+              <option value="DB20">DB20 (3.142 ซม.²)</option>
+              <option value="DB25">DB25 (4.909 ซม.²)</option>
+            </select>
+            <button type="button" class="info-btn" data-help="barX" aria-label="คำอธิบายเหล็กแนว X"></button>
+          </div>
+          <div class="field-row">
+            <label class="field-lbl" for="in_nx">จำนวนเหล็กตามแนว X (nx)</label>
+            <input class="field-input" id="in_nx" type="number" inputmode="numeric" step="1" min="3" max="60">
+            <span class="field-unit">เส้น</span>
+            <button type="button" class="info-btn" data-help="nx" aria-label="คำอธิบายจำนวนเส้น nx"></button>
+          </div>
+          <div class="field-row is-select">
+            <label class="field-lbl" for="in_barY">ขนาดเหล็กวางตามแนว Y</label>
+            <select class="field-input" id="in_barY">
+              <option value="DB12">DB12 (1.131 ซม.²)</option>
+              <option value="DB16">DB16 (2.011 ซม.²)</option>
+              <option value="DB20">DB20 (3.142 ซม.²)</option>
+              <option value="DB25">DB25 (4.909 ซม.²)</option>
+            </select>
+            <button type="button" class="info-btn" data-help="barY" aria-label="คำอธิบายเหล็กแนว Y"></button>
+          </div>
+          <div class="field-row">
+            <label class="field-lbl" for="in_ny">จำนวนเหล็กตามแนว Y (ny)</label>
+            <input class="field-input" id="in_ny" type="number" inputmode="numeric" step="1" min="3" max="60">
+            <span class="field-unit">เส้น</span>
+            <button type="button" class="info-btn" data-help="ny" aria-label="คำอธิบายจำนวนเส้น ny"></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="reset-wrap">
+        <button type="button" class="btn-ios tinted" id="btnReset">รีเซ็ตเป็นค่าเริ่มต้น</button>
+      </div>
+    </section>
+
+    <!-- คอลัมน์ขวา: แบบฐานรากสด + ผลการตรวจสอบ -->
+    <div class="results-col">
+      <div class="live-draw-card noprint">
+        <div class="live-draw-hdr">
+          <h3>แปลนแนวเฉือนวิกฤตและรูปตัดการกระจายแรงดันดิน</h3>
+          <span class="badge info" id="liveFootLabel">2.00 × 2.00 × 0.45 ม.</span>
+        </div>
+        <div class="draw-grid">
+          <div class="draw-box svg-wrap" id="svgPlanBox"></div>
+          <div class="draw-box svg-wrap" id="svgSecBox"></div>
+        </div>
+      </div>
+
+      <!-- 2. ตรวจสอบแรงดันดินใช้งาน -->
+      <section class="app-sec" id="sec-2" aria-labelledby="h-sec-2">
+        <div class="sec-hdr">
+          <div>
+            <h2 id="h-sec-2">2. ตรวจสอบแรงดันดินใต้ฐานราก (Service Limit State)</h2>
+            <p class="sec-sub">ตรวจสอบความเยื้องศูนย์ 2 แกน (Kern Check) และแรงดันดินสูงสุดเทียบค่าปลอดภัย qa</p>
+          </div>
+          <div id="badgeSec2"></div>
+        </div>
+        <div class="ios-card" id="chkSec2"></div>
+      </section>
+
+      <!-- 3. ตรวจสอบแรงเฉือนคานและแรงเฉือนทะลุ 3 สมการ -->
+      <section class="app-sec" id="sec-3" aria-labelledby="h-sec-3">
+        <div class="sec-hdr">
+          <div>
+            <h2 id="h-sec-3">3. แรงเฉือนทางเดียวและแรงเฉือนทะลุ 2 ทาง (ACI 318-25 §22.5–22.6)</h2>
+            <p class="sec-sub">ครบทั้ง 3 สมการแรงเฉือนทะลุของ ACI ตาราง 22.6.5.2 พร้อมตัวคูณผลของขนาด λs</p>
+          </div>
+          <div id="badgeSec3"></div>
+        </div>
+        <div class="ios-card" id="chkSec3"></div>
+      </section>
+
+      <!-- 4. ออกแบบเหล็กเสริมรับโมเมนต์ 2 ทิศทางและระยะฝังยึด -->
+      <section class="app-sec" id="sec-4" aria-labelledby="h-sec-4">
+        <div class="sec-hdr">
+          <div>
+            <h2 id="h-sec-4">4. เหล็กเสริมรับโมเมนต์ 2 ทิศทาง แถบกลาง และระยะฝังยึด ld</h2>
+            <p class="sec-sub">ACI 318-25 ข้อ 13.2.7.1, ข้อ 13.3.3.3 และตาราง 25.4.2.3</p>
+          </div>
+          <div id="badgeSec4"></div>
+        </div>
+        <div class="ios-card" id="chkSec4"></div>
+      </section>
+
+      <!-- 5. สรุปผลการตรวจสอบ -->
+      <section class="app-sec" id="sec-5" aria-labelledby="h-sec-5">
+        <div class="sec-hdr">
+          <div>
+            <h2 id="h-sec-5">5. สรุปผลการตรวจสอบฐานรากแผ่</h2>
+            <p class="sec-sub">สรุปอัตราส่วนความปลอดภัยทุกหัวข้อหลัก</p>
+          </div>
+        </div>
+        <div id="verdictBox"></div>
+        <div class="ios-card ios-pad" id="summaryCard"></div>
+      </section>
+
+      <!-- 6. ข้อมูลรายงาน -->
+      <section class="app-sec noprint" id="sec-6" aria-labelledby="h-sec-6">
+        <div class="sec-hdr">
+          <div>
+            <h2 id="h-sec-6">6. ข้อมูลหัวกระดาษรายงาน A4</h2>
+            <p class="sec-sub">กรอกชื่อโครงการและผู้คำนวณเพื่อแสดงในรายงาน PDF (ไม่บังคับ)</p>
+          </div>
+        </div>
+        <div class="ios-card field-list">
+          <div class="field-row no-unit">
+            <label class="field-lbl" for="pj_proj">ชื่อโครงการ</label>
+            <input class="field-input txt" id="pj_proj" type="text" placeholder="ระบุชื่อโครงการ">
+            <button type="button" class="info-btn" data-help="proj" aria-label="คำอธิบายชื่อโครงการ"></button>
+          </div>
+          <div class="field-row no-unit">
+            <label class="field-lbl" for="pj_by">วิศวกรผู้คำนวณ</label>
+            <input class="field-input txt" id="pj_by" type="text" placeholder="ชื่อ-สกุล ผู้คำนวณ">
+            <button type="button" class="info-btn" data-help="by" aria-label="คำอธิบายผู้คำนวณ"></button>
+          </div>
+          <div class="field-row no-unit">
+            <label class="field-lbl" for="pj_lic">เลขทะเบียนใบอนุญาต</label>
+            <input class="field-input txt" id="pj_lic" type="text" placeholder="เช่น ภย.XXXXX / วย.XXXX">
+            <button type="button" class="info-btn" data-help="lic" aria-label="คำอธิบายเลขใบอนุญาต"></button>
+          </div>
+          <div class="field-row no-unit">
+            <label class="field-lbl" for="pj_date">วันที่คำนวณ</label>
+            <input class="field-input txt" id="pj_date" type="date">
+            <button type="button" class="info-btn" data-help="date" aria-label="คำอธิบายวันที่"></button>
+          </div>
+        </div>
+        <div style="margin-top:12px">
+          <button type="button" class="btn-ios primary" id="btnOpenReportBottom">📄 เปิดตัวอย่างรายงาน A4 และพิมพ์ PDF</button>
+        </div>
+      </section>
+
+      <div id="ckFooterContainer"></div>
+    </div>
+  </main>
+</div>
+
+<!-- Bottom Sheet -->
+<div class="sheet-backdrop noprint" id="sheetBackdrop" aria-hidden="true">
+  <div class="sheet-panel" id="sheetPanel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-handle-zone" aria-hidden="true"><div class="sheet-handle"></div></div>
+    <div class="sheet-hdr">
+      <h3 class="sheet-title" id="sheetTitle">รายละเอียด</h3>
+      <button type="button" class="sheet-close" id="sheetCloseBtn">ปิด</button>
+    </div>
+    <div class="sheet-body" id="sheetBody"></div>
+  </div>
+</div>
+
+<!-- A4 Report Preview Overlay -->
+<div class="report-overlay noprint" id="reportOverlay" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="reportTitle">
+  <div class="report-topbar">
+    <h3 class="report-title" id="reportTitle">รายการคำนวณฐานรากแผ่ คสล. (A4)</h3>
+    <div class="report-actions">
+      <button type="button" class="report-print-btn" id="btnReportPrint">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        <span>พิมพ์ PDF (ฟรี มีลายน้ำ)</span>
+      </button>
+      <button type="button" class="sheet-close" id="btnReportClose">ปิด</button>
+    </div>
+  </div>
+  <div class="report-viewport" id="reportViewport">
+    <div class="a4-scale-outer" id="a4ScaleOuter">
+      <div class="a4-sheet" id="a4Sheet"></div>
+    </div>
+  </div>
+</div>
+
+<script src="../shared/config.js"></script>
+<script src="../shared/calc-kit.js"></script>
+<script>
+(function(){
+'use strict';
+
+const CK = window.CalcKit;
+
+const REBAR_DB = {
+  DB12: { d_mm: 12, area_mm2: Math.PI * 144 / 4 },
+  DB16: { d_mm: 16, area_mm2: Math.PI * 256 / 4 },
+  DB20: { d_mm: 20, area_mm2: Math.PI * 400 / 4 },
+  DB25: { d_mm: 25, area_mm2: Math.PI * 625 / 4 }
+};
+
+function defaultState(){
+  return {
+    unit: 'TH',          // 'TH' | 'SI'
+    Bx: 2.20,            // ม.
+    By: 2.20,            // ม.
+    h: 45,               // ซม. (450 มม. ใน SI)
+    cov: 7.5,            // ซม. (75 มม. ใน SI — ACI 318-25 หล่อชิดดิน)
+    cx: 30,              // ซม.
+    cy: 30,              // ซม.
+    colLoc: 'interior',  // interior (40) | edge (30) | corner (20)
+    qa: 10.0,            // ตัน/ตร.ม.
+    hs: 0.80,            // ม. (ดินถมเหนือหลังฐาน)
+    gs: 1.80,            // ตัน/ลบ.ม.
+    qaType: 'gross',     // 'gross' | 'net'
+    Ps: 26.0,            // ตัน
+    Mxs: 1.50,           // ตัน-ม. (โมเมนต์ทำให้เยื้องในแนวแกน X -> ex = Mxs/Ps)
+    Mys: 1.00,           // ตัน-ม. (โมเมนต์ทำให้เยื้องในแนวแกน Y -> ey = Mys/Ps)
+    Pu: 36.5,            // ตัน
+    Mux: 2.10,           // ตัน-ม.
+    Muy: 1.40,           // ตัน-ม.
+    fc: 240,             // ksc
+    fy: 4000,            // ksc
+    barX: 'DB16',
+    nx: 10,
+    barY: 'DB16',
+    ny: 10
+  };
+}
+
+function convertStateUnits(st, targetUnit){
+  if (st.unit === targetUnit) return st;
+  const KSC_PER_MPA = 10.19716213;
+  const KN_PER_TON  = 9.80665;
+  const next = Object.assign({}, st, { unit: targetUnit });
+  const r2 = function(v, dec){ return Number(Number(v).toFixed(dec)); };
+  if (targetUnit === 'SI'){
+    next.fc  = r2(st.fc / KSC_PER_MPA, 1);
+    next.fy  = r2(st.fy / KSC_PER_MPA, 0);
+    next.h   = r2(st.h * 10, 0);
+    next.cov = r2(st.cov * 10, 0);
+    next.cx  = r2(st.cx * 10, 0);
+    next.cy  = r2(st.cy * 10, 0);
+    next.qa  = r2(st.qa * KN_PER_TON, 1);
+    next.gs  = r2(st.gs * KN_PER_TON, 2);
+    next.Ps  = r2(st.Ps * KN_PER_TON, 1);
+    next.Pu  = r2(st.Pu * KN_PER_TON, 1);
+    next.Mxs = r2(st.Mxs * KN_PER_TON, 2);
+    next.Mys = r2(st.Mys * KN_PER_TON, 2);
+    next.Mux = r2(st.Mux * KN_PER_TON, 2);
+    next.Muy = r2(st.Muy * KN_PER_TON, 2);
+  } else {
+    next.fc  = r2(st.fc * KSC_PER_MPA, 0);
+    next.fy  = r2(st.fy * KSC_PER_MPA, 0);
+    next.h   = r2(st.h / 10, 1);
+    next.cov = r2(st.cov / 10, 2);
+    next.cx  = r2(st.cx / 10, 1);
+    next.cy  = r2(st.cy / 10, 1);
+    next.qa  = r2(st.qa / KN_PER_TON, 2);
+    next.gs  = r2(st.gs / KN_PER_TON, 2);
+    next.Ps  = r2(st.Ps / KN_PER_TON, 2);
+    next.Pu  = r2(st.Pu / KN_PER_TON, 2);
+    next.Mxs = r2(st.Mxs / KN_PER_TON, 2);
+    next.Mys = r2(st.Mys / KN_PER_TON, 2);
+    next.Mux = r2(st.Mux / KN_PER_TON, 2);
+    next.Muy = r2(st.Muy / KN_PER_TON, 2);
+  }
+  return next;
+}
+
+function compute(raw){
+  const isSI = raw.unit === 'SI';
+  const u = isSI
+    ? { stress: 'MPa', len: 'มม.', area: 'มม.²', force: 'kN', mom: 'kN-m', soil: 'kN/m²', dens: 'kN/m³' }
+    : { stress: 'ksc', len: 'ซม.', area: 'ซม.²', force: 'ตัน', mom: 'ตัน-ม.', soil: 'ตัน/ตร.ม.', dens: 'ตัน/ลบ.ม.' };
+
+  const Bx = Math.max(0.4, Number(raw.Bx) || 1);
+  const By = Math.max(0.4, Number(raw.By) || 1);
+  const Af = Bx * By;
+
+  const h   = Math.max(10, Number(raw.h) || (isSI ? 450 : 45));
+  const cov = Math.max(1, Number(raw.cov) || (isSI ? 75 : 7.5));
+  const cx  = Math.max(5, Number(raw.cx) || (isSI ? 300 : 30));
+  const cy  = Math.max(5, Number(raw.cy) || (isSI ? 300 : 30));
+
+  const lenToM = isSI ? 1000 : 100;
+  const h_m  = h / lenToM;
+  const cx_m = cx / lenToM;
+  const cy_m = cy / lenToM;
+
+  const qa = Math.max(0.1, Number(raw.qa) || 10);
+  const hs = Math.max(0, Number(raw.hs) || 0);
+  const gs = Math.max(0, Number(raw.gs) || (isSI ? 17.65 : 1.8));
+  const gc = isSI ? 23.536 : 2.40; // concrete unit weight in kN/m³ or ton/m³
+
+  const Ps  = Math.max(0.01, Number(raw.Ps) || 1);
+  const Mxs = Math.abs(Number(raw.Mxs) || 0); // eccentricity along X: ex = Mxs / Ps_tot
+  const Mys = Math.abs(Number(raw.Mys) || 0); // eccentricity along Y: ey = Mys / Ps_tot
+
+  const Pu  = Math.max(0.01, Number(raw.Pu) || 1);
+  const Mux = Math.abs(Number(raw.Mux) || 0);
+  const Muy = Math.abs(Number(raw.Muy) || 0);
+
+  const fc = Math.max(1, Number(raw.fc) || 240);
+  const fy = Math.max(1, Number(raw.fy) || 4000);
+
+  const bxInfo = REBAR_DB[raw.barX] || REBAR_DB.DB16;
+  const byInfo = REBAR_DB[raw.barY] || REBAR_DB.DB16;
+  const dbX = isSI ? bxInfo.d_mm : (bxInfo.d_mm / 10);
+  const dbY = isSI ? byInfo.d_mm : (byInfo.d_mm / 10);
+  const AbX = isSI ? bxInfo.area_mm2 : (bxInfo.area_mm2 / 100);
+  const AbY = isSI ? byInfo.area_mm2 : (byInfo.area_mm2 / 100);
+
+  const nx = Math.max(2, Math.round(Number(raw.nx) || 8));
+  const ny = Math.max(2, Math.round(Number(raw.ny) || 8));
+
+  // Effective depths (X bottom-most layer, Y second layer)
+  const dx = Math.max(dbX, h - cov - dbX / 2);
+  const dy = Math.max(dbY, dx - dbX / 2 - dbY / 2);
+  const dAvg = 0.5 * (dx + dy);
+  const dx_m = dx / lenToM;
+  const dy_m = dy / lenToM;
+  const dAvg_m = dAvg / lenToM;
+
+  // Minimum effective depth d ≥ 150 mm (15 cm) per ACI 318-25 §13.3.1.2
+  const dMinLim = isSI ? 150 : 15;
+  const okDMin = Math.min(dx, dy) >= dMinLim - 1e-6;
+
+  // 2. Service Soil Bearing Check
+  const W_foot = Af * h_m * gc;
+  const W_soil = Math.max(0, Af - cx_m * cy_m) * hs * gs;
+  const P_serv_tot = raw.qaType === 'gross' ? (Ps + W_foot + W_soil) : Ps;
+  const ex_s = Mxs / P_serv_tot;
+  const ey_s = Mys / P_serv_tot;
+  const kernTerm_s = (6 * ex_s / Bx) + (6 * ey_s / By);
+  const okKernS = kernTerm_s <= 1.0 + 1e-6;
+
+  // If slightly eccentric outside 1D kern when 1-axis only, compute exact 1D redistribution; otherwise biaxial formula + kern check
+  let qs_max = (P_serv_tot / Af) * (1 + kernTerm_s);
+  let qs_min = (P_serv_tot / Af) * (1 - kernTerm_s);
+  if (!okKernS && ey_s < 1e-6 && ex_s < Bx / 2){
+    qs_max = (2 * P_serv_tot) / (3 * By * (Bx / 2 - ex_s));
+    qs_min = 0;
+  } else if (!okKernS && ex_s < 1e-6 && ey_s < By / 2){
+    qs_max = (2 * P_serv_tot) / (3 * Bx * (By / 2 - ey_s));
+    qs_min = 0;
+  }
+  const ratioSoil = qs_max / qa;
+  const okSoil = qs_max <= qa + 1e-6 && ex_s < Bx / 2 && ey_s < By / 2;
+
+  // 3. Net Factored Ultimate Soil Pressure qu (from column factored loads Pu, Mux, Muy)
+  const ex_u = Mux / Pu;
+  const ey_u = Muy / Pu;
+  const kernTerm_u = (6 * ex_u / Bx) + (6 * ey_u / By);
+  const qu_avg = Pu / Af;
+  const qu_x_max = qu_avg * (1 + 6 * ex_u / Bx);
+  const qu_x_min = Math.max(0, qu_avg * (1 - 6 * ex_u / Bx));
+  const qu_y_max = qu_avg * (1 + 6 * ey_u / By);
+  const qu_y_min = Math.max(0, qu_avg * (1 - 6 * ey_u / By));
+  const qu_peak  = qu_avg * (1 + kernTerm_u);
+
+  // 3.1 One-Way Beam Shear in X (critical section at dx from column face) and Y (at dy from column face)
+  const cantX_m = Math.max(0, (Bx - cx_m) / 2);
+  const cantY_m = Math.max(0, (By - cy_m) / 2);
+  const Lvx_m = Math.max(0, cantX_m - dx_m);
+  const Lvy_m = Math.max(0, cantY_m - dy_m);
+
+  // Pressure at critical shear line along X (interpolated linearly between qu_x_min and qu_x_max)
+  const qAtShearX = Bx > 0 ? (qu_x_max - (qu_x_max - qu_x_min) * (Lvx_m / Bx)) : qu_avg;
+  const Vux = 0.5 * (qu_x_max + qAtShearX) * Lvx_m * By;
+
+  const qAtShearY = By > 0 ? (qu_y_max - (qu_y_max - qu_y_min) * (Lvy_m / By)) : qu_avg;
+  const Vuy = 0.5 * (qu_y_max + qAtShearY) * Lvy_m * Bx;
+
+  const dAvg_mm = isSI ? dAvg : (dAvg * 10);
+  const lambdaS_x = Math.min(1.0, Math.sqrt(2 / (1 + 0.004 * (isSI ? dx : dx * 10))));
+  const lambdaS_y = Math.min(1.0, Math.sqrt(2 / (1 + 0.004 * (isSI ? dy : dy * 10))));
+  const lambdaS_p = Math.min(1.0, Math.sqrt(2 / (1 + 0.004 * dAvg_mm)));
+
+  const By_len = By * lenToM;
+  const Bx_len = Bx * lenToM;
+
+  const phiVcx = isSI
+    ? (0.75 * 0.17 * lambdaS_x * Math.sqrt(fc) * By_len * dx) / 1000
+    : (0.75 * 0.53 * lambdaS_x * Math.sqrt(fc) * By_len * dx) / 1000;
+  const phiVcy = isSI
+    ? (0.75 * 0.17 * lambdaS_y * Math.sqrt(fc) * Bx_len * dy) / 1000
+    : (0.75 * 0.53 * lambdaS_y * Math.sqrt(fc) * Bx_len * dy) / 1000;
+
+  const okShear1X = phiVcx >= Vux - 1e-6;
+  const okShear1Y = phiVcy >= Vuy - 1e-6;
+
+  // 3.2 Two-Way Punching Shear (ALL 3 ACI 318-25 Table 22.6.5.2 Equations!)
+  const alphaMap = { interior: 40, edge: 30, corner: 20 };
+  const alphaS = alphaMap[raw.colLoc] || 40;
+  const b1 = raw.colLoc === 'corner' ? (cx + dAvg / 2) : (cx + dAvg);
+  const b2 = (raw.colLoc === 'edge' || raw.colLoc === 'corner') ? (cy + dAvg / 2) : (cy + dAvg);
+  const b0 = raw.colLoc === 'interior'
+    ? (2 * (b1 + b2))
+    : (raw.colLoc === 'edge' ? (b1 + 2 * b2) : (b1 + b2));
+  const b1_m = b1 / lenToM;
+  const b2_m = b2 / lenToM;
+  const Apunch_m2 = Math.min(Af, b1_m * b2_m);
+  const Vu_punch = Math.max(0, Pu - qu_avg * Apunch_m2);
+
+  // Also include eccentric punching stress increase factor if Mux or Muy > 0 (ACI 318-25 §8.4.4.2.3 interior approx Jc)
+  const Jcx = (b1 * Math.pow(dAvg, 3) + dAvg * Math.pow(b1, 3)) / 6 + (b2 * dAvg * b1 * b1) / 2;
+  const Jcy = (b2 * Math.pow(dAvg, 3) + dAvg * Math.pow(b2, 3)) / 6 + (b1 * dAvg * b2 * b2) / 2;
+  const gammaVx = 1 - 1 / (1 + (2 / 3) * Math.sqrt(b1 / b2));
+  const gammaVy = 1 - 1 / (1 + (2 / 3) * Math.sqrt(b2 / b1));
+  // Convert Vu_punch (ton or kN) -> stress in ksc or MPa:
+  const forceToN_or_kg = 1000;
+  const momToUnit = 1000 * lenToM; // kg-cm (TH) or N-mm (SI)
+  const vu_direct = (Vu_punch * forceToN_or_kg) / (b0 * dAvg);
+  const vu_ecc_x  = Jcx > 0 ? (gammaVx * Mux * momToUnit * (b1 / 2)) / Jcx : 0;
+  const vu_ecc_y  = Jcy > 0 ? (gammaVy * Muy * momToUnit * (b2 / 2)) / Jcy : 0;
+  const vu_max_stress = vu_direct + vu_ecc_x + vu_ecc_y;
+
+  const betaCol = Math.max(cx / cy, cy / cx);
+  const vc1 = isSI
+    ? (0.33 * lambdaS_p * Math.sqrt(fc))
+    : (1.06 * lambdaS_p * Math.sqrt(fc));
+  const vc2 = isSI
+    ? (0.17 * (1 + 2 / betaCol) * lambdaS_p * Math.sqrt(fc))
+    : (0.53 * (1 + 2 / betaCol) * lambdaS_p * Math.sqrt(fc));
+  const vc3 = isSI
+    ? (0.083 * (alphaS * dAvg / b0 + 2) * lambdaS_p * Math.sqrt(fc))
+    : (0.265 * (alphaS * dAvg / b0 + 2) * lambdaS_p * Math.sqrt(fc));
+
+  const vcGov = Math.min(vc1, vc2, vc3);
+  const phiVcStress = 0.75 * vcGov;
+  const phiVcPunchForce = (phiVcStress * b0 * dAvg) / 1000;
+  const ratioPunch = phiVcStress > 0 ? (vu_max_stress / phiVcStress) : 999;
+  const okPunch = vu_max_stress <= phiVcStress + 1e-6;
+
+  // 4. Flexural Reinforcement in X and Y (critical section at column face per ACI 318-25 §13.2.7.1)
+  const qAtFaceX = Bx > 0 ? (qu_x_max - (qu_x_max - qu_x_min) * (cantX_m / Bx)) : qu_avg;
+  const Mux_face = By * cantX_m * cantX_m * (2 * qu_x_max + qAtFaceX) / 6;
+
+  const qAtFaceY = By > 0 ? (qu_y_max - (qu_y_max - qu_y_min) * (cantY_m / By)) : qu_avg;
+  const Muy_face = Bx * cantY_m * cantY_m * (2 * qu_y_max + qAtFaceY) / 6;
+
+  const fyMpa = isSI ? fy : (fy / 10.19716213);
+  const rhoMin = fyMpa < 385 ? 0.0020 : (fyMpa <= 425 ? 0.0018 : Math.max(0.0018 * 420 / fyMpa, 0.0014));
+  const AsMinX = rhoMin * By_len * h;
+  const AsMinY = rhoMin * Bx_len * h;
+
+  const AsProvX = nx * AbX;
+  const AsProvY = ny * AbY;
+
+  const aX = (AsProvX * fy) / (0.85 * fc * By_len);
+  const phiMnx = (0.90 * (AsProvX * fy / 1000) * (dx - aX / 2)) / lenToM;
+
+  const aY = (AsProvY * fy) / (0.85 * fc * Bx_len);
+  const phiMny = (0.90 * (AsProvY * fy / 1000) * (dy - aY / 2)) / lenToM;
+
+  const spX = nx > 1 ? ((By_len - 2 * cov - dbX) / (nx - 1)) : By_len;
+  const spY = ny > 1 ? ((Bx_len - 2 * cov - dbY) / (ny - 1)) : Bx_len;
+  const spMax = Math.min(3 * h, isSI ? 450 : 45);
+
+  const okFlexX = phiMnx >= Mux_face - 1e-6 && AsProvX >= AsMinX - 1e-6 && spX <= spMax + 1e-6;
+  const okFlexY = phiMny >= Muy_face - 1e-6 && AsProvY >= AsMinY - 1e-6 && spY <= spMax + 1e-6;
+
+  // Rectangular footing central band factor γs = 2 / (βf + 1) (ACI 318-25 §13.3.3.3)
+  const betaFoot = Math.max(Bx / By, By / Bx);
+  const gammaBand = 2 / (betaFoot + 1);
+
+  // Straight development length ld check (ACI 318-25 Table 25.4.2.3 simplified: No.6/DB20 & smaller -> fy/(2.1√fc)*db SI or fy/(6.6√fc)*db TH; DB25+ -> fy/(1.7√fc)*db SI or fy/(5.3√fc)*db TH)
+  function calcLd(dbVal, d_mm_bar){
+    const small = d_mm_bar <= 20;
+    if (isSI) return (fy / ((small ? 2.1 : 1.7) * Math.sqrt(fc))) * dbVal;
+    return (fy / ((small ? 6.6 : 5.3) * Math.sqrt(fc))) * dbVal;
+  }
+  const ldX = Math.max(isSI ? 300 : 30, calcLd(dbX, bxInfo.d_mm));
+  const ldY = Math.max(isSI ? 300 : 30, calcLd(dbY, byInfo.d_mm));
+  const availX = Math.max(0, cantX_m * lenToM - cov);
+  const availY = Math.max(0, cantY_m * lenToM - cov);
+  const okLd = availX >= ldX - 1e-6 && availY >= ldY - 1e-6;
+
+  // Build Checklist Items
+  const F = CK.fmt;
+  const dLen = isSI ? 0 : 1;
+  const dArea = isSI ? 0 : 2;
+
+  const items2 = [
+    CK.makeCheckItem('2.1', 'น้ำหนักรวมใช้งาน P_service และความเยื้องศูนย์ (ex, ey)',
+      'ex=' + F(ex_s, 3) + ', ey=' + F(ey_s, 3), 'ม.',
+      okKernS ? 'pass' : 'warn', okKernS ? '✓ อยู่ในเขต Kern' : '⚠ อยู่นอก Kern (มีด้านยกตัว)',
+      'ex = Mx,s / P_tot, ey = My,s / P_tot ; เกณฑ์ไม่เกิดแรงดึง: 6ex/Bx + 6ey/By ≤ 1.0',
+      'P_tot = ' + F(P_serv_tot, 2) + ' ' + u.force + ' → 6ex/Bx + 6ey/By = ' + F(kernTerm_s, 3),
+      'หลักกลศาสตร์ฐานราก / ACI 318-25 §13.3'),
+    CK.makeCheckItem('2.2', 'แรงดันดินสูงสุดที่สภาวะใช้งาน qs,max เทียบกับ qa',
+      F(qs_max, 2) + ' / qa ' + F(qa, 2), u.soil,
+      okSoil ? 'pass' : 'fail', (okSoil ? '✓ ผ่าน ' : '✕ เกินกำลังดิน ') + '(' + F(ratioSoil * 100, 1) + '%)',
+      'qs,max = (P_tot / (Bx·By)) · (1 + 6ex/Bx + 6ey/By) ≤ qa',
+      'qs,max = ' + F(qs_max, 2) + ', qs,min = ' + F(qs_min, 2) + ' ' + u.soil + ' (พื้นที่ฐาน = ' + F(Af, 2) + ' ตร.ม.)',
+      raw.qaType === 'gross' ? 'Gross Allowable Bearing' : 'Net Allowable Bearing')
+  ];
+
+  const items3 = [
+    CK.makeCheckItem('3.1', 'ความลึกประสิทธิผลของฐานราก dx, dy ≥ 15 ซม. (150 มม.)',
+      'dx=' + F(dx, dLen) + ', dy=' + F(dy, dLen), u.len,
+      okDMin ? 'pass' : 'fail', okDMin ? '✓ ผ่าน' : '✕ บางกว่าขั้นต่ำ',
+      'dx = h − cov − db,x/2 ; dy = dx − db,x/2 − db,y/2 ≥ 15 ซม.',
+      'd_avg = ' + F(dAvg, dLen) + ' ' + u.len + ', λs = ' + F(lambdaS_p, 3),
+      'ACI 318-25 §13.3.1.2'),
+    CK.makeCheckItem('3.2', 'แรงเฉือนแบบคานทางเดียวแนว X (ห่างขอบเสา dx)',
+      'Vu,x ' + F(Vux, 2) + ' / φVc,x ' + F(phiVcx, 2), u.force,
+      okShear1X ? 'pass' : 'fail', okShear1X ? '✓ ผ่าน' : '✕ เฉือนทางเดียว X ไม่ผ่าน',
+      isSI ? 'φVc,x = 0.75 · 0.17 · λs · √f\'c · By · dx / 1000 ≥ Vu,x' : 'φVc,x = 0.75 · 0.53 · λs · √f\'c · By · dx / 1000 ≥ Vu,x',
+      'ระยะยื่นเฉือน Lv,x = ' + F(Lvx_m, 3) + ' ม., qu,max = ' + F(qu_x_max, 2) + ' ' + u.soil,
+      'ACI 318-25 §22.5.5.1'),
+    CK.makeCheckItem('3.3', 'แรงเฉือนแบบคานทางเดียวแนว Y (ห่างขอบเสา dy)',
+      'Vu,y ' + F(Vuy, 2) + ' / φVc,y ' + F(phiVcy, 2), u.force,
+      okShear1Y ? 'pass' : 'fail', okShear1Y ? '✓ ผ่าน' : '✕ เฉือนทางเดียว Y ไม่ผ่าน',
+      isSI ? 'φVc,y = 0.75 · 0.17 · λs · √f\'c · Bx · dy / 1000 ≥ Vu,y' : 'φVc,y = 0.75 · 0.53 · λs · √f\'c · Bx · dy / 1000 ≥ Vu,y',
+      'ระยะยื่นเฉือน Lv,y = ' + F(Lvy_m, 3) + ' ม., qu,max = ' + F(qu_y_max, 2) + ' ' + u.soil,
+      'ACI 318-25 §22.5.5.1'),
+    CK.makeCheckItem('3.4', 'กำลังเฉือนทะลุคอนกรีต 3 สมการ (vc1, vc2, vc3)',
+      'φvc = ' + F(phiVcStress, 2), u.stress,
+      'info', 'b0 = ' + F(b0, dLen) + ' ' + u.len,
+      isSI
+        ? 'vc = min( 0.33λs√f\'c , 0.17(1+2/β)λs√f\'c , 0.083(αs·d/b0+2)λs√f\'c )'
+        : 'vc = min( 1.06λs√f\'c , 0.53(1+2/β)λs√f\'c , 0.265(αs·d/b0+2)λs√f\'c )',
+      'vc1=' + F(vc1, 2) + ', vc2=' + F(vc2, 2) + ', vc3=' + F(vc3, 2) + ' → ควบคุมโดย vc=' + F(vcGov, 2) + ' ' + u.stress,
+      'ACI 318-25 Table 22.6.5.2'),
+    CK.makeCheckItem('3.5', 'ตรวจสอบหน่วยแรงเฉือนทะลุสองทาง vu ≤ φvc',
+      F(vu_max_stress, 2) + ' / ≤ ' + F(phiVcStress, 2), u.stress,
+      okPunch ? 'pass' : 'fail', (okPunch ? '✓ ผ่าน ' : '✕ ทะลุไม่ผ่าน ') + '(' + F(ratioPunch * 100, 1) + '%)',
+      'vu = Vu,p/(b0·d) + γvx·Mux·c/Jcx + γvy·Muy·c/Jcy ≤ 0.75·vc',
+      'Vu,punch = ' + F(Vu_punch, 2) + ' ' + u.force + ' (กำลังเฉือนทะลุสุทธิ φVc = ' + F(phiVcPunchForce, 2) + ' ' + u.force + ')',
+      'ACI 318-25 §22.6.5 & §8.4.4.2.3')
+  ];
+
+  const items4 = [
+    CK.makeCheckItem('4.1', 'เหล็กเสริมตามแนว X (' + nx + '-' + raw.barX + ') รับโมเมนต์ที่ขอบเสา',
+      'φMn,x ' + F(phiMnx, 2) + ' / Mu,x ' + F(Mux_face, 2), u.mom,
+      okFlexX ? 'pass' : 'fail', okFlexX ? '✓ ผ่าน' : '✕ เหล็กแนว X ไม่พอ',
+      'As,x = ' + F(AsProvX, dArea) + ' ≥ As,min (' + F(AsMinX, dArea) + ') และ φMn,x ≥ Mu,x,face',
+      'ระยะยื่น ' + F(cantX_m, 2) + ' ม. · ระยะเรียง ' + F(spX, dLen) + ' ≤ ' + F(spMax, dLen) + ' ' + u.len,
+      'ACI 318-25 §13.2.7.1 & §7.6.1.1'),
+    CK.makeCheckItem('4.2', 'เหล็กเสริมตามแนว Y (' + ny + '-' + raw.barY + ') รับโมเมนต์ที่ขอบเสา',
+      'φMn,y ' + F(phiMny, 2) + ' / Mu,y ' + F(Muy_face, 2), u.mom,
+      okFlexY ? 'pass' : 'fail', okFlexY ? '✓ ผ่าน' : '✕ เหล็กแนว Y ไม่พอ',
+      'As,y = ' + F(AsProvY, dArea) + ' ≥ As,min (' + F(AsMinY, dArea) + ') และ φMn,y ≥ Mu,y,face',
+      'ระยะยื่น ' + F(cantY_m, 2) + ' ม. · ระยะเรียง ' + F(spY, dLen) + ' ≤ ' + F(spMax, dLen) + ' ' + u.len + (betaFoot > 1.05 ? (' · สัดส่วนวางในแถบกลาง γs = ' + F(gammaBand * 100, 1) + '%') : ''),
+      'ACI 318-25 §13.3.3.3'),
+    CK.makeCheckItem('4.3', 'ระยะฝังยึดเหล็กเส้นตรงจากขอบเสา L_avail เทียบกับ ld',
+      'มี ' + F(Math.min(availX, availY), dLen) + ' / ld ' + F(Math.max(ldX, ldY), dLen), u.len,
+      okLd ? 'pass' : 'warn', okLd ? '✓ ฝังตรงพอ' : '⚠ ต้องงอฉาก 90° ที่ปลายเหล็ก',
+      'L_avail = (B − c)/2 − cover ≥ ld (หากสั้นกว่าให้งอขอมาตรฐาน 90° ที่ปลายเหล็กตะแกรง)',
+      'แนว X: มี ' + F(availX, dLen) + ' vs ld=' + F(ldX, dLen) + ' · แนว Y: มี ' + F(availY, dLen) + ' vs ld=' + F(ldY, dLen) + ' ' + u.len,
+      'ACI 318-25 Table 25.4.2.3 & §25.4.3')
+  ];
+
+  const allItems = items2.concat(items3, items4);
+  const sumAll = CK.summarizeCheckItems(allItems);
+
+  return {
+    isSI: isSI, u: u,
+    Bx: Bx, By: By, Af: Af, h: h, cov: cov, cx: cx, cy: cy, colLoc: raw.colLoc,
+    qa: qa, hs: hs, gs: gs, qaType: raw.qaType,
+    Ps: Ps, Mxs: Mxs, Mys: Mys, P_serv_tot: P_serv_tot,
+    Pu: Pu, Mux: Mux, Muy: Muy,
+    fc: fc, fy: fy, barX: raw.barX, nx: nx, barY: raw.barY, ny: ny,
+    dx: dx, dy: dy, dAvg: dAvg,
+    qs_max: qs_max, qs_min: qs_min, ratioSoil: ratioSoil, okSoil: okSoil,
+    qu_x_max: qu_x_max, qu_x_min: qu_x_min, qu_peak: qu_peak,
+    Vux: Vux, phiVcx: phiVcx, Vuy: Vuy, phiVcy: phiVcy,
+    b0: b0, b1_m: b1_m, b2_m: b2_m, Vu_punch: Vu_punch, vu_max_stress: vu_max_stress, phiVcStress: phiVcStress, ratioPunch: ratioPunch,
+    Mux_face: Mux_face, phiMnx: phiMnx, Muy_face: Muy_face, phiMny: phiMny,
+    AsProvX: AsProvX, AsMinX: AsMinX, AsProvY: AsProvY, AsMinY: AsMinY,
+    okLd: okLd,
+    items2: items2, items3: items3, items4: items4, allItems: allItems, sumAll: sumAll
+  };
+}
+
+function buildFootingPlanSVG(r){
+  const W = 310, H = 260;
+  const sc = Math.min(165 / r.Bx, 155 / r.By);
+  const fw = Math.max(90, r.Bx * sc);
+  const fh = Math.max(90, r.By * sc);
+  const x0 = Math.round((W - fw) / 2) - 8;
+  const y0 = Math.round((H - fh) / 2) - 4;
+
+  const lenToM = r.isSI ? 1000 : 100;
+  const cw = Math.max(18, (r.cx / lenToM) * sc);
+  const ch = Math.max(18, (r.cy / lenToM) * sc);
+  const pw = Math.min(fw - 6, r.b1_m * sc);
+  const ph = Math.min(fh - 6, r.b2_m * sc);
+
+  const cx0 = x0 + (fw - cw) / 2;
+  const cy0 = y0 + (fh - ch) / 2;
+  const px0 = x0 + (fw - pw) / 2;
+  const py0 = y0 + (fh - ph) / 2;
+
+  const d_px = Math.min((fw - cw) / 2 - 3, (r.dx / lenToM) * sc);
+  const xShear1 = cx0 + cw + Math.max(4, d_px);
+
+  return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="แปลนฐานรากแผ่และแนววิกฤตแรงเฉือน">' +
+    '<text x="' + (W / 2) + '" y="17" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">แปลนฐานราก &amp; เส้นรอบรูปเฉือนทะลุ d/2</text>' +
+    '<rect x="' + x0 + '" y="' + y0 + '" width="' + fw.toFixed(1) + '" height="' + fh.toFixed(1) + '" fill="#f8fafc" stroke="#1e293b" stroke-width="2"/>' +
+    '<rect x="' + px0.toFixed(1) + '" y="' + py0.toFixed(1) + '" width="' + pw.toFixed(1) + '" height="' + ph.toFixed(1) + '" fill="rgba(220,38,38,0.08)" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="4,3"/>' +
+    (xShear1 < x0 + fw - 4 ? ('<line x1="' + xShear1.toFixed(1) + '" y1="' + y0 + '" x2="' + xShear1.toFixed(1) + '" y2="' + (y0 + fh) + '" stroke="#2563eb" stroke-width="1.4" stroke-dasharray="5,3"/>') : '') +
+    '<rect x="' + cx0.toFixed(1) + '" y="' + cy0.toFixed(1) + '" width="' + cw.toFixed(1) + '" height="' + ch.toFixed(1) + '" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.8"/>' +
+    '<text x="' + (x0 + fw / 2) + '" y="' + (y0 + fh + 18) + '" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1e293b">Bx = ' + CK.fmt(r.Bx, 2) + ' ม. (' + r.nx + '-' + r.barX + ')</text>' +
+    '<text x="' + (x0 + fw + 8) + '" y="' + (y0 + fh / 2 + 4) + '" font-size="10.5" font-weight="700" fill="#1e293b">By=' + CK.fmt(r.By, 2) + '</text>' +
+    '<text x="' + (W / 2) + '" y="246" text-anchor="middle" font-size="9.5" fill="#475569">เส้นประแดง = เฉือนทะลุ b0 · เส้นประน้ำเงิน = เฉือนทางเดียว d</text>' +
+  '</svg>';
+}
+
+function buildFootingSectionSVG(r){
+  const W = 310, H = 260;
+  const x0 = 42, fw = 216, yTop = 98, fh = 52;
+  const cw = 38, cx0 = x0 + (fw - cw) / 2;
+  const yBot = yTop + fh;
+
+  // Soil pressure trapezoid below base
+  const qMax = Math.max(0.01, r.qs_max);
+  const hR = 46;
+  const hL = Math.max(4, Math.min(46, (Math.max(0, r.qs_min) / qMax) * hR));
+  const yP0 = yBot + 16;
+
+  let dots = '';
+  for (let i = 0; i < 7; i++){
+    const bx = x0 + 14 + i * ((fw - 28) / 6);
+    dots += '<circle cx="' + bx.toFixed(1) + '" cy="' + (yBot - 10) + '" r="3.4" fill="#1d4ed8"/>';
+  }
+
+  const dLen = r.isSI ? 0 : 0;
+  return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="รูปตัดฐานรากแผ่และแผนภาพแรงดันดิน">' +
+    '<text x="' + (W / 2) + '" y="17" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">รูปตัดฐานราก &amp; แรงดันดินใช้งาน</text>' +
+    // Column stub & load arrow
+    '<rect x="' + cx0 + '" y="46" width="' + cw + '" height="' + (yTop - 46) + '" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.8"/>' +
+    '<line x1="' + (cx0 + cw / 2) + '" y1="24" x2="' + (cx0 + cw / 2) + '" y2="43" stroke="#b91c1c" stroke-width="2.2"/>' +
+    '<polygon points="' + (cx0 + cw / 2) + ',45 ' + (cx0 + cw / 2 - 4) + ',38 ' + (cx0 + cw / 2 + 4) + ',38" fill="#b91c1c"/>' +
+    '<text x="' + (cx0 + cw / 2 + 8) + '" y="36" font-size="10" font-weight="700" fill="#b91c1c">Ps=' + CK.fmt(r.Ps, 1) + ', Pu=' + CK.fmt(r.Pu, 1) + ' ' + r.u.force + '</text>' +
+    // Footing block & rebar
+    '<rect x="' + x0 + '" y="' + yTop + '" width="' + fw + '" height="' + fh + '" fill="#f8fafc" stroke="#1e293b" stroke-width="2"/>' +
+    '<line x1="' + (x0 + 10) + '" y1="' + (yBot - 15) + '" x2="' + (x0 + fw - 10) + '" y2="' + (yBot - 15) + '" stroke="#b91c1c" stroke-width="2.6"/>' +
+    dots +
+    '<text x="' + (x0 + fw + 7) + '" y="' + (yTop + fh / 2 + 4) + '" font-size="10.5" font-weight="700" fill="#1e293b">h=' + CK.fmt(r.h, dLen) + '</text>' +
+    // Soil bearing pressure trapezoid
+    '<polygon points="' + x0 + ',' + yP0 + ' ' + (x0 + fw) + ',' + yP0 + ' ' + (x0 + fw) + ',' + (yP0 + hR) + ' ' + x0 + ',' + (yP0 + hL).toFixed(1) + '" fill="rgba(10,107,54,0.13)" stroke="#0a6b36" stroke-width="1.5"/>' +
+    '<text x="' + x0 + '" y="' + (yP0 + hL + 13).toFixed(1) + '" font-size="9.5" font-weight="700" fill="#0a6b36">qmin=' + CK.fmt(r.qs_min, 2) + '</text>' +
+    '<text x="' + (x0 + fw) + '" y="' + (yP0 + hR + 13) + '" text-anchor="end" font-size="9.5" font-weight="700" fill="#0a6b36">qmax=' + CK.fmt(r.qs_max, 2) + ' ≤ qa=' + CK.fmt(r.qa, 1) + '</text>' +
+  '</svg>';
+}
+
+function buildSummaryTableHTML(r){
+  const F = CK.fmt;
+  const rows = [
+    { name: 'แรงดันดินใช้งาน (qs,max vs qa)', d: F(r.qs_max, 2) + ' ' + r.u.soil, c: F(r.qa, 2) + ' ' + r.u.soil, ratio: r.ratioSoil, ok: r.okSoil },
+    { name: 'แรงเฉือนทะลุสองทาง (vu vs φvc)', d: F(r.vu_max_stress, 2) + ' ' + r.u.stress, c: F(r.phiVcStress, 2) + ' ' + r.u.stress, ratio: r.ratioPunch, ok: r.vu_max_stress <= r.phiVcStress + 1e-6 },
+    { name: 'แรงเฉือนคานทางเดียว X / Y', d: F(Math.max(r.Vux, r.Vuy), 2) + ' ' + r.u.force, c: F(Math.min(r.phiVcx, r.phiVcy), 2) + ' ' + r.u.force, ratio: Math.max(r.Vux / r.phiVcx, r.Vuy / r.phiVcy), ok: r.Vux <= r.phiVcx + 1e-6 && r.Vuy <= r.phiVcy + 1e-6 },
+    { name: 'โมเมนต์เหล็กเสริมแนว X (' + r.nx + '-' + r.barX + ')', d: F(r.Mux_face, 2) + ' ' + r.u.mom, c: F(r.phiMnx, 2) + ' ' + r.u.mom, ratio: r.phiMnx > 0 ? r.Mux_face / r.phiMnx : 0, ok: r.phiMnx >= r.Mux_face - 1e-6 && r.AsProvX >= r.AsMinX - 1e-6 },
+    { name: 'โมเมนต์เหล็กเสริมแนว Y (' + r.ny + '-' + r.barY + ')', d: F(r.Muy_face, 2) + ' ' + r.u.mom, c: F(r.phiMny, 2) + ' ' + r.u.mom, ratio: r.phiMny > 0 ? r.Muy_face / r.phiMny : 0, ok: r.phiMny >= r.Muy_face - 1e-6 && r.AsProvY >= r.AsMinY - 1e-6 }
+  ];
+  let html = '<div class="sum-tbl-wrap" style="display:block"><table class="sumtbl"><thead><tr><th>รายการตรวจสอบ</th><th class="r">ค่าที่เกิด</th><th class="r">กำลังรับได้</th><th class="r">อัตราส่วน</th><th class="c">ผล</th></tr></thead><tbody>';
+  rows.forEach(function(rw){
+    html += '<tr><td><b>' + CK.esc(rw.name) + '</b></td><td class="r">' + CK.esc(rw.d) + '</td><td class="r">' + CK.esc(rw.c) + '</td><td class="r">' + F(rw.ratio, 2) + '</td><td class="c">' + CK.badgeHTML(rw.ok ? 'pass' : 'fail', rw.ok ? '✓ ผ่าน' : '✕ ไม่ผ่าน') + '</td></tr>';
+  });
+  html += '</tbody></table></div>';
+  return html;
+}
+
+const HELP_MAP = {
+  Bx:     { title: 'ความกว้างฐานรากแนวแกน X (Bx)', desc: 'ขนาดฐานรากในทิศทางแกน X (ม.) รับความเยื้องศูนย์ ex = Mx/P', rec: 'ฐานรากแผ่อาคารพักอาศัยนิยม 1.20–2.50 ม.', std: 'ACI 318-25 Chapter 13' },
+  By:     { title: 'ความยาวฐานรากแนวแกน Y (By)', desc: 'ขนาดฐานรากในทิศทางแกน Y (ม.) รับความเยื้องศูนย์ ey = My/P', rec: 'นิยมใช้ฐานจัตุรัส Bx = By เว้นแต่ติดแนวเขตที่ดินหรือมีโมเมนต์ทิศทางเดียวสูง', std: 'ACI 318-25 Chapter 13' },
+  h:      { title: 'ความหนาฐานราก (h)', desc: 'ความหนารวมของคอนกรีตฐานราก ต้องเพียงพอรับแรงเฉือนทะลุโดยไม่ต้องใส่เหล็กปลอก', rec: 'ความลึกประสิทธิผล d ต้องไม่น้อยกว่า 15 ซม. (ความหนารวมทั่วไป ≥ 30–60 ซม.)', std: 'ACI 318-25 §13.3.1.2' },
+  cov:    { title: 'ระยะหุ้มคอนกรีตใต้ฐานราก', desc: 'ระยะหุ้มสุทธิจากผิวคอนกรีตใต้ฐานถึงเหล็กตะแกรงล่าง', rec: 'คอนกรีตหล่อชิดดินถาวร ACI กำหนด ≥ 7.5 ซม. (75 มม.) หากมีคอนกรีตหยาบ (Lean) รองพื้นอย่างดีในงานไทยบางแห่งใช้ 5.0–7.5 ซม.', std: 'ACI 318-25 Table 20.5.1.3.1' },
+  cx:     { title: 'ขนาดเสาตอม่อแนว X (cx)', desc: 'ความกว้างหน้าตัดเสาตอม่อในแนวแกน X', rec: '20–50 ซม.', std: 'ACI 318-25' },
+  cy:     { title: 'ขนาดเสาตอม่อแนว Y (cy)', desc: 'ความลึกหน้าตัดเสาตอม่อในแนวแกน Y', rec: '20–50 ซม.', std: 'ACI 318-25' },
+  colLoc: { title: 'ตำแหน่งเสาบนฐานราก (αs)', desc: 'ตัวแปร αs ในสมการแรงเฉือนทะลุข้อที่ 3 ของ ACI ตาราง 22.6.5.2 รวมถึงรูปร่างเส้นรอบรูปวิกฤต b0', rec: 'เสากลางฐาน αs = 40, เสาชิดขอบฐาน αs = 30, เสามุมฐาน αs = 20', std: 'ACI 318-25 §22.6.5.3' },
+  qa:     { title: 'กำลังรับน้ำหนักปลอดภัยของดิน (qa)', desc: 'หน่วยแรงแบกทานที่ยอมให้ของชั้นดินที่ระดับก้นฐานราก (Allowable Soil Bearing Capacity)', rec: 'ดินเหนียวอ่อน กทม. ~ 2–4 ตัน/ตร.ม., ดินเหนียวแข็งปานกลาง/ทรายแน่นปานกลาง ~ 8–15 ตัน/ตร.ม., ดินดาน/ลูกรังแน่น ~ 15–25 ตัน/ตร.ม. (ต้องอ้างอิงผลเจาะสำรวจดิน)', std: 'วิศวกรรมปฐพีกลศาสตร์' },
+  hs:     { title: 'ความลึกดินถมเหนือหลังฐานราก', desc: 'ความหนาของชั้นดินถมตั้งแต่ผิวบนของฐานรากถึงระดับผิวดินเดิม', rec: 'ใช้คำนวณน้ำหนักกดทับเมื่อตรวจ qa แบบรวม (Gross Bearing Pressure)', std: 'หลักวิศวกรรมฐานราก' },
+  gs:     { title: 'หน่วยน้ำหนักดินถม (γs)', desc: 'น้ำหนักจำเพาะของดินถมเหนือฐานราก', rec: 'ดินถมบดอัดทั่วไปประมาณ 1.70–1.90 ตัน/ลบ.ม. (17–19 kN/m³)', std: 'วิศวกรรมปฐพีกลศาสตร์' },
+  qaType: { title: 'นิยามกำลังรับน้ำหนักดิน qa (Gross vs Net)', desc: 'Gross qa จะรวมน้ำหนักคอนกรีตฐานรากและดินถมเหนือฐานเข้าในแรงกดดินใช้งาน ส่วน Net qa คิดเฉพาะน้ำหนักสุทธิจากเสาตอม่อ', rec: 'การตรวจแบบ Gross qa เป็นวิธีที่ปลอดภัยและชัดเจนที่สุดเมื่อรายงานดินระบุ Gross Allowable Bearing', std: 'Das, Principles of Foundation Engineering' },
+  Ps:     { title: 'แรงตามแนวแกนใช้งาน (Ps = DL + LL)', desc: 'แรงกดจากเสาตอม่อที่สภาวะใช้งาน (ยังไม่คูณตัวคูณประลัย) ใช้สำหรับตรวจสอบขนาดฐานรากเทียบกับกำลังดิน qa', rec: 'ห้ามนำแรงประลัย Pu มาเทียบกับ qa โดยตรง', std: 'ACI 318-25 §13.3.1.1' },
+  Mxs:    { title: 'โมเมนต์ใช้งานเยื้องในแนวแกน X (Mx,s)', desc: 'โมเมนต์ดัดใช้งานที่ทำให้แรงลัพธ์เยื้องศูนย์ไปตามแนวความกว้าง Bx (ex = Mx,s / P)', rec: 'ใส่ 0 หากรับแรงกดตามศูนย์กลาง', std: 'ACI 318-25' },
+  Mys:    { title: 'โมเมนต์ใช้งานเยื้องในแนวแกน Y (My,s)', desc: 'โมเมนต์ดัดใช้งานที่ทำให้แรงลัพธ์เยื้องศูนย์ไปตามแนวความยาว By (ey = My,s / P)', rec: 'ใส่ 0 หากรับแรงกดตามศูนย์กลาง', std: 'ACI 318-25' },
+  Pu:     { title: 'แรงตามแนวแกนประลัย (Pu)', desc: 'แรงกดจากเสาตอม่อที่คูณตัวคูณประลัยแล้ว (เช่น 1.2DL + 1.6LL) ใช้คำนวณแรงดันดินประลัย qu สำหรับเช็คแรงเฉือนและออกแบบเหล็กเสริม', rec: 'ประมาณ 1.35–1.55 เท่าของ Ps', std: 'ACI 318-25 §5.3' },
+  Mux:    { title: 'โมเมนต์ประลัยเยื้องในแนวแกน X (Mu,x)', desc: 'โมเมนต์ประลัยที่ทำให้เกิดความเยื้องศูนย์ตามแนว Bx และถ่ายแรงเฉือนทะลุเยื้องศูนย์', rec: 'ใส่ 0 หากไม่มีโมเมนต์ที่โคนเสา', std: 'ACI 318-25 §8.4.4.2.3' },
+  Muy:    { title: 'โมเมนต์ประลัยเยื้องในแนวแกน Y (Mu,y)', desc: 'โมเมนต์ประลัยที่ทำให้เกิดความเยื้องศูนย์ตามแนว By', rec: 'ใส่ 0 หากไม่มีโมเมนต์ที่โคนเสา', std: 'ACI 318-25 §8.4.4.2.3' },
+  fc:     { title: 'กำลังอัดคอนกรีต (f\'c)', desc: 'กำลังอัดทรงกระบอกที่ 28 วัน', rec: 'ฐานรากทั่วไปใช้ 210–280 ksc (21–28 MPa)', std: 'ACI 318-25' },
+  fy:     { title: 'กำลังครากเหล็กเสริม (fy)', desc: 'หน่วยแรงครากเหล็กข้ออ้อยตะแกรงฐานราก', rec: 'SD40 = 4,000 ksc', std: 'มอก. 24' },
+  barX:   { title: 'เหล็กเสริมวางตามแนวแกน X', desc: 'ขนาดเหล็กข้ออ้อยที่วางพาดตามความกว้าง Bx (วางชั้นล่างสุด ได้ระยะ dx)', rec: 'นิยมใช้ DB12, DB16, DB20', std: 'ACI 318-25 §13.3' },
+  nx:     { title: 'จำนวนเส้นเหล็กตามแนว X (nx)', desc: 'จำนวนเส้นรวมทั้งหมดที่เรียงตลอดความกว้างด้าน By', rec: 'ระยะเรียงไม่ควรเกิน min(3h, 45 ซม.) แนะนำ 15–25 ซม.', std: 'ACI 318-25' },
+  barY:   { title: 'เหล็กเสริมวางตามแนวแกน Y', desc: 'ขนาดเหล็กข้ออ้อยที่วางพาดตามความยาว By (วางเทินบนเหล็กแนว X ได้ระยะ dy)', rec: 'นิยมใช้ DB12, DB16, DB20', std: 'ACI 318-25 §13.3' },
+  ny:     { title: 'จำนวนเส้นเหล็กตามแนว Y (ny)', desc: 'จำนวนเส้นรวมทั้งหมดที่เรียงตลอดความกว้างด้าน Bx', rec: 'หากฐานรากเป็นสี่เหลี่ยมผืนผ้า ต้องรวบเหล็กด้านสั้นไว้ในแถบกลางตามสัดส่วน γs = 2/(β+1)', std: 'ACI 318-25 §13.3.3.3' }
+};
+
+function buildReportHTML(state, meta, itemName){
+  const r = compute(state);
+  const F = CK.fmt;
+  const dLen = r.isSI ? 0 : 1;
+  const cls = r.sumAll.nFail > 0 ? 'bad' : (r.sumAll.nWarn > 0 ? 'warn' : 'ok');
+  const title = r.sumAll.nFail > 0
+    ? ('✕ ฐานรากแผ่ไม่ผ่านเกณฑ์ (' + r.sumAll.nFail + ' รายการ)')
+    : '✓ ฐานรากแผ่ คสล. ผ่านเกณฑ์ตามมาตรฐาน ACI 318-25';
+  const sub = 'ขนาด ' + F(r.Bx, 2) + '×' + F(r.By, 2) + ' ม. หนา ' + F(r.h, dLen) + ' ' + r.u.len +
+    ' · qs,max = ' + F(r.qs_max, 2) + '/' + F(r.qa, 1) + ' ' + r.u.soil +
+    ' · เฉือนทะลุ ' + F(r.ratioPunch * 100, 1) + '% · เหล็ก ' + r.nx + '-' + r.barX + ' / ' + r.ny + '-' + r.barY;
+
+  return CK.buildPrintDocHeaderHTML({
+      title: 'รายการคำนวณฐานรากแผ่คอนกรีตเสริมเหล็ก (Isolated Spread Footing)',
+      subtitle: 'ตรวจแรงดันดินใช้งาน (ASD) และออกแบบโครงสร้าง คสล. (Strength Design)',
+      standard: 'ACI 318-25 Chapter 13 & 22',
+      meta: meta,
+      itemName: itemName
+    }) +
+    '<div class="print-sec-title">1. ข้อมูลมิติฐานราก ชั้นดิน วัสดุ และแรงจากตอม่อ</div>' +
+    '<table class="ptbl"><tbody>' +
+      '<tr><th>ขนาดฐานราก Bx × By × h</th><td>' + F(r.Bx, 2) + ' × ' + F(r.By, 2) + ' ม. × หนา ' + F(r.h, dLen) + ' ' + r.u.len + ' (หุ้ม ' + F(r.cov, r.isSI ? 0 : 1) + ' ' + r.u.len + ')</td><th>เสาตอม่อ cx × cy</th><td>' + F(r.cx, dLen) + ' × ' + F(r.cy, dLen) + ' ' + r.u.len + ' (' + r.colLoc + ')</td></tr>' +
+      '<tr><th>กำลังรับน้ำหนักดิน qa</th><td>' + F(r.qa, 2) + ' ' + r.u.soil + ' (' + (r.qaType === 'gross' ? 'Gross รวมฐาน+ดินถม ' + F(r.hs, 2) + ' ม.' : 'Net เฉพาะแรงตอม่อ') + ')</td><th>วัสดุ f\'c / fy</th><td>' + F(r.fc, r.isSI ? 1 : 0) + ' / ' + F(r.fy, 0) + ' ' + r.u.stress + '</td></tr>' +
+      '<tr><th>แรงใช้งาน Ps / Mx,s / My,s</th><td>' + F(r.Ps, 2) + ' ' + r.u.force + ' / ' + F(r.Mxs, 2) + ' / ' + F(r.Mys, 2) + ' ' + r.u.mom + '</td><th>แรงประลัย Pu / Mu,x / Mu,y</th><td>' + F(r.Pu, 2) + ' ' + r.u.force + ' / ' + F(r.Mux, 2) + ' / ' + F(r.Muy, 2) + ' ' + r.u.mom + '</td></tr>' +
+    '</tbody></table>' +
+    '<div class="print-draw-grid">' +
+      '<div class="print-draw-cell"><h4>แปลนฐานรากและเส้นรอบรูปเฉือนวิกฤต</h4>' + buildFootingPlanSVG(r) + '</div>' +
+      '<div class="print-draw-cell"><h4>รูปตัดฐานรากและการกระจายแรงดันดิน</h4>' + buildFootingSectionSVG(r) + '</div>' +
+    '</div>' +
+    CK.buildVerdictHTML(cls, title, sub) +
+    '<div class="print-sec-title">2. ตรวจสอบแรงดันดินใต้ฐานรากที่สภาวะใช้งาน (Service Limit State)</div>' +
+    CK.buildPrintSingleTableHTML(r.items2) +
+    '<div class="print-sec-title">3. ตรวจสอบแรงเฉือนคานทางเดียวและแรงเฉือนทะลุสองทาง (ACI 318-25 §22.5–22.6)</div>' +
+    CK.buildPrintSingleTableHTML(r.items3) +
+    '<div class="print-sec-title">4. ตรวจสอบเหล็กเสริมรับโมเมนต์ 2 ทิศทาง และระยะฝังยึด (ACI 318-25 §13.3 & §25.4)</div>' +
+    CK.buildPrintSingleTableHTML(r.items4) +
+    CK.buildPrintSignHTML(meta);
+}
+
+window.FootingCalc = {
+  REBAR_DB: REBAR_DB,
+  defaultState: defaultState,
+  convertStateUnits: convertStateUnits,
+  compute: compute
+};
+
+if (!document.getElementById('appHeader')) return;
+
+const expanded2 = new Set(['2.2']);
+const expanded3 = new Set(['3.4', '3.5']);
+const expanded4 = new Set(['4.1', '4.2']);
+let lastCalc = null;
+
+const tool = CK.initTool({
+  toolId: 'footing',
+  toolTitle: 'รายการคำนวณฐานรากแผ่ คสล. (ACI 318-25)',
+  itemLabel: 'ฐานราก',
+  defaults: defaultState,
+  helpMap: HELP_MAP,
+  buildReportHTML: buildReportHTML,
+  onResetOrImport: function(st){
+    syncInputsFromState(st);
+    renderAll();
+  },
+  openDrawingSheet: function(st, openSheet, trig){
+    const r = lastCalc || compute(st);
+    openSheet('แปลนและรูปตัดฐานรากแผ่ คสล.',
+      '<div class="draw-grid">' +
+        '<div class="draw-box svg-wrap"><h4>แปลนฐานราก</h4>' + buildFootingPlanSVG(r) + '</div>' +
+        '<div class="draw-box svg-wrap"><h4>รูปตัดและแรงดันดิน</h4>' + buildFootingSectionSVG(r) + '</div>' +
+      '</div>', trig, true);
+  },
+  openSummarySheet: function(st, openSheet, trig){
+    const r = lastCalc || compute(st);
+    const cls = r.sumAll.nFail > 0 ? 'bad' : 'ok';
+    openSheet('สรุปผลการตรวจสอบฐานรากแผ่',
+      CK.buildVerdictHTML(cls, r.sumAll.nFail > 0 ? ('✕ ไม่ผ่าน ' + r.sumAll.nFail + ' รายการ') : '✓ ผ่านเกณฑ์ครบทุกข้อ',
+        'qs,max/qa = ' + CK.fmt(r.ratioSoil, 2) + ' · vu/φvc = ' + CK.fmt(r.ratioPunch, 2)) +
+      buildSummaryTableHTML(r), trig, true);
+  }
+});
+
+const INPUT_KEYS = ['Bx','By','h','cov','cx','cy','colLoc','qa','hs','gs','Ps','Mxs','Mys','Pu','Mux','Muy','fc','fy','barX','nx','barY','ny'];
+
+function syncUnitLabels(unit){
+  const isSI = unit === 'SI';
+  document.getElementById('unitBtnTH').setAttribute('aria-pressed', isSI ? 'false' : 'true');
+  document.getElementById('unitBtnSI').setAttribute('aria-pressed', isSI ? 'true' : 'false');
+  const map = isSI
+    ? { stress: 'MPa', len: 'มม.', force: 'kN', mom: 'kN-m', soil: 'kN/m²', dens: 'kN/m³' }
+    : { stress: 'ksc', len: 'ซม.', force: 'ตัน', mom: 'ตัน-ม.', soil: 'ตัน/ตร.ม.', dens: 'ตัน/ลบ.ม.' };
+  document.querySelectorAll('[data-u]').forEach(function(el){
+    const k = el.getAttribute('data-u');
+    if (map[k]) el.textContent = map[k];
+  });
+}
+
+function syncInputsFromState(st){
+  syncUnitLabels(st.unit);
+  INPUT_KEYS.forEach(function(k){
+    const el = document.getElementById('in_' + k);
+    if (el && st[k] !== undefined) el.value = st[k];
+  });
+  document.querySelectorAll('.seg-btn[data-seg]').forEach(function(btn){
+    btn.setAttribute('aria-pressed', String(st[btn.dataset.seg]) === btn.dataset.val ? 'true' : 'false');
+  });
+}
+
+function renderAll(){
+  const st = tool.getState();
+  const r = compute(st);
+  lastCalc = r;
+
+  document.getElementById('liveFootLabel').textContent =
+    CK.fmt(r.Bx, 2) + ' × ' + CK.fmt(r.By, 2) + ' ม. · หนา ' + CK.fmt(r.h, r.isSI ? 0 : 0) + ' ' + r.u.len;
+  document.getElementById('svgPlanBox').innerHTML = buildFootingPlanSVG(r);
+  document.getElementById('svgSecBox').innerHTML  = buildFootingSectionSVG(r);
+
+  CK.renderCheckList('chkSec2', 'badgeSec2', r.items2, null, expanded2);
+  CK.renderCheckList('chkSec3', 'badgeSec3', r.items3, null, expanded3);
+  CK.renderCheckList('chkSec4', 'badgeSec4', r.items4, null, expanded4);
+
+  const cls = r.sumAll.nFail > 0 ? 'bad' : (r.sumAll.nWarn > 0 ? 'warn' : 'ok');
+  const vTitle = r.sumAll.nFail > 0
+    ? ('✕ ฐานรากแผ่ไม่ผ่านเกณฑ์ (' + r.sumAll.nFail + ' รายการ)')
+    : (r.sumAll.nWarn > 0 ? '⚠ กำลังหลักผ่าน (ดูข้อสังเกตงอขอ/ความเยื้องศูนย์)' : '✓ ฐานรากแผ่ คสล. ผ่านเกณฑ์ครบทุกรายการ');
+  const vSub = 'แรงดันดิน ' + CK.fmt(r.qs_max, 2) + '/' + CK.fmt(r.qa, 2) + ' ' + r.u.soil +
+    ' · เฉือนทะลุ ' + CK.fmt(r.ratioPunch * 100, 1) + '%' +
+    ' · ตะแกรงเหล็ก ' + r.nx + '-' + r.barX + ' (X) & ' + r.ny + '-' + r.barY + ' (Y)';
+
+  document.getElementById('verdictBox').innerHTML = CK.buildVerdictHTML(cls, vTitle, vSub);
+  document.getElementById('summaryCard').innerHTML = buildSummaryTableHTML(r);
+  tool.updateHeaderStatus(cls, vTitle);
+}
+
+INPUT_KEYS.forEach(function(k){
+  const el = document.getElementById('in_' + k);
+  if (!el) return;
+  const onChg = function(){
+    const st = tool.getState();
+    st[k] = (k === 'colLoc' || k === 'barX' || k === 'barY') ? el.value : Number(el.value);
+    tool.saveState();
+    renderAll();
+  };
+  el.addEventListener('input', onChg);
+  el.addEventListener('change', onChg);
+});
+
+document.querySelectorAll('.seg-btn[data-seg]').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    const st = tool.getState();
+    st[btn.dataset.seg] = btn.dataset.val;
+    tool.saveState();
+    syncInputsFromState(st);
+    renderAll();
+  });
+});
+
+document.getElementById('unitBtnTH').addEventListener('click', function(){
+  const next = convertStateUnits(tool.getState(), 'TH');
+  tool.setState(next);
+  syncInputsFromState(next);
+  renderAll();
+});
+document.getElementById('unitBtnSI').addEventListener('click', function(){
+  const next = convertStateUnits(tool.getState(), 'SI');
+  tool.setState(next);
+  syncInputsFromState(next);
+  renderAll();
+});
+
+document.getElementById('btnReset').addEventListener('click', function(){ tool.resetAll(); });
+document.getElementById('btnOpenReportBottom').addEventListener('click', function(e){ tool.openReportOverlay(e.currentTarget); });
+
+syncInputsFromState(tool.getState());
+renderAll();
+
+})();
+</script>
+</body>
+</html>

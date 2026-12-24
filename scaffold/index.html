@@ -149,6 +149,7 @@ details.warnbox{padding:6px 12px;margin:6px 0}details.warnbox summary{cursor:poi
 <body>
 <div class="wrap">
   <div id="statusbar" class="noprint" role="status" aria-live="polite" onclick="(document.getElementById('websum')||document.body).scrollIntoView({behavior:'smooth'})"></div>
+  <div class="noprint" style="margin:2px 0 4px"><a href="../" style="display:inline-flex;align-items:center;gap:4px;min-height:38px;color:var(--accent);text-decoration:none;font-weight:700;font-size:15px">‹ กลับหน้ารวมรายการคำนวณ</a></div>
   <div class="pghead"><h1>รายการคำนวณนั่งร้าน</h1><span class="sm">ด้วยวิธี ASD (Allowable Stress Design)</span></div>
   <div class="bar noprint">
     <button onclick="resetAll()">คืนค่าเริ่มต้น</button>
@@ -168,8 +169,13 @@ details.warnbox{padding:6px 12px;margin:6px 0}details.warnbox summary{cursor:poi
     เครื่องมือช่วยตรวจสอบเบื้องต้น ต้องให้วิศวกรผู้มีใบอนุญาตตรวจสอบและรับรองก่อนใช้งานจริง ผู้จัดทำไม่รับผิดชอบต่อความเสียหายจากการนำผลไปใช้โดยไม่ผ่านการตรวจสอบ
   </div>
   <div class="card share noprint">
-    <h2>แชร์ค่าที่กรอก</h2>
-    <div class="bar"><button class="main" type="button" onclick="shareCopy()">คัดลอกลิงก์แชร์</button></div>
+    <h2>สร้างไฟล์และส่งต่องานคำนวณ</h2>
+    <div class="bar">
+      <button class="main" type="button" onclick="shareCopy()">🔗 คัดลอกลิงก์แชร์</button>
+      <button type="button" id="scSaveJsonBtn">💾 บันทึกไฟล์ .json</button>
+      <button type="button" id="scLoadJsonBtn">📂 เปิดไฟล์ .json</button>
+      <input type="file" id="scFileJsonIn" accept=".json,application/json" style="display:none">
+    </div>
     <div class="field"><label for="shareOut">ลิงก์ที่สร้าง (ถ้าปุ่มคัดลอกไม่ทำงาน ให้กดค้างที่ช่องนี้แล้วคัดลอกเอง)</label><div class="row"><input id="shareOut" type="text" readonly></div></div>
     <div class="note" id="shareMsg" aria-live="polite">ลิงก์เก็บค่าที่กรอกทั้งหมดรวมถึงชื่อโครงการ ผู้รับเปิดแล้วเห็นค่าและผลเหมือนกัน ผู้รับแก้ค่าได้โดยไม่กระทบต้นฉบับของคุณ</div>
   </div>
@@ -177,15 +183,15 @@ details.warnbox{padding:6px 12px;margin:6px 0}details.warnbox summary{cursor:poi
     <h2>แจ้งข้อผิดพลาด / ข้อเสนอแนะ</h2>
     <div class="bar"><button class="main" type="button" onclick="openFeedback()">เปิดฟอร์มแจ้งข้อผิดพลาด / ข้อเสนอแนะ</button></div>
   </div>
-  <div class="card">
-    <h2>ผู้จัดทำ</h2>
+  <div class="card noprint">
+    <h2>ผู้จัดทำและการสนับสนุนโครงการ</h2>
     <p>รายการคำนวณนี้จัดทำโดย <b>คมกฤช พัฒนาวงศ์ธรรม</b> Intania 101 ภย.87843 และ Claude</p>
     <p class="note" style="font-size:14px">สนับสนุนค่ากาแฟผู้จัดทำได้ครับ ขอบคุณครับ</p>
-    <p class="note" style="font-size:13px">ค่าที่กรอกเก็บไว้ในเบราว์เซอร์ของคุณเท่านั้น ไม่ถูกส่งไปที่เซิร์ฟเวอร์ · อัปเดตล่าสุด 2 พ.ย. 2569</p>
+    <p class="note" style="font-size:13px">ค่าที่กรอกเก็บไว้ในเบราว์เซอร์ของคุณเท่านั้น ไม่ถูกส่งไปที่เซิร์ฟเวอร์ · อัปเดตล่าสุด ธ.ค. 2569</p>
     <p class="note" style="font-size:13px">© 2569 คมกฤช พัฒนาวงศ์ธรรม สงวนลิขสิทธิ์ ใช้งานได้ฟรี ห้ามคัดลอก ดัดแปลง หรือนำไปขายหรือจำหน่ายต่อโดยไม่ได้รับอนุญาตเป็นลายลักษณ์อักษร · ผลที่ได้เป็นเครื่องมือช่วยตรวจสอบเบื้องต้น ต้องให้วิศวกรผู้มีใบอนุญาตตรวจสอบและรับรองก่อนนำไปใช้งานจริง</p>
     <img class="qr" id="qrimg" src="qr.jpg" alt="QR code สนับสนุนค่ากาแฟ (กดเพื่อขยาย)" title="กดเพื่อขยาย" style="cursor:zoom-in" onerror="this.style.display='none'">
   </div>
-  <div class="card">
+  <div class="card noprint">
     <h2>ที่มาอ้างอิงและขอบคุณ</h2>
     <ol class="refs">
       <li>เสริมพันธ์ เอี่ยมจะบก. <i>การออกแบบนั่งร้าน (Scaffold Design)</i>. มหาวิทยาลัยราชภัฏอุดรธานี เผยแพร่โดย TumCivil. <a href="https://engfanatic.tumcivil.com/tumcivil_1/media/Sermpun/Scaffold_Design_TumCivil.pdf" target="_blank" rel="noopener">Scaffold_Design_TumCivil.pdf</a></li>
@@ -1621,7 +1627,37 @@ body.rpt-mode #rpt{display:block}
  .rpt-page{margin:0;left:0;box-shadow:none;break-after:page;page-break-after:always}
  .rpt-page:last-of-type{break-after:auto;page-break-after:auto}
 }
+.rpt-wm{position:absolute;inset:0;pointer-events:none;z-index:15;display:flex;flex-direction:column;justify-content:space-around;align-items:center;overflow:hidden}
+.rpt-wm-item{transform:rotate(-30deg);text-align:center;color:rgba(15,23,42,0.085);font-weight:800;font-size:21pt;line-height:1.35;white-space:nowrap;user-select:none}
+.rpt-wm-item small{display:block;font-size:11.5pt;font-weight:700}
+body.report-unlocked .rpt-wm{display:none!important}
+.print-watermark{display:none!important}
+#rpt .rpt-bar button.unlock-btn{background:#fff8eb;color:#9a4e00;border-color:#f5c56c;font-weight:700}
+#rpt .rpt-bar button.unlock-btn.is-unlocked{background:#dff5e8;color:#0a7a3e;border-color:#0a7a3e}
+.unlock-box{display:grid;gap:12px;font-size:14.5px}
+.unlock-tier-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.unlock-tier{padding:10px 12px;border-radius:11px;border:1.5px solid var(--line);background:var(--bg);text-align:left}
+.unlock-tier.hl{border-color:var(--accent);background:rgba(31,95,191,.07)}
+.unlock-tier b{display:block;font-size:16px;color:var(--ink)}
+.unlock-tier span{font-size:12.5px;color:var(--mute);line-height:1.35;display:block;margin-top:2px}
+.unlock-ref-box{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:11px;background:var(--bg);border:1px dashed var(--accent)}
+.unlock-ref-code{font-size:20px;font-weight:800;color:var(--accent)}
+.unlock-qr-wrap{text-align:center;padding:10px;background:#fff;border:1px solid var(--line);border-radius:12px}
+.unlock-qr-wrap img{width:185px;max-width:100%;height:auto;display:block;margin:0 auto}
+.unlock-qr-wrap small{display:block;margin-top:4px;color:#374151;font-size:12.5px;font-weight:600}
+.unlock-input-row{display:flex;gap:6px}
+.unlock-input-row input{flex:1 1 auto;min-width:0;min-height:42px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-family:Consolas,monospace;font-size:14px}
+.btn-ios{min-height:42px;padding:0 14px;border-radius:8px;border:1px solid var(--accent);font:inherit;font-weight:700;cursor:pointer}
+.btn-ios.primary{background:var(--accent);color:#fff}
+.btn-ios.tinted{background:rgba(31,95,191,.10);color:var(--accent);border-color:transparent}
+.ck-status-note{margin:6px 0 0;font-size:13px;color:var(--mute)}
+.ck-status-note.ok{color:var(--ok);font-weight:700}
+.ck-status-note.err{color:var(--bad);font-weight:700}
+.ck-qr-zoom{position:fixed;inset:0;z-index:2600;background:rgba(0,0,0,.76);display:flex;align-items:center;justify-content:center;padding:16px;cursor:zoom-out}
+.ck-qr-zoom img{width:min(90vw,420px);height:auto;background:#fff;padding:12px;border-radius:16px}
 </style>
+<script src="../shared/config.js"></script>
+<script src="../shared/calc-kit.js"></script>
 <script id="rpt-js">
 (function(){
  const META_KEY='scaffold_rpt_meta_v1';
@@ -1632,6 +1668,30 @@ body.rpt-mode #rpt{display:block}
  const rb=ok=>`<span class="rb ${ok?'ok':'bad'}">${ok?'✓ ผ่าน':'✗ ไม่ผ่าน'}</span>`;
  const loadMeta=()=>{let m={};try{m=JSON.parse(localStorage.getItem(META_KEY)||'{}')||{};}catch(e){}return Object.assign({},window.SHARE_MEM||{},m);};
  const saveMeta=m=>{try{localStorage.setItem(META_KEY,JSON.stringify(m));}catch(e){}};
+ const scUnlock = window.CalcKit ? window.CalcKit.attachExistingReportUnlock({
+   toolId: 'scaffold',
+   toolTitle: 'รายการคำนวณนั่งร้านและค้ำยัน (ASD)',
+   storageKey: 'scaffold_asd_v1',
+   qrSrc: '../shared/qr.jpg',
+   onUnlockChange: function(){ syncScUnlockUI(); }
+ }) : null;
+ function wmPageHTML(){
+   const wmMain = (window.CalcConfig && window.CalcConfig.watermarkMain) || 'เอกสารตรวจสอบเบื้องต้น (รุ่นใช้งานฟรี)';
+   const wmSub  = (window.CalcConfig && window.CalcConfig.watermarkSub)  || 'คำนวณฟรีที่ phonekomkrit.github.io/calc';
+   const item = `<div class="rpt-wm-item">${esc(wmMain)}<small>${esc(wmSub)}</small></div>`;
+   return `<div class="rpt-wm" aria-hidden="true">${item}${item}${item}</div>`;
+ }
+ function syncScUnlockUI(){
+   if(!scUnlock)return;
+   const st = scUnlock.getStatus();
+   const b = document.getElementById('rptUnlockBtn');
+   if(b){
+     b.className = 'unlock-btn' + (st.unlocked ? ' is-unlocked' : '');
+     b.textContent = st.unlocked ? '✓ ไร้ลายน้ำแล้ว' : ('✨ ลบลายน้ำ ' + ((window.CalcConfig && window.CalcConfig.priceSingleReport) || 50) + '฿');
+   }
+   const sv = document.getElementById('rptSave');
+   if(sv) sv.textContent = st.unlocked ? 'บันทึกเป็น PDF ลงเครื่อง' : 'บันทึก PDF (ฟรี มีลายน้ำ)';
+ }
 
  /* ---------- ภาพตัดขวางสำหรับพิมพ์: ทำสำเนา SVG ตัดปุ่ม/เมนูออก เปลี่ยนช่องกรอกเป็นตัวเลข ---------- */
  const hdHTML=pr=>(pr?'โครงการ: '+esc(pr)+' · ':'')+'ด้วยวิธี ASD (Allowable Stress Design)';
@@ -1740,7 +1800,7 @@ body.rpt-mode #rpt{display:block}
   const today=new Date().toLocaleDateString('th-TH',{year:'numeric',month:'long',day:'numeric'});
   const mv=(k,lab)=>`<div>${lab}<span class="v" contenteditable="true" data-k="${k}">${esc(meta[k]!==undefined?meta[k]:(k==='date'?today:''))}</span></div>`;
   const signBlock=(cls)=>`<div class="rpt-sign ${cls}"><div><div class="sl"></div><div class="nm">( ${esc(meta.by||'........................................')} )</div><div>วิศวกรผู้คำนวณ</div><div>เลขที่ใบอนุญาต ${esc(meta.lic||'................')}</div></div></div>`;
-  const foot=(i)=>`<div class="rpt-foot"><span>รายการคำนวณนั่งร้านและค้ำยันแบบหล่อคอนกรีต</span><span>หน้า ${i}/3</span></div>`;
+  const foot=(i)=>`<div class="rpt-foot"><span>รายการคำนวณนั่งร้านและค้ำยันแบบหล่อคอนกรีต (ต้องให้วิศวกรตรวจสอบและรับรองก่อนใช้งานจริง)</span><span>หน้า ${i}/3</span></div>`;
 
   /* หน้า 1 */
   let p1=`<div class="rpt-head"><h1>รายการคำนวณนั่งร้าน</h1><span class="sm">ด้วยวิธี ASD (Allowable Stress Design)</span></div>
@@ -1821,12 +1881,17 @@ ${foot(2)}`;
   if(!root){root=document.createElement('div');root.id='rpt';document.body.appendChild(root);}
   const r=build();
   if(r.err){alert(r.err);return;}
-  root.innerHTML=`<div class="rpt-bar"><button class="main" id="rptSave" type="button">บันทึกเป็น PDF ลงเครื่อง</button><button id="rptPrint" type="button">พิมพ์</button><button id="rptClose" type="button">ปิดตัวอย่าง</button><span class="rpt-hint">แก้ชื่อโครงการ ผู้คำนวณ วันที่ ได้โดยแตะที่เส้นประ · ตัวอย่าง 3 หน้า A4 (พิมพ์แนวตั้ง)</span><span id="rptWarn"></span></div>`+r.pages.map(h=>`<div class="rpt-page">${h}</div>`).join('');
+  const lineWarn = (scUnlock && scUnlock.isLineInAppBrowser()) ? '<span class="rpt-warn">เปิดใน LINE อาจโหลด PDF ไม่ได้ แนะนำกดเมนูเปิดใน Safari/Chrome</span>' : '';
+  root.innerHTML=`<div class="rpt-bar"><button class="unlock-btn" id="rptUnlockBtn" type="button">✨ ลบลายน้ำ 50฿</button><button class="main" id="rptSave" type="button">บันทึก PDF (ฟรี มีลายน้ำ)</button><button id="rptPrint" type="button">พิมพ์</button><button id="rptClose" type="button">ปิดตัวอย่าง</button><span class="rpt-hint">แก้ชื่อโครงการ ผู้คำนวณ วันที่ ได้โดยแตะที่เส้นประ · ตัวอย่าง 3 หน้า A4</span>${lineWarn}<span id="rptWarn"></span></div>`+r.pages.map(h=>`<div class="rpt-page">${wmPageHTML()}${h}</div>`).join('');
   document.body.classList.add('rpt-mode');
+  syncScUnlockUI();
   root.scrollTop=0;
+  const uBtnEl = root.querySelector('#rptUnlockBtn');
+  if(uBtnEl && scUnlock) uBtnEl.onclick = ()=>scUnlock.openUnlockModal();
   root.querySelectorAll('.v[data-k]').forEach(el=>el.addEventListener('input',()=>{const m=loadMeta();m[el.dataset.k]=el.textContent;saveMeta(m);root.querySelectorAll('.hd2').forEach(e=>e.innerHTML=hdHTML(m.proj));}));
-  root.querySelector('#rptPrint').onclick=()=>window.print();
+  root.querySelector('#rptPrint').onclick=()=>{syncScUnlockUI();window.print();};
   root.querySelector('#rptSave').onclick=async function(){
+   syncScUnlockUI();
    const btn=this,old=btn.textContent;
    if(!(window.html2canvas&&window.jspdf)){alert('ไม่พบตัวสร้าง PDF ในไฟล์นี้ จะเปิดหน้าต่างพิมพ์แทน');window.print();return;}
    btn.disabled=true;
@@ -1843,7 +1908,7 @@ ${foot(2)}`;
     const nm=['รายการคำนวณนั่งร้าน',clean(m.proj),new Date().toISOString().slice(0,10)].filter(Boolean).join('_')+'.pdf';
     const url=URL.createObjectURL(pdf.output('blob')),a=document.createElement('a');a.href=url;a.download=nm;a.style.display='none';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(url);a.remove();},4000);
    }catch(e){console.error(e);alert('สร้าง PDF ไม่สำเร็จ จะเปิดหน้าต่างพิมพ์แทน (เลือก Save as PDF)');window.print();}
-   finally{btn.disabled=false;btn.textContent=old;}
+   finally{btn.disabled=false;btn.textContent=old;syncScUnlockUI();}
   };
   root.querySelector('#rptClose').onclick=()=>document.body.classList.remove('rpt-mode');
   const over=[...root.querySelectorAll('.rpt-page')].map((pg,i)=>pg.scrollHeight>pg.clientHeight+2?i+1:0).filter(Boolean);
@@ -1858,6 +1923,50 @@ ${foot(2)}`;
  }
  addBtn();
  document.addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remove('rpt-mode');});
+
+ // JSON File Export / Import for Scaffold
+ const svBtn = document.getElementById('scSaveJsonBtn');
+ const ldBtn = document.getElementById('scLoadJsonBtn');
+ const flIn  = document.getElementById('scFileJsonIn');
+ const shMsg = document.getElementById('shareMsg');
+ if(svBtn){
+   svBtn.onclick = function(){
+     const m = loadMeta();
+     const cleanProj = String(m.proj || 'scaffold').replace(/[\\/:*?"<>|\s]+/g,'_').slice(0,40);
+     const fn = ['scaffold', cleanProj, new Date().toISOString().slice(0,10)].join('_') + '.calc.json';
+     const blob = new Blob([JSON.stringify({ app:'phonekomkrit-civil-calc', tool:'scaffold', exportedAt:new Date().toISOString(), state:state, meta:m }, null, 2)], {type:'application/json;charset=utf-8'});
+     const u = URL.createObjectURL(blob), a = document.createElement('a');
+     a.href = u; a.download = fn; document.body.appendChild(a); a.click();
+     setTimeout(()=>{ URL.revokeObjectURL(u); a.remove(); }, 2000);
+     if(shMsg) shMsg.textContent = '✓ ดาวน์โหลดไฟล์ ' + fn + ' เรียบร้อยแล้ว';
+   };
+ }
+ if(ldBtn && flIn){
+   ldBtn.onclick = function(){ flIn.value = ''; flIn.click(); };
+   flIn.onchange = function(){
+     const f = flIn.files && flIn.files[0]; if(!f)return;
+     const rd = new FileReader();
+     rd.onload = function(){
+       try{
+         const obj = JSON.parse(String(rd.result||'{}'));
+         if(!obj || !obj.state || (obj.tool && obj.tool !== 'scaffold')){
+           if(shMsg) shMsg.textContent = 'ไฟล์ JSON ไม่ใช่ของหมวดนั่งร้าน';
+           return;
+         }
+         Object.assign(state, obj.state);
+         try{ save(); }catch(e){}
+         if(obj.meta){
+           saveMeta(obj.meta);
+           ['proj','site','by','lic'].forEach(k=>{const el=document.getElementById('pj_'+k);if(el)el.value=obj.meta[k]||'';});
+           const de=document.getElementById('pj_date');if(de&&obj.meta.dateISO)de.value=obj.meta.dateISO;
+         }
+         render();
+         if(shMsg) shMsg.textContent = '✓ โหลดข้อมูลจากไฟล์ ' + f.name + ' สำเร็จ';
+       }catch(e){ if(shMsg) shMsg.textContent = 'อ่านไฟล์ไม่สำเร็จ'; }
+     };
+     rd.readAsText(f);
+   };
+ }
 })();
 
 (function(){

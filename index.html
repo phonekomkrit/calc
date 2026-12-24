@@ -2,27 +2,819 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>รายการคำนวณงานวิศวกรรมโยธา</title>
-<meta name="description" content="รวมรายการคำนวณงานวิศวกรรมโยธา ใช้ง่ายผ่านเว็บ">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>รวมรายการคำนวณงานวิศวกรรมโยธา (10 หมวด)</title>
+<meta name="description" content="รวมเครื่องมือคำนวณงานวิศวกรรมโยธา 10 หมวด ใช้งานฟรีผ่านมือถือและคอมพิวเตอร์ แสดงสูตร แทนค่า และเลขข้อมาตรฐานอ้างอิง พิมพ์รายงาน A4 PDF ได้ทันที ไม่ต้องสมัครสมาชิก">
 <style>
-body{margin:0;font:18px/1.6 "Sarabun","Noto Sans Thai","Leelawadee UI",Tahoma,sans-serif;background:#f5f7fa;color:#111827}
-main{max-width:720px;margin:0 auto;padding:24px 16px}
-h1{font-size:26px;margin:0 0 4px}
-p.sub{color:#4b5563;margin:0 0 20px}
-a.item{display:block;background:#fff;border:1px solid #c7ccd4;border-radius:12px;padding:16px;margin-bottom:12px;color:inherit;text-decoration:none}
-a.item:hover{border-color:#1f5fbf}
-a.item b{display:block;font-size:20px;color:#1f5fbf}
-.note{font-size:14px;color:#4b5563;margin-top:24px}
+:root{
+  --bg:#f2f2f7;
+  --card:#ffffff;
+  --card-sub:#f7f7fa;
+  --ink:#111827;
+  --ink-2:#374151;
+  --mute:#636366;
+  --line:#d1d1d6;
+  --line-soft:#e5e5ea;
+  --accent:#005ecb;
+  --accent-btn:#007aff;
+  --accent-bg:rgba(0,122,255,0.10);
+  --ok:#0a6b36;
+  --ok-bg:#e6f6ec;
+  --ok-bd:#a7dfc0;
+  --warn:#92400e;
+  --warn-bg:#fff8eb;
+  --warn-bd:#f5c56c;
+  --input-bg:#efeef3;
+  --radius:14px;
+  --shadow-sm:0 1px 2px rgba(0,0,0,0.05), 0 1px 3px rgba(0,0,0,0.04);
+  --shadow-hover:0 4px 14px rgba(0,0,0,0.08);
+  --t-fast:160ms;
+  --ease-out:cubic-bezier(0.22,1,0.36,1);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#000000;
+    --card:#1c1c1e;
+    --card-sub:#242426;
+    --ink:#f2f2f7;
+    --ink-2:#d1d1d6;
+    --mute:#98989f;
+    --line:#38383a;
+    --line-soft:#2c2c2e;
+    --accent:#4da3ff;
+    --accent-btn:#0a84ff;
+    --accent-bg:rgba(10,132,255,0.18);
+    --ok:#5dd98f;
+    --ok-bg:rgba(48,209,88,0.16);
+    --ok-bd:rgba(48,209,88,0.36);
+    --warn:#ffd07a;
+    --warn-bg:rgba(255,159,10,0.14);
+    --warn-bd:rgba(255,159,10,0.38);
+    --input-bg:#2c2c2e;
+    --shadow-sm:0 1px 2px rgba(0,0,0,0.45);
+    --shadow-hover:0 6px 18px rgba(0,0,0,0.55);
+  }
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Sarabun","Noto Sans Thai","Leelawadee UI",Tahoma,sans-serif;
+  font-size:16px;
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+button,input{font:inherit;color:inherit}
+
+.shell{
+  max-width:1040px;
+  margin:0 auto;
+  padding:20px max(14px,env(safe-area-inset-right)) 48px max(14px,env(safe-area-inset-left));
+}
+
+/* Header */
+.hero{
+  background:var(--card);
+  border:1px solid var(--line-soft);
+  border-radius:18px;
+  padding:22px 20px;
+  box-shadow:var(--shadow-sm);
+  margin-bottom:16px;
+}
+.hero-top{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.hero-brand{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  min-width:0;
+}
+.hero-mark{
+  width:46px;
+  height:46px;
+  border-radius:12px;
+  background:var(--accent-btn);
+  color:#ffffff;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  flex:none;
+}
+.hero-mark svg{width:26px;height:26px}
+.hero h1{
+  margin:0;
+  font-size:1.5rem;
+  font-weight:800;
+  line-height:1.25;
+  letter-spacing:-0.015em;
+  color:var(--ink);
+}
+.hero-sub{
+  margin:8px 0 0;
+  font-size:0.96rem;
+  color:var(--ink-2);
+  max-width:68ch;
+}
+.hero-facts{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px 16px;
+  margin-top:12px;
+  padding-top:12px;
+  border-top:1px solid var(--line-soft);
+  font-size:0.84rem;
+  color:var(--mute);
+  font-weight:600;
+}
+.hero-facts span{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+}
+.hero-facts svg{width:15px;height:15px;color:var(--accent);flex:none}
+
+.pass-banner{
+  display:none;
+  align-items:center;
+  gap:8px;
+  padding:8px 12px;
+  border-radius:10px;
+  background:var(--ok-bg);
+  color:var(--ok);
+  border:1px solid var(--ok-bd);
+  font-size:0.84rem;
+  font-weight:700;
+  white-space:nowrap;
+}
+.pass-banner.show{display:inline-flex}
+
+/* Search & Category Filter Bar */
+.toolbar{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  margin-bottom:16px;
+}
+.search-wrap{
+  position:relative;
+}
+.search-wrap svg{
+  position:absolute;
+  left:12px;
+  top:50%;
+  transform:translateY(-50%);
+  width:18px;
+  height:18px;
+  color:var(--mute);
+  pointer-events:none;
+}
+.search-in{
+  width:100%;
+  min-height:46px;
+  padding:8px 14px 8px 40px;
+  border-radius:12px;
+  border:1px solid var(--line);
+  background:var(--card);
+  color:var(--ink);
+  font-size:0.95rem;
+  box-shadow:var(--shadow-sm);
+  outline:none;
+  transition:border-color var(--t-fast) var(--ease-out);
+}
+.search-in:focus{
+  border-color:var(--accent-btn);
+}
+.filter-rail{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  overflow-x:auto;
+  padding-bottom:2px;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:none;
+}
+.filter-rail::-webkit-scrollbar{display:none}
+.filter-btn{
+  flex:none;
+  min-height:38px;
+  padding:0 14px;
+  border-radius:999px;
+  border:1px solid var(--line);
+  background:var(--card);
+  color:var(--ink-2);
+  font-size:0.86rem;
+  font-weight:600;
+  cursor:pointer;
+  white-space:nowrap;
+  transition:background var(--t-fast) var(--ease-out),color var(--t-fast) var(--ease-out),border-color var(--t-fast) var(--ease-out);
+}
+.filter-btn:hover{border-color:var(--accent)}
+.filter-btn[aria-pressed="true"]{
+  background:var(--accent-btn);
+  color:#ffffff;
+  border-color:var(--accent-btn);
+}
+
+/* Tool Grid */
+.results-meta{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin:0 2px 10px;
+  font-size:0.84rem;
+  color:var(--mute);
+  font-weight:600;
+}
+.tool-grid{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:12px;
+}
+@media (min-width:720px){
+  .tool-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .hero h1{font-size:1.75rem}
+}
+
+.tool-card{
+  display:flex;
+  flex-direction:column;
+  background:var(--card);
+  border:1px solid var(--line-soft);
+  border-radius:var(--radius);
+  padding:16px;
+  text-decoration:none;
+  color:inherit;
+  box-shadow:var(--shadow-sm);
+  transition:transform var(--t-fast) var(--ease-out),border-color var(--t-fast) var(--ease-out),box-shadow var(--t-fast) var(--ease-out);
+}
+.tool-card:hover{
+  border-color:var(--accent);
+  box-shadow:var(--shadow-hover);
+  transform:translateY(-1px);
+}
+.tool-card:active{
+  transform:translateY(0);
+  opacity:.92;
+}
+.tool-card:focus-visible{
+  outline:2px solid var(--accent-btn);
+  outline-offset:2px;
+}
+.tool-head{
+  display:flex;
+  align-items:flex-start;
+  gap:12px;
+}
+.tool-ic{
+  width:42px;
+  height:42px;
+  border-radius:11px;
+  background:var(--accent-bg);
+  color:var(--accent);
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  flex:none;
+}
+.tool-ic svg{width:22px;height:22px}
+.tool-titles{
+  min-width:0;
+  flex:1 1 auto;
+}
+.tool-std{
+  display:inline-block;
+  font-size:0.74rem;
+  font-weight:700;
+  color:var(--accent);
+  letter-spacing:0.01em;
+  margin-bottom:2px;
+}
+.tool-name{
+  margin:0;
+  font-size:1.06rem;
+  font-weight:700;
+  line-height:1.3;
+  color:var(--ink);
+}
+.tool-desc{
+  margin:10px 0 0;
+  font-size:0.88rem;
+  color:var(--ink-2);
+  line-height:1.48;
+  flex:1 1 auto;
+}
+.tool-foot{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin-top:12px;
+  padding-top:10px;
+  border-top:1px solid var(--line-soft);
+  font-size:0.84rem;
+}
+.tool-cat{
+  color:var(--mute);
+  font-weight:600;
+}
+.tool-go{
+  color:var(--accent);
+  font-weight:700;
+  white-space:nowrap;
+}
+
+.empty-state{
+  display:none;
+  background:var(--card);
+  border:1px solid var(--line-soft);
+  border-radius:var(--radius);
+  padding:28px 16px;
+  text-align:center;
+  color:var(--mute);
+}
+.empty-state.show{display:block}
+.empty-state button{
+  margin-top:10px;
+  min-height:40px;
+  padding:0 16px;
+  border-radius:9px;
+  border:1px solid var(--accent);
+  background:var(--accent-bg);
+  color:var(--accent);
+  font-weight:700;
+  cursor:pointer;
+}
+
+/* Info Stack: Pricing & Voluntary Support */
+.info-stack{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:14px;
+  margin-top:24px;
+}
+@media (min-width:800px){
+  .info-stack{grid-template-columns:1.1fr 0.9fr;align-items:stretch}
+}
+.panel{
+  background:var(--card);
+  border:1px solid var(--line-soft);
+  border-radius:var(--radius);
+  padding:18px;
+  box-shadow:var(--shadow-sm);
+}
+.panel h2{
+  margin:0 0 6px;
+  font-size:1.1rem;
+  font-weight:800;
+  color:var(--ink);
+}
+.panel p{
+  margin:0 0 10px;
+  font-size:0.9rem;
+  color:var(--ink-2);
+  line-height:1.52;
+}
+.price-grid{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:8px;
+  margin:12px 0;
+}
+@media (min-width:520px){
+  .price-grid{grid-template-columns:1fr 1fr 1fr}
+}
+.price-box{
+  background:var(--card-sub);
+  border:1px solid var(--line-soft);
+  border-radius:11px;
+  padding:10px 12px;
+}
+.price-box b{
+  display:block;
+  font-size:1.08rem;
+  color:var(--ink);
+}
+.price-box.hl{
+  border-color:var(--accent-btn);
+  background:var(--accent-bg);
+}
+.price-box.hl b{color:var(--accent)}
+.price-box span{
+  display:block;
+  margin-top:2px;
+  font-size:0.78rem;
+  color:var(--mute);
+  line-height:1.38;
+}
+.line-note{
+  font-size:0.84rem;
+  color:var(--ink-2);
+  padding-top:8px;
+  border-top:1px solid var(--line-soft);
+}
+.line-note a{
+  color:var(--accent);
+  font-weight:700;
+}
+.line-note small{
+  display:block;
+  margin-top:3px;
+  color:var(--mute);
+  font-size:0.78rem;
+}
+
+.support-flex{
+  display:flex;
+  align-items:center;
+  gap:16px;
+  flex-wrap:wrap;
+}
+.qr-thumb{
+  width:118px;
+  height:auto;
+  border-radius:10px;
+  border:1px solid var(--line);
+  background:#ffffff;
+  padding:4px;
+  cursor:zoom-in;
+  flex:none;
+}
+.support-copy{
+  flex:1 1 200px;
+  min-width:0;
+}
+.support-meta{
+  margin-top:8px;
+  font-size:0.8rem;
+  color:var(--mute);
+  line-height:1.45;
+}
+
+/* Legal Notice Footer */
+.legal-box{
+  margin-top:16px;
+  padding:13px 16px;
+  border-radius:12px;
+  background:var(--warn-bg);
+  border:1px solid var(--warn-bd);
+  color:var(--warn);
+  font-size:0.84rem;
+  line-height:1.5;
+}
+.site-foot{
+  margin-top:16px;
+  text-align:center;
+  font-size:0.78rem;
+  color:var(--mute);
+}
+.ck-qr-zoom{
+  position:fixed;
+  inset:0;
+  z-index:200;
+  background:rgba(0,0,0,.76);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:16px;
+  cursor:zoom-out;
+}
+.ck-qr-zoom img{
+  width:min(90vw,420px);
+  height:auto;
+  background:#ffffff;
+  padding:12px;
+  border-radius:16px;
+}
 </style>
 </head>
 <body>
-<main>
-<h1>รายการคำนวณ</h1>
-<p class="sub">เครื่องมือช่วยคำนวณงานวิศวกรรมโยธา ใช้ง่าย พิมพ์รายงานได้</p>
-<a class="item" href="scaffold/"><b>รายการคำนวณนั่งร้าน</b>ตรวจไม้แบบ ตง คาน ขา และฐานรองรับ ด้วยวิธี ASD พร้อมพิมพ์ A4</a>
-<a class="item" href="column/"><b>รายการคำนวณเสาชะลูด</b>ตรวจเสาคอนกรีตเสริมเหล็กรับแรงอัดและดัด 2 แกน โครงไม่เซ/โครงเซ ตาม ACI 318-25 พร้อมพิมพ์ A4</a>
-<p class="note">เครื่องมือช่วยตรวจสอบเบื้องต้น ต้องให้วิศวกรผู้มีใบอนุญาตตรวจสอบและรับรองก่อนนำไปใช้งานจริง</p>
+
+<main class="shell">
+  <header class="hero">
+    <div class="hero-top">
+      <div class="hero-brand">
+        <div class="hero-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 20h18"/>
+            <path d="M5 20V8l7-4 7 4v12"/>
+            <path d="M9 20v-6h6v6"/>
+            <path d="M9 10h6"/>
+          </svg>
+        </div>
+        <div>
+          <h1 id="siteHeading">รวมรายการคำนวณงานวิศวกรรมโยธา</h1>
+        </div>
+      </div>
+      <div class="pass-banner" id="passBanner" role="status" aria-live="polite"></div>
+    </div>
+    <p class="hero-sub">คำนวณฟรีครบทั้ง 10 หมวด แสดงสูตร การแทนค่าจริง และเลขข้อมาตรฐานอ้างอิง รองรับมือถือและคอมพิวเตอร์ ส่งต่อลิงก์หรือไฟล์โครงการ และพิมพ์รายงาน A4 PDF ได้ทันทีโดยไม่ต้องสมัครสมาชิก</p>
+    <div class="hero-facts">
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>ตรวจสอบสูตรได้ทุกขั้นตอน</span>
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>สร้างรูปหน้าตัดและกราฟอัตโนมัติ</span>
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>ข้อมูลเก็บในเครื่องคุณ ไม่ส่งขึ้นเซิร์ฟเวอร์</span>
+    </div>
+  </header>
+
+  <section class="toolbar" aria-label="ค้นหาและกรองหมวดหมู่รายการคำนวณ">
+    <div class="search-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+      <input type="search" id="searchInput" class="search-in" placeholder="ค้นหารายการคำนวณ หรือมาตรฐาน (เช่น คาน, Wiremesh, ACI, Solar, Last 10 Blows)..." aria-label="ค้นหารายการคำนวณ">
+    </div>
+    <div class="filter-rail" id="filterRail" role="group" aria-label="หมวดหมู่รายการคำนวณ">
+      <button type="button" class="filter-btn" data-cat="all" aria-pressed="true">ทั้งหมด (10)</button>
+      <button type="button" class="filter-btn" data-cat="rc" aria-pressed="false">คอนกรีตเสริมเหล็ก (4)</button>
+      <button type="button" class="filter-btn" data-cat="steel" aria-pressed="false">โครงสร้างเหล็ก &amp; หลังคา (2)</button>
+      <button type="button" class="filter-btn" data-cat="geo" aria-pressed="false">ฐานราก ดิน &amp; งานชั่วคราว (3)</button>
+      <button type="button" class="filter-btn" data-cat="drain" aria-pressed="false">ระบบระบายน้ำ (1)</button>
+    </div>
+  </section>
+
+  <div class="results-meta">
+    <span id="resultsCount">แสดง 10 จาก 10 รายการ</span>
+    <span>รองรับหน่วยไทย &amp; พิมพ์ A4</span>
+  </div>
+
+  <section class="tool-grid" id="toolGrid" aria-label="รายการเครื่องมือคำนวณทั้งหมด"></section>
+
+  <div class="empty-state" id="emptyState">
+    <div>ไม่พบรายการคำนวณที่ตรงกับคำค้นหา</div>
+    <button type="button" id="btnClearFilter">แสดงทั้งหมด 10 หมวด</button>
+  </div>
+
+  <section class="info-stack" aria-label="การใช้งานรายงาน PDF และการสนับสนุนโครงการ">
+    <div class="panel">
+      <h2>ใช้งานฟรี &amp; ตัวเลือกพิมพ์ PDF ไร้ลายน้ำ</h2>
+      <p>ทุกหมวดเปิดให้คำนวณ ดูสูตร แชร์ลิงก์ และบันทึกไฟล์โครงการ <b>.calc.json</b> ได้ฟรีไม่จำกัดจำนวนครั้ง ไม่มีการล็อกสูตรคำนวณไว้หลังกำแพงค่าบริการ</p>
+      <div class="price-grid">
+        <div class="price-box">
+          <b>0 บาท</b>
+          <span>คำนวณครบทุกหมวด ดูสูตร แชร์ลิงก์ และพิมพ์ PDF มีลายน้ำจาง</span>
+        </div>
+        <div class="price-box hl">
+          <b id="priceSingleTxt">50 บาท</b>
+          <span>ปลดล็อก PDF ไร้ลายน้ำ 1 รายงาน แก้เลขและพิมพ์ซ้ำได้ตลอด</span>
+        </div>
+        <div class="price-box">
+          <b id="priceDayTxt">100 บาท</b>
+          <span>เหมาปลดล็อก PDF ไร้ลายน้ำได้ทุกหมวดไม่จำกัดตลอด 24 ชม.</span>
+        </div>
+      </div>
+      <div class="line-note" id="lineInfoBox"></div>
+    </div>
+
+    <div class="panel">
+      <h2>สนับสนุนโครงการ &amp; ผู้พัฒนา</h2>
+      <div class="support-flex">
+        <img class="qr-thumb" id="hubQrImg" src="shared/qr.jpg" alt="PromptPay QR Code สนับสนุนค่ากาแฟ (แตะเพื่อขยาย)" title="แตะเพื่อขยาย QR" onerror="this.style.display='none'">
+        <div class="support-copy">
+          <p>หากเครื่องมือนี้ช่วยประหยัดเวลาทำงานหรือการตรวจสอบหน้างาน สามารถสแกน QR สนับสนุนค่ากาแฟผู้พัฒนาได้ตามอัธยาศัยครับ ขอบคุณครับ</p>
+          <div class="support-meta" id="authorMetaBox"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="legal-box" role="note">
+    <b>ข้อควรระวังทางวิชาชีพและกฎหมาย:</b> เครื่องมือทั้งหมดเป็นซอฟต์แวร์ช่วยคำนวณเบื้องต้นตามตัวแปรที่ผู้ใช้กรอกเท่านั้น (ค่าปลดล็อกลายน้ำเป็นค่าบริการจัดรูปแบบเอกสาร PDF มิใช่การตรวจสอบหรือรับรองความปลอดภัยทางวิศวกรรม) ต้องให้วิศวกรผู้ได้รับใบอนุญาตประกอบวิชาชีพวิศวกรรมควบคุมตามประเภทและระดับที่กฎหมายกำหนดตรวจสอบและลงนามรับรองก่อนนำไปใช้งานจริง
+  </div>
+
+  <footer class="site-foot" id="siteFoot"></footer>
 </main>
+
+<script src="shared/config.js"></script>
+<script src="shared/calc-kit.js"></script>
+<script>
+(function(){
+'use strict';
+
+const CFG = window.CalcConfig || {};
+const CK  = window.CalcKit;
+
+const TOOLS = [
+  {
+    href: 'column/',
+    cat: 'rc',
+    catLabel: 'คอนกรีตเสริมเหล็ก',
+    std: 'ACI 318-25',
+    title: 'เสาชะลูด คสล. รับแรงอัดและดัด 2 แกน',
+    desc: 'ตรวจสอบโครงไม่เซ/โครงเซ ตัวคูณขยายโมเมนต์ Bresler และกราฟ P-M Interaction ครบทุกกรณีแรง',
+    keywords: 'column เสา เสาชะลูด biaxial bresler sway nonsway aci 318',
+    icon: '<rect x="7" y="3" width="10" height="18" rx="1.5"/><circle cx="10" cy="7" r="1"/><circle cx="14" cy="7" r="1"/><circle cx="10" cy="17" r="1"/><circle cx="14" cy="17" r="1"/><line x1="12" y1="3" x2="12" y2="1"/><line x1="12" y1="23" x2="12" y2="21"/>'
+  },
+  {
+    href: 'beam/',
+    cat: 'rc',
+    catLabel: 'คอนกรีตเสริมเหล็ก',
+    std: 'ACI 318-25 · ไทย / SI',
+    title: 'คาน คสล. รับโมเมนต์ดัดและแรงเฉือน',
+    desc: 'รองรับเหล็กดึง 1–2 ชั้น เหล็กรับแรงอัด ตรวจความลึกขั้นต่ำ รอยร้าว φMn และแรงเฉือน φ(Vc+Vs)',
+    keywords: 'beam คาน คสล โมเมนต์ แรงเฉือน เหล็กปลอก aci 318 si ksc',
+    icon: '<rect x="3" y="6" width="18" height="12" rx="1.5"/><rect x="6" y="9" width="12" height="6" rx="1"/><circle cx="8" cy="13.5" r="1"/><circle cx="12" cy="13.5" r="1"/><circle cx="16" cy="13.5" r="1"/>'
+  },
+  {
+    href: 'slab/',
+    cat: 'rc',
+    catLabel: 'คอนกรีตเสริมเหล็ก',
+    std: 'ACI 318-25 & มอก. 737/747',
+    title: 'พื้น คสล. และตารางเทียบ Wiremesh',
+    desc: 'คำนวณพื้นทางเดียว/พื้นสองทาง (Case 1–9) เหล็กกันร้าว ρmin แผ่นพื้น และเทียบเบอร์ Wiremesh ที่ใช้แทนได้',
+    keywords: 'slab พื้น พื้นสองทาง พื้นทางเดียว กันสาด wiremesh ไวร์เมช aci 318',
+    icon: '<rect x="3" y="5" width="18" height="14" rx="1.5"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="3" y1="14.5" x2="21" y2="14.5"/><line x1="9" y1="5" x2="9" y2="19"/><line x1="15" y1="5" x2="15" y2="19"/>'
+  },
+  {
+    href: 'footing/',
+    cat: 'rc',
+    catLabel: 'คอนกรีตเสริมเหล็ก',
+    std: 'ACI 318-25 · ไทย / SI',
+    title: 'ฐานรากแผ่ คสล. (Spread Footing)',
+    desc: 'แยกตรวจแรงดันดินใช้งาน 2 แกน (qa) แรงเฉือนคานทางเดียว แรงเฉือนทะลุ 3 สมการ และเหล็กตะแกรง X/Y',
+    keywords: 'footing ฐานราก ฐานรากแผ่ punching shear แรงดันดิน aci 318',
+    icon: '<rect x="9" y="3" width="6" height="8"/><rect x="3" y="11" width="18" height="6" rx="1"/><line x1="3" y1="20" x2="21" y2="20" stroke-dasharray="2 2"/>'
+  },
+  {
+    href: 'baseplate/',
+    cat: 'steel',
+    catLabel: 'โครงสร้างเหล็ก & หลังคา',
+    std: 'AISC 360-22 / Design Guide 1',
+    title: 'เพลทรองเสาเหล็กและสลักเกลียวสมอ',
+    desc: 'รองรับ ASD/LRFD แรงเยื้องศูนย์น้อย-สูง และแรงดึงถอน ตรวจความหนาเพลท m, n, λn\' และ Anchor Rod',
+    keywords: 'baseplate เพลท เพลทรองเสา anchor rod aisc dg1 asd lrfd h-beam hss',
+    icon: '<rect x="9" y="3" width="6" height="11"/><rect x="3" y="14" width="18" height="3.5" rx="0.5"/><line x1="6" y1="13" x2="6" y2="21"/><line x1="18" y1="13" x2="18" y2="21"/>'
+  },
+  {
+    href: 'purlin/',
+    cat: 'steel',
+    catLabel: 'โครงสร้างเหล็ก & หลังคา',
+    std: 'AISC ASD · มอก. 1228 / 107',
+    title: 'แปหลังคาเหล็ก & Sag Rod (รองรับ Solar Roof)',
+    desc: 'ครบ 36 ขนาดตัว C และ 26 เหล็กกล่อง แนะนำหน้าตัดประหยัดสุด ตรวจดัด 2 แกน แอ่นตัว และ Sag Rod',
+    keywords: 'purlin แป หลังคา sag rod solar roof โซลาร์เซลล์ c-channel tube มอก 1228 107',
+    icon: '<path d="M3 16L21 7"/><rect x="8.5" y="10" width="4" height="5" transform="rotate(-24 10.5 12.5)"/><line x1="3" y1="20" x2="21" y2="20"/>'
+  },
+  {
+    href: 'pile/',
+    cat: 'geo',
+    catLabel: 'ฐานราก ดิน & งานชั่วคราว',
+    std: 'Danish · Hiley · Janbu · มอก. 396',
+    title: 'เสาเข็มตอก Last 10 Blows',
+    desc: 'เปรียบเทียบ 3 สูตรตอกเข็มพร้อมตารางหน้างานหลายความยาว ครบเข็ม I-18 ถึง I-45, เข็มเหลี่ยม และเข็มกลม',
+    keywords: 'pile เสาเข็ม เข็มตอก last 10 blows danish hiley janbu มอก 396',
+    icon: '<rect x="9" y="2" width="6" height="4" rx="1"/><path d="M10.5 9h3v10l-1.5 3-1.5-3z"/><line x1="5" y1="13" x2="19" y2="13" stroke-dasharray="2 2"/>'
+  },
+  {
+    href: 'retaining/',
+    cat: 'geo',
+    catLabel: 'ฐานราก ดิน & งานชั่วคราว',
+    std: 'Rankine · ACI 318-25 · FSP',
+    title: 'กำแพงกันดิน คสล. และเข็มพืดกันดินงานขุด',
+    desc: '2 โหมดในหน้าเดียว: กำแพงยื่น คสล. (พลิกคว่ำ/เลื่อนไถล/เหล็กเสริม) และ Sheet Pile (ค้ำยัน/ยื่นอิสระ)',
+    keywords: 'retaining wall กำแพงกันดิน sheet pile เข็มพืด rankine fsp งานขุดดิน',
+    icon: '<path d="M7 4h3v12h10v3H4v-3h3z"/><line x1="12" y1="8" x2="21" y2="8" stroke-dasharray="2 2"/><path d="M18 11l-6 0"/><polyline points="14 9 12 11 14 13"/>'
+  },
+  {
+    href: 'scaffold/',
+    cat: 'geo',
+    catLabel: 'ฐานราก ดิน & งานชั่วคราว',
+    std: 'ASD · ค้ำยันแบบหล่อ',
+    title: 'นั่งร้านและค้ำยันแบบหล่อคอนกรีต',
+    desc: 'ตรวจไม้อัด ตง คาน ขานั่งร้าน ช่วงปรับ U-head / Jack base แรงเฉือนทะลุพื้น และออกรายงาน 3 หน้า A4',
+    keywords: 'scaffold นั่งร้าน ค้ำยัน ไม้แบบ ตง คาน asd u-head jack base',
+    icon: '<line x1="5" y1="4" x2="19" y2="4"/><line x1="6" y1="4" x2="6" y2="21"/><line x1="18" y1="4" x2="18" y2="21"/><line x1="6" y1="10" x2="18" y2="10"/><line x1="6" y1="10" x2="18" y2="18"/><line x1="18" y1="10" x2="6" y2="18"/>'
+  },
+  {
+    href: 'drainage/',
+    cat: 'drain',
+    catLabel: 'ระบบระบายน้ำ',
+    std: 'Rational · Manning · กทม./DPT',
+    title: 'ระบบระบายน้ำฝน ท่อและรางระบายน้ำ',
+    desc: 'ออกแบบโครงข่ายสูงสุด 12 ช่วง รองรับท่อกลม คสล. (R=D/4) และรางตัวยู พร้อมกราฟ IDF กรุงเทพฯ 2–100 ปี',
+    keywords: 'drainage ระบายน้ำ ท่อ รางตัวยู manning rational idf น้ำฝน กทม',
+    icon: '<circle cx="12" cy="12" r="8"/><path d="M6.2 14.2c2-1 3.8 1 5.8 0s3.8 1 5.8 0"/>'
+  }
+];
+
+let activeCat = 'all';
+let queryTxt = '';
+
+function esc(s){
+  return CK ? CK.esc(s) : String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function renderTools(){
+  const grid = document.getElementById('toolGrid');
+  const empty = document.getElementById('emptyState');
+  const cnt = document.getElementById('resultsCount');
+  const q = queryTxt.trim().toLowerCase();
+
+  const list = TOOLS.filter(function(t){
+    const catOk = activeCat === 'all' || t.cat === activeCat;
+    if (!catOk) return false;
+    if (!q) return true;
+    const hay = (t.title + ' ' + t.desc + ' ' + t.std + ' ' + t.keywords + ' ' + t.catLabel).toLowerCase();
+    return hay.indexOf(q) !== -1;
+  });
+
+  cnt.textContent = 'แสดง ' + list.length + ' จาก ' + TOOLS.length + ' รายการ';
+  if (!list.length){
+    grid.innerHTML = '';
+    empty.classList.add('show');
+    return;
+  }
+  empty.classList.remove('show');
+  grid.innerHTML = list.map(function(t){
+    return '<a class="tool-card" href="' + esc(t.href) + '">' +
+      '<div class="tool-head">' +
+        '<div class="tool-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + t.icon + '</svg></div>' +
+        '<div class="tool-titles">' +
+          '<span class="tool-std">' + esc(t.std) + '</span>' +
+          '<h2 class="tool-name">' + esc(t.title) + '</h2>' +
+        '</div>' +
+      '</div>' +
+      '<p class="tool-desc">' + esc(t.desc) + '</p>' +
+      '<div class="tool-foot">' +
+        '<span class="tool-cat">' + esc(t.catLabel) + '</span>' +
+        '<span class="tool-go">เปิดคำนวณ ›</span>' +
+      '</div>' +
+    '</a>';
+  }).join('');
+}
+
+document.querySelectorAll('.filter-btn[data-cat]').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    activeCat = btn.dataset.cat;
+    document.querySelectorAll('.filter-btn[data-cat]').forEach(function(b){
+      b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+    });
+    renderTools();
+  });
+});
+
+const searchIn = document.getElementById('searchInput');
+searchIn.addEventListener('input', function(){
+  queryTxt = searchIn.value || '';
+  renderTools();
+});
+document.getElementById('btnClearFilter').addEventListener('click', function(){
+  activeCat = 'all';
+  queryTxt = '';
+  searchIn.value = '';
+  document.querySelectorAll('.filter-btn[data-cat]').forEach(function(b){
+    b.setAttribute('aria-pressed', b.dataset.cat === 'all' ? 'true' : 'false');
+  });
+  renderTools();
+});
+
+// Sync dynamic config values
+document.getElementById('priceSingleTxt').textContent = (CFG.priceSingleReport || 50) + ' บาท';
+document.getElementById('priceDayTxt').textContent = (CFG.priceDayPass || 100) + ' บาท';
+
+const lineId = CFG.lineId || '@calc_civil';
+const lineUrl = CFG.lineUrl || '';
+document.getElementById('lineInfoBox').innerHTML =
+  'แจ้งสลิปโอนเงินพร้อมรหัสอ้างอิง 4 หลักทาง LINE: <b>' + esc(lineId) + '</b>' +
+  (lineUrl ? (' · <a href="' + esc(lineUrl) + '" target="_blank" rel="noopener">กดเปิด LINE OA</a>') : '') +
+  '<small>' + esc(CFG.serviceHours || '') + '</small>';
+
+const qrSrc = CFG.qrRootPath || 'shared/qr.jpg';
+const qrImg = document.getElementById('hubQrImg');
+if (qrImg){
+  qrImg.src = qrSrc;
+  qrImg.addEventListener('click', function(){
+    if (CK && CK.openQrZoom) CK.openQrZoom(qrSrc);
+  });
+}
+
+document.getElementById('authorMetaBox').innerHTML =
+  'ผู้พัฒนาซอฟต์แวร์: <b>' + esc(CFG.authorName || 'คมกฤช พัฒนาวงศ์ธรรม') + '</b> (' + esc(CFG.authorCred || 'Intania 101 · ภย.87843') + ')<br>' +
+  'พร้อมเพย์: ' + esc(CFG.promptPayAccountName || '') + ' · อัปเดต ' + esc(CFG.updatedLabel || '');
+
+document.getElementById('siteFoot').textContent =
+  '© 2569 ' + (CFG.authorName || '') + ' · ' + (CFG.siteDisplayUrl || 'phonekomkrit.github.io/calc') + ' · ข้อมูลคำนวณบันทึกเฉพาะในเบราว์เซอร์ของคุณ';
+
+// Show active 24-hour All-Tools Pass badge if unlocked
+if (CK && CK.getUnlockStatus){
+  const st = CK.getUnlockStatus();
+  if (st.unlocked && st.mode === 'daypass'){
+    const hrs = Math.max(1, Math.ceil(st.remainMin / 60));
+    const pb = document.getElementById('passBanner');
+    pb.textContent = '✓ สิทธิ์พิมพ์ไร้ลายน้ำ 24 ชม. กำลังใช้งานอยู่ (เหลือประมาณ ' + hrs + ' ชม.)';
+    pb.classList.add('show');
+  }
+}
+
+renderTools();
+})();
+</script>
 </body>
 </html>

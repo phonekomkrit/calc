@@ -1562,7 +1562,7 @@ table.sumtbl tbody tr:last-child td{border-bottom:none}
 .sheet-backdrop{
   position:fixed;
   inset:0;
-  z-index:60;
+  z-index:120;
   background:rgba(0,0,0,.46);
   display:flex;
   align-items:flex-end;
@@ -2501,7 +2501,57 @@ table.pchk.is-single .col-res{width:10%}
   }
   .chart-card h3{font-size:9.5pt !important;margin-bottom:4px !important}
   .chartbox svg{max-height:74mm !important}
+  .report-overlay,.ck-qr-zoom,.ck-footer-stack{display:none !important}
+  body:not(.report-unlocked) .print-watermark{
+    display:flex !important;position:fixed;inset:0;z-index:9999;pointer-events:none;
+    flex-direction:column;justify-content:space-around;align-items:center;
+  }
+  body:not(.report-unlocked) .print-watermark .wm-txt{
+    transform:rotate(-30deg);text-align:center;color:rgba(15,23,42,0.085) !important;
+    font-size:22pt !important;font-weight:800 !important;line-height:1.35 !important;white-space:nowrap;
+  }
+  body:not(.report-unlocked) .print-watermark .wm-txt small{display:block;font-size:12pt !important;font-weight:700 !important}
+  body.report-unlocked .print-watermark{display:none !important}
 }
+.print-watermark{display:none}
+.print-legal-foot{margin-top:8px;padding-top:5px;border-top:1px solid #cbd5e1;font-size:7.5pt;color:#4b5563;line-height:1.35}
+.a4-sheet{overflow:hidden}
+.a4-watermark{position:absolute;inset:0;pointer-events:none;z-index:20;display:flex;flex-direction:column;justify-content:space-around;align-items:center;overflow:hidden}
+.a4-watermark-item{transform:rotate(-30deg);text-align:center;color:rgba(15,23,42,0.085);font-weight:800;font-size:27px;line-height:1.35;white-space:nowrap;user-select:none}
+.a4-watermark-item small{display:block;font-size:15px;font-weight:700}
+body.report-unlocked .a4-watermark,.a4-sheet.unlocked .a4-watermark{display:none !important}
+.report-unlock-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px;padding:0 12px;border:1px solid var(--ok-bd);border-radius:10px;background:var(--ok-bg);color:var(--ok);font:inherit;font-size:0.8125rem;font-weight:700;cursor:pointer;white-space:nowrap}
+.report-unlock-btn.is-locked{background:#fff8eb;color:#9a4e00;border-color:#f5c56c}
+@media (prefers-color-scheme:dark){.report-unlock-btn.is-locked{background:rgba(255,159,10,.20);color:#ffd07a;border-color:rgba(255,159,10,.5)}}
+.line-inapp-banner{background:var(--warn-bg);color:var(--warn);border-bottom:1px solid var(--warn-bd);padding:8px 14px;font-size:0.8125rem;font-weight:600;text-align:center}
+.unlock-box{display:grid;gap:12px}
+.unlock-tier-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.unlock-tier{padding:10px 12px;border-radius:11px;border:1.5px solid var(--line);background:var(--card-sub);text-align:left}
+.unlock-tier.hl{border-color:var(--ios-blue);background:var(--crit-bg)}
+.unlock-tier b{display:block;font-size:1.05rem;color:var(--ink)}
+.unlock-tier span{font-size:0.78rem;color:var(--mute);line-height:1.35;display:block;margin-top:2px}
+.unlock-ref-box{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:11px;background:var(--card-sub);border:1px dashed var(--accent)}
+.unlock-ref-code{font-size:1.25rem;font-weight:800;letter-spacing:0.04em;color:var(--accent);font-variant-numeric:tabular-nums}
+.unlock-qr-wrap{text-align:center;padding:10px;background:#ffffff;border:1px solid var(--line);border-radius:12px}
+.unlock-qr-wrap img{width:185px;max-width:100%;height:auto;display:block;margin:0 auto}
+.unlock-qr-wrap small{display:block;margin-top:4px;color:#374151;font-size:0.78rem;font-weight:600}
+.unlock-input-row{display:flex;gap:6px}
+.unlock-input-row input{flex:1 1 auto;min-width:0;min-height:44px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--input-bg);color:var(--ink);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:0.875rem}
+.ck-footer-stack{display:grid;gap:14px;margin-top:18px}
+.ck-tool-bar{display:flex;flex-wrap:wrap;gap:8px}
+.ck-tool-bar .btn-ios{flex:1 1 auto;width:auto}
+.ck-share-url{width:100%;min-height:42px;margin-top:8px;padding:6px 10px;border-radius:9px;border:1px solid var(--line);background:var(--input-bg);color:var(--ink-2);font:inherit;font-size:0.8125rem}
+.ck-status-note{margin:6px 0 0;font-size:0.8125rem;color:var(--mute);min-height:1.2em}
+.ck-status-note.ok{color:var(--ok);font-weight:600}
+.ck-status-note.err{color:var(--bad);font-weight:600}
+.ck-support-flex{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.ck-qr-thumb{width:116px;height:auto;border-radius:10px;border:1px solid var(--line);background:#ffffff;padding:4px;cursor:zoom-in;flex:none}
+.ck-support-copy{flex:1 1 220px;min-width:0}
+.ck-support-copy h3{margin:0 0 4px;font-size:1rem;font-weight:700}
+.ck-support-copy p{margin:0 0 6px;font-size:0.875rem;color:var(--ink-2);line-height:1.5}
+.ck-support-copy .ck-legal-mini{font-size:0.75rem;color:var(--mute);margin:0}
+.ck-qr-zoom{position:fixed;inset:0;z-index:2600;background:rgba(0,0,0,.76);display:flex;align-items:center;justify-content:center;padding:16px;cursor:zoom-out}
+.ck-qr-zoom img{width:min(90vw,420px);height:auto;background:#ffffff;padding:12px;border-radius:16px}
 </style>
 </head>
 <body>
@@ -2964,6 +3014,7 @@ table.pchk.is-single .col-res{width:10%}
         </div>
       </section>
 
+      <div id="ckFooterContainer"></div>
       <p class="footnote noprint">ค่าที่กรอกบันทึกอยู่ในเบราว์เซอร์ของคุณเท่านั้น · อ้างอิงเลขข้อมาตรฐาน ACI 318-25</p>
     </div>
   </main>
@@ -2994,7 +3045,7 @@ table.pchk.is-single .col-res{width:10%}
           <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
           <rect x="6" y="14" width="12" height="8"/>
         </svg>
-        <span>พิมพ์ / บันทึก PDF</span>
+        <span>พิมพ์ PDF (ฟรี มีลายน้ำ)</span>
       </button>
       <button type="button" class="sheet-close" id="btnReportClose" aria-label="ปิดตัวอย่างรายการคำนวณ">ปิด</button>
     </div>
@@ -3006,6 +3057,8 @@ table.pchk.is-single .col-res{width:10%}
   </div>
 </div>
 
+<script src="../shared/config.js"></script>
+<script src="../shared/calc-kit.js"></script>
 <script>
 (function(){
 'use strict';
@@ -5690,13 +5743,15 @@ function buildPrintTopHTML(inp, res, idPrefix){
 
 function buildPrintSignHTML(){
   const dateTxt = formatReportDate(meta.date);
+  const disc = (window.CalcConfig && window.CalcConfig.pdfDisclaimer) || '';
   return '<div class="print-sign"><div>' +
     '<div class="sl"></div>' +
     '<div>( ' + esc(meta.by || '............................................') + ' )</div>' +
     '<div>ผู้คำนวณ / วิศวกรผู้ตรวจสอบ</div>' +
     '<div>เลขใบอนุญาต ' + esc(meta.lic || '........................') + '</div>' +
     '<div>วันที่ ' + esc(dateTxt || '........................') + '</div>' +
-  '</div></div>';
+  '</div></div>' +
+  (disc ? ('<div class="print-legal-foot">' + esc(disc) + '</div>') : '');
 }
 
 function renderPrintBlocks(inp, res){
@@ -6496,7 +6551,9 @@ function fitA4Sheet(){
 function openReportOverlay(triggerEl){
   if (sheetIsOpen) closeSheet(true);
   lastReportTriggerEl = triggerEl || document.activeElement;
-  a4Sheet.innerHTML = buildA4ReportHTML(state, lastRes);
+  const wm = (window.CalcKit && window.CalcKit.buildWatermarkHTML) ? window.CalcKit.buildWatermarkHTML('preview') : '';
+  a4Sheet.innerHTML = wm + buildA4ReportHTML(state, lastRes);
+  if (window.colUnlockCtrl) window.colUnlockCtrl.syncUI();
   reportViewport.scrollTop = 0;
 
   reportIsOpen = true;
@@ -7019,6 +7076,73 @@ function bindEvents(){
       t.blur();
     }
   }, { passive: true });
+}
+
+// โหลดลิงก์แชร์ (?s=...) หากเปิดมาจากลิงก์ส่งต่อ
+if (window.CalcKit && window.CalcKit.decodeSharePayload){
+  const sp = new URLSearchParams(location.search).get('s');
+  if (sp){
+    const dec = window.CalcKit.decodeSharePayload(sp);
+    if (dec && dec.state && dec.state.axes && Array.isArray(dec.state.cases)){
+      state = Object.assign(defaults(), dec.state);
+      if (dec.meta) meta = Object.assign({ proj: '', by: '', lic: '', date: '' }, dec.meta);
+    }
+  }
+}
+
+// ผูกระบบปลดล็อกลายน้ำ 50฿/100฿ และการ์ดส่งต่อไฟล์ + สนับสนุนโครงการ
+if (window.CalcKit){
+  const uCtrl = window.CalcKit.attachExistingReportUnlock({
+    toolId: 'column',
+    toolTitle: 'รายการคำนวณเสาชะลูด คสล. (ACI 318-25)',
+    storageKey: STATE_KEY,
+    onUnlockChange: function(){ syncUnlockBtn(); }
+  });
+  const actWrap = reportOverlay ? reportOverlay.querySelector('.report-actions') : null;
+  let uBtn = document.getElementById('btnReportUnlock');
+  if (actWrap && !uBtn){
+    uBtn = document.createElement('button');
+    uBtn.type = 'button';
+    uBtn.id = 'btnReportUnlock';
+    actWrap.insertBefore(uBtn, actWrap.firstChild);
+    uBtn.addEventListener('click', function(){ uCtrl.openUnlockModal(); });
+  }
+  if (reportOverlay && uCtrl.isLineInAppBrowser()){
+    const bnr = document.createElement('div');
+    bnr.className = 'line-inapp-banner';
+    bnr.textContent = '⚠ คุณกำลังเปิดผ่านแอป LINE หากกดบันทึก PDF ไม่ได้ กรุณากดเมนูมุมขวาบนเพื่อ "เปิดใน Safari หรือ Chrome"';
+    reportOverlay.insertBefore(bnr, reportViewport);
+  }
+  function syncUnlockBtn(){
+    const st = uCtrl.getStatus();
+    if (a4Sheet) a4Sheet.classList.toggle('unlocked', st.unlocked);
+    if (uBtn){
+      uBtn.className = st.unlocked ? 'report-unlock-btn' : 'report-unlock-btn is-locked';
+      uBtn.textContent = st.unlocked ? '✓ ไร้ลายน้ำแล้ว' : ('✨ ลบลายน้ำ ' + ((window.CalcConfig && window.CalcConfig.priceSingleReport) || 50) + '฿');
+    }
+    if (btnReportPrint){
+      const sp = btnReportPrint.querySelector('span');
+      if (sp) sp.textContent = st.unlocked ? 'พิมพ์ / บันทึก PDF' : 'พิมพ์ PDF (ฟรี มีลายน้ำ)';
+    }
+  }
+  window.colUnlockCtrl = { syncUI: syncUnlockBtn };
+  syncUnlockBtn();
+
+  window.CalcKit.renderFooterCards(document.getElementById('ckFooterContainer'), {
+    toolId: 'column',
+    itemName: COL_NAME,
+    getPayload: function(){ return { state: state, meta: meta }; },
+    applyPayload: function(p){
+      if (p && p.state && p.state.axes && Array.isArray(p.state.cases)){
+        state = Object.assign(defaults(), p.state);
+        if (p.meta) meta = Object.assign({ proj: '', by: '', lic: '', date: '' }, p.meta);
+        saveState();
+        saveMeta();
+        syncFormFromState();
+        recalcAndRender();
+      }
+    }
+  });
 }
 
 bindEvents();

@@ -1,0 +1,1646 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>รายการคำนวณแปหลังคาเหล็ก &amp; Sag Rod (AISC ASD / มอก. 1228 &amp; มอก. 107)</title>
+<meta name="description" content="รายการคำนวณออกแบบและตรวจสอบแปหลังคาเหล็กตัวซีพับเย็น (Light Lip Channel มอก. 1228) และท่อเหล็กกล่องสี่เหลี่ยม (Rectangular Tube มอก. 107) พร้อมเหล็กยึดรั้ง Sag Rod รองรับหลังคาเมทัลชีท กระเบื้อง และแผงโซลาร์เซลล์ (Solar Roof) ตามมาตรฐาน AISC ASD">
+<link rel="stylesheet" href="../shared/calc-kit.css">
+<style>
+.svg-wrap svg{width:100%;height:auto;display:block;margin:0 auto}
+.seg-row{
+  padding:8px 12px 10px;
+  position:relative;
+}
+.seg-row + .field-row::before,
+.field-row + .seg-row::before,
+.seg-row + .seg-row::before{
+  content:"";
+  position:absolute;
+  top:0;
+  left:12px;
+  right:0;
+  height:1px;
+  background:var(--line-soft);
+}
+.seg-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:6px;
+  margin-bottom:4px;
+}
+.seg-row .seg-ctrl{width:100%}
+.seg-row .seg-btn{min-width:0;font-size:0.8125rem;padding:0 6px}
+
+.suggest-banner{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+  padding:10px 12px;
+  background:var(--card-sub);
+  border-top:1px solid var(--line-soft);
+  font-size:0.84rem;
+  color:var(--ink-2);
+}
+.suggest-banner.is-upgrade{
+  background:var(--bad-bg);
+  color:var(--bad);
+}
+.suggest-banner .btn-mini{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:38px;
+  padding:0 12px;
+  border-radius:9px;
+  border:1px solid var(--ios-blue);
+  background:var(--accent-btn);
+  color:#ffffff;
+  font:inherit;
+  font-size:0.8125rem;
+  font-weight:700;
+  cursor:pointer;
+  white-space:nowrap;
+}
+.suggest-banner .btn-mini:active{opacity:.75}
+
+.prop-strip{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:6px;
+  padding:10px 12px;
+  background:var(--card-sub);
+  border-top:1px solid var(--line-soft);
+  font-size:0.78rem;
+}
+.prop-cell{
+  background:var(--card);
+  border:1px solid var(--line-soft);
+  border-radius:8px;
+  padding:5px 7px;
+}
+.prop-cell small{
+  display:block;
+  color:var(--mute);
+  font-size:0.7rem;
+}
+.prop-cell b{
+  font-size:0.84rem;
+  color:var(--ink);
+  font-variant-numeric:tabular-nums;
+}
+</style>
+</head>
+<body>
+
+<header class="app-header noprint" id="appHeader">
+  <div class="hdr-inner">
+    <div class="hdr-top">
+      <a class="hdr-back" href="../" aria-label="กลับไปหน้ารายการคำนวณทั้งหมด">
+        <span class="chev" aria-hidden="true">‹</span><span>กลับ</span>
+      </a>
+      <h1 class="hdr-title">แปหลังคาเหล็ก &amp; Sag Rod <span class="sub-std">AISC ASD · มอก.</span>
+        <button type="button" class="col-chip" id="btnItem" aria-haspopup="dialog" aria-label="ตั้งชื่อแปและสลับหมวดแป"><span class="col-chip-ic" aria-hidden="true">🏷</span><span id="itemChipTxt">ตั้งชื่อแป</span><span class="col-chip-ar" aria-hidden="true">▾</span></button>
+      </h1>
+      <div class="hdr-actions">
+        <button type="button" class="hdr-btn" id="btnDraw" aria-haspopup="dialog" aria-label="ดูรูปหน้าตัดแปเอียงและผังโครงหลังคา">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/>
+          </svg>
+          <span><span class="lbl-extra">ดู</span>แบบ</span>
+        </button>
+        <button type="button" class="hdr-btn hdr-btn-status ok" id="btnSummary" aria-haspopup="dialog" aria-label="ผลรวมการตรวจสอบแปและ Sag Rod">
+          <span aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/><path d="M8.5 12.5l2.5 2.5 4.8-5.2"/>
+            </svg>
+          </span>
+          <span>ผลรวม</span>
+        </button>
+        <button type="button" class="hdr-btn" id="btnReport" aria-haspopup="dialog" aria-label="รายการคำนวณ A4 ดูตัวอย่างและพิมพ์ PDF">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/>
+          </svg>
+          <span>รายการ<span class="lbl-extra">คำนวณ</span></span>
+        </button>
+      </div>
+    </div>
+
+    <nav class="nav-rail" id="navRail" aria-label="นำทางตามหัวข้อการคำนวณ">
+      <a class="nav-chip active" href="#sec-1" data-sec="sec-1"><span class="nav-chip-pill">1 ข้อมูล</span></a>
+      <a class="nav-chip" href="#sec-2" data-sec="sec-2"><span class="nav-chip-pill">2 แรงบนแป</span></a>
+      <a class="nav-chip" href="#sec-3" data-sec="sec-3"><span class="nav-chip-pill">3 ดัด 2 แกน &amp; เฉือน</span></a>
+      <a class="nav-chip" href="#sec-4" data-sec="sec-4"><span class="nav-chip-pill">4 การแอ่นตัว</span></a>
+      <a class="nav-chip" href="#sec-5" data-sec="sec-5"><span class="nav-chip-pill">5 Sag Rod</span></a>
+      <a class="nav-chip" href="#sec-6" data-sec="sec-6"><span class="nav-chip-pill">6 สรุป &amp; รายงาน</span></a>
+    </nav>
+  </div>
+</header>
+
+<div class="page-shell">
+  <main class="main-layout">
+    <!-- คอลัมน์ซ้าย: ข้อมูลที่ต้องกรอก -->
+    <section class="app-sec input-col noprint" id="sec-1" aria-labelledby="h-sec-1">
+      <div class="warn-callout" role="note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+        <div><b>ข้อควรระวัง:</b> เครื่องมือช่วยออกแบบเบื้องต้นตามวิธีหน่วยแรงที่ยอมให้ (AISC ASD) สำหรับแปเหล็กและ Sag Rod ต้องตรวจสอบจุดต่อเชื่อม รอยต่อทาบ และแรงลมยกตัว (Uplift) โดยวิศวกรผู้ได้รับใบอนุญาตก่อนก่อสร้าง</div>
+      </div>
+
+      <div class="sec-hdr">
+        <div>
+          <h2 id="h-sec-1">1. ข้อมูลโครงหลังคาและหน้าตัดแป</h2>
+          <p class="sec-sub">แตะ ⓘ เพื่อดูคำอธิบาย · รองรับตรวจหลังคาติด Solar Roof</p>
+        </div>
+      </div>
+
+      <!-- 1.1 น้ำหนักวัสดุมุง แรงจร และแรงลม -->
+      <div class="grp-block">
+        <div class="grp-head">
+          <h3 class="grp-title">1.1 น้ำหนักวัสดุมุง โซลาร์เซลล์ และแรงลม</h3>
+          <span class="use-tag">กฎกระทรวง / วสท.</span>
+        </div>
+        <div class="ios-card field-list">
+          <div class="field-row is-select">
+            <label class="field-lbl" for="in_roofPreset">ชนิดวัสดุมุงหลังคา</label>
+            <select class="field-input" id="in_roofPreset">
+              <option value="metalsheet">เมทัลชีท (5 กก./ตร.ม.)</option>
+              <option value="solar">เมทัลชีท + แผงโซลาร์เซลล์ Solar Roof (22 กก./ตร.ม.)</option>
+              <option value="tile_pair">กระเบื้องลอนคู่ (18 กก./ตร.ม.)</option>
+              <option value="cpac">กระเบื้องคอนกรีต CPAC (55 กก./ตร.ม.)</option>
+              <option value="custom">กำหนดน้ำหนักวัสดุมุงเอง</option>
+            </select>
+            <button type="button" class="info-btn" data-help="roofPreset" aria-label="คำอธิบายชนิดวัสดุมุงหลังคา"></button>
+          </div>
+          <div class="field-row">
+            <label class="field-lbl" for="in_dlRoof">น้ำหนักคงที่วัสดุมุง DL_roof</label>
+            <input class="field-input" id="in_dlRoof" type="number" inputmode="decimal" step="any" min="0">
+            <span class="field-unit">กก./ตร.ม.</span>
+            <button type="button" class="info-btn" data-help="dlRoof" aria-label="คำอธิบายน้ำหนักวัสดุมุง"></button>
+          </div>
+          <div class="seg-row">
+            <div class="seg-head">
+              <span class="field-lbl">ค่าแนะนำน้ำหนักบรรทุกจรหลังคา LL</span>
+              <button type="button" class="info-btn" data-help="llRoof" aria-label="คำอธิบายน้ำหนักบรรทุกจรหลังคา"></button>
+            </div>
+            <div class="seg-ctrl" role="group" aria-label="เลือกน้ำหนักบรรทุกจรมาตรฐาน">
+              <button type="button" class="seg-btn" data-ll-preset="30" aria-pressed="false">30 กก./ตร.ม. (ทั่วไป/กันสาด)</button>
+              <button type="button" class="seg-btn" data-ll-preset="50" aria-pressed="true">50 กก./ตร.ม. (หลังคา/ซ่อมบำรุง)</button>
+            </div>
+          </div>
+          <div class="field-row">
+            <label class="field-lbl" for="in_llRoof">น้ำหนักบรรทุกจรหลังคา LL</label>
+            <input class="field-input" id="in_llRoof" type="number" inputmode="decimal" step="any" min="0">
+            <span class="field-unit">กก./ตร.ม.</span>
+            <button type="button" class="info-btn" data-help="llRoof" aria-label="คำอธิบายน้ำหนักบรรทุกจร LL"></button>
+          </div>
+          <div class="field-row">
+            <label class="field-lbl" for="in_windW0">หน่วยแรงลมพื้นฐาน W₀</label>
+            <input class="field-input" id="in_windW0" type="number" inputmode="decimal" step="any" min="0">
+            <span class="field-unit">กก./ตร.ม.</span>
+            <button type="button" class="info-btn" data-help="windW0" aria-label="คำอธิบายหน่วยแรงลม Duchemin"></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1.2 มิติโครงหลังคาและเงื่อนไขจุดรองรับ -->
+      <div class="grp-block">
+        <div class="grp-head">
+          <h3 class="grp-title">1.2 มิติช่วงแป ความลาดชัน และแนว Sag Rod</h3>
+          <span class="use-tag">ใช้คำนวณ Mx, My, Δ</span>
+        </div>
+        <div class="ios-card field-list">
+          <div class="field-row">
+            <label class="field-lbl" for="in_spanL">ระยะห่างจันทัน (ช่วงแป) L</label>
+            <input class="field-input" id="in_spanL" type="number" inputmode="decimal" step="any" min="0.5" max="20">
+            <span class="field-unit">ม.</span>
+            <button type="button" class="info-btn" data-help="spanL" aria-label="คำอธิบายช่วงแป L"></button>
+          </div>
+          <div class="field-row">
+            <label class="field-lbl" for="in_spacing">ระยะเรียงแประหว่างแถว s_p</label>
+            <input class="field-input" id="in_spacing" type="number" inputmode="decimal" step="any" min="0.2" max="5">
+            <span class="field-unit">ม.</span>
+            <button type="button" class="info-btn" data-help="spacing" aria-label="คำอธิบายระยะเรียงแป"></button>
+          </div>
+          <div class="field-row">
+            <label class="field-lbl" for="in_slopeDeg">มุมลาดเอียงหลังคา θ</label>
+            <input class="field-input" id="in_slopeDeg" type="number" inputmode="decimal" step="any" min="0" max="75">
+            <span class="field-unit">องศา</span>
+            <button type="button" class="info-btn" data-help="slopeDeg" aria-label="คำอธิบายมุมเอียงหลังคา"></button>
+          </div>
+          <div class="field-row">
+            <label class="field-lbl" for="in_nRows">จำนวนแถวแปบนด้านลาด N_rows</label>
+            <input class="field-input" id="in_nRows" type="number" inputmode="numeric" step="1" min="1" max="60">
+            <span class="field-unit">แถว</span>
+            <button type="button" class="info-btn" data-help="nRows" aria-label="คำอธิบายจำนวนแถวแปต่อด้านลาด"></button>
+          </div>
+          <div class="seg-row">
+            <div class="seg-head">
+              <span class="field-lbl">ความต่อเนื่องของแปบนจันทัน</span>
+              <button type="button" class="info-btn" data-help="spanType" aria-label="คำอธิบายความต่อเนื่องของแป"></button>
+            </div>
+            <div class="seg-ctrl" role="group" aria-label="ความต่อเนื่องของช่วงแป">
+              <button type="button" class="seg-btn" data-seg="spanType" data-val="simple" aria-pressed="false">ช่วงเดี่ยว (wL²/8)</button>
+              <button type="button" class="seg-btn" data-seg="spanType" data-val="continuous" aria-pressed="true">ต่อเนื่อง (wL²/10)</button>
+            </div>
+          </div>
+          <div class="seg-row">
+            <div class="seg-head">
+              <span class="field-lbl">จำนวนแนวเหล็กยึดรั้ง Sag Rod ต่อช่วง</span>
+              <button type="button" class="info-btn" data-help="sagLines" aria-label="คำอธิบายจำนวนแนว Sag Rod"></button>
+            </div>
+            <div class="seg-ctrl cols-3" role="group" aria-label="จำนวนแนว Sag Rod ต่อช่วง">
+              <button type="button" class="seg-btn" data-seg="sagLines" data-val="0" aria-pressed="false">ไม่ใส่ (L²/8)</button>
+              <button type="button" class="seg-btn" data-seg="sagLines" data-val="1" aria-pressed="true">1 แนว L/2 (L²/32)</button>
+              <button type="button" class="seg-btn" data-seg="sagLines" data-val="2" aria-pressed="false">2 แนว L/3 (L²/90)</button>
+            </div>
+          </div>
+          <div class="seg-row">
+            <div class="seg-head">
+              <span class="field-lbl">เกณฑ์จำกัดการแอ่นตัวที่ยอมให้ Δ_allow</span>
+              <button type="button" class="info-btn" data-help="deflLim" aria-label="คำอธิบายเกณฑ์การแอ่นตัว"></button>
+            </div>
+            <div class="seg-ctrl cols-3" role="group" aria-label="เกณฑ์การแอ่นตัว">
+              <button type="button" class="seg-btn" data-seg="deflLim" data-val="180" aria-pressed="false">L / 180</button>
+              <button type="button" class="seg-btn" data-seg="deflLim" data-val="240" aria-pressed="true">L / 240</button>
+              <button type="button" class="seg-btn" data-seg="deflLim" data-val="300" aria-pressed="false">L / 300</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1.3 หน้าตัดแปเหล็กและวัสดุ -->
+      <div class="grp-block">
+        <div class="grp-head">
+          <h3 class="grp-title">1.3 หน้าตัดเหล็กแป (มอก. 1228 / มอก. 107)</h3>
+          <span class="use-tag">36 ตัวซี · 26 ท่อกล่อง</span>
+        </div>
+        <div class="ios-card field-list">
+          <div class="seg-row">
+            <div class="seg-head">
+              <span class="field-lbl">ประเภทหน้าตัดแปเหล็ก</span>
+              <button type="button" class="info-btn" data-help="secType" aria-label="คำอธิบายประเภทหน้าตัดแป"></button>
+            </div>
+            <div class="seg-ctrl" role="group" aria-label="ประเภทหน้าตัดแปเหล็ก">
+              <button type="button" class="seg-btn" data-seg="secType" data-val="C" aria-pressed="true">ตัวซีพับเย็น C-Lip (36)</button>
+              <button type="button" class="seg-btn" data-seg="secType" data-val="TUBE" aria-pressed="false">เหล็กกล่อง Tube (26)</button>
+            </div>
+          </div>
+          <div class="field-row is-select">
+            <label class="field-lbl" for="in_secId">ขนาดหน้าตัดแปที่ใช้</label>
+            <select class="field-input" id="in_secId"></select>
+            <button type="button" class="info-btn" data-help="secId" aria-label="คำอธิบายขนาดหน้าตัดแป"></button>
+          </div>
+          <div class="seg-row" id="weakAxisRow">
+            <div class="seg-head">
+              <span class="field-lbl">สมมติฐานการรับแรงดัดแกนอ่อน (ตัวซี C)</span>
+              <button type="button" class="info-btn" data-help="topFlangeOnly" aria-label="คำอธิบายการคิดเฉพาะปีกบนรับแรงดัดแกนอ่อน"></button>
+            </div>
+            <div class="seg-ctrl" role="group" aria-label="การคิดหน่วยแรงดัดแกนอ่อน">
+              <button type="button" class="seg-btn" data-seg="topFlangeOnly" data-val="true" aria-pressed="true">คิดเฉพาะปีกบน (2·My/Sy)</button>
+              <button type="button" class="seg-btn" data-seg="topFlangeOnly" data-val="false" aria-pressed="false">คิดเต็มหน้าตัด (My/Sy)</button>
+            </div>
+          </div>
+          <div class="field-row">
+            <label class="field-lbl" for="in_Fy">กำลังครากเหล็กแป Fy</label>
+            <input class="field-input" id="in_Fy" type="number" inputmode="decimal" step="any" min="1000">
+            <span class="field-unit">ksc</span>
+            <button type="button" class="info-btn" data-help="Fy" aria-label="คำอธิบายกำลังคราก Fy"></button>
+          </div>
+          <div class="field-row">
+            <label class="field-lbl" for="in_Es">โมดูลัสยืดหยุ่นเหล็ก Es</label>
+            <input class="field-input" id="in_Es" type="number" inputmode="decimal" step="any" min="100000">
+            <span class="field-unit">ksc</span>
+            <button type="button" class="info-btn" data-help="Es" aria-label="คำอธิบาย Es"></button>
+          </div>
+
+          <div class="prop-strip" id="secPropStrip" aria-live="polite"></div>
+          <div class="suggest-banner" id="suggestBanner" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <!-- 1.4 เหล็กยึดรั้ง Sag Rod -->
+      <div class="grp-block" id="sagInputGroup">
+        <div class="grp-head">
+          <h3 class="grp-title">1.4 ขนาดเหล็กยึดรั้ง Sag Rod (ต๊าปเกลียวปลาย)</h3>
+          <span class="use-tag">AISC 360 Table J3.2</span>
+        </div>
+        <div class="ios-card field-list">
+          <div class="field-row is-select">
+            <label class="field-lbl" for="in_sagBar">ขนาดเหล็กกลม Sag Rod</label>
+            <select class="field-input" id="in_sagBar">
+              <option value="RB9">RB9 (Ø9 มม. · Ag = 0.636 ซม.²)</option>
+              <option value="RB12">RB12 (Ø12 มม. · Ag = 1.131 ซม.²)</option>
+              <option value="RB15">RB15 (Ø15 มม. · Ag = 1.767 ซม.²)</option>
+              <option value="RB16">RB16 (Ø16 มม. · Ag = 2.011 ซม.²)</option>
+              <option value="RB19">RB19 (Ø19 มม. · Ag = 2.835 ซม.²)</option>
+            </select>
+            <button type="button" class="info-btn" data-help="sagBar" aria-label="คำอธิบายขนาดเหล็ก Sag Rod"></button>
+          </div>
+          <div class="field-row">
+            <label class="field-lbl" for="in_FyRod">กำลังครากเหล็กกลม Fy,rod</label>
+            <input class="field-input" id="in_FyRod" type="number" inputmode="decimal" step="any" min="1000">
+            <span class="field-unit">ksc</span>
+            <button type="button" class="info-btn" data-help="FyRod" aria-label="คำอธิบาย Fy ของ Sag Rod"></button>
+          </div>
+          <div class="field-row">
+            <label class="field-lbl" for="in_FuRod">กำลังประลัยดึงเหล็กกลม Fu,rod</label>
+            <input class="field-input" id="in_FuRod" type="number" inputmode="decimal" step="any" min="2000">
+            <span class="field-unit">ksc</span>
+            <button type="button" class="info-btn" data-help="FuRod" aria-label="คำอธิบาย Fu ของ Sag Rod"></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="reset-wrap">
+        <button type="button" class="btn-ios tinted" id="btnReset">รีเซ็ตเป็นค่าเริ่มต้น</button>
+      </div>
+    </section>
+
+    <!-- คอลัมน์ขวา: รูปวาดวิศวกรรมสด + รายการตรวจสอบครบทุกข้อ -->
+    <div class="results-col">
+      <div class="live-draw-card noprint">
+        <div class="live-draw-hdr">
+          <h3>หน้าตัดแปเอียงรับแรง &amp; ผังโครงหลังคาและแนว Sag Rod</h3>
+          <span class="badge info" id="liveSecBadge">C 100x50x20x2.3</span>
+        </div>
+        <div class="draw-grid">
+          <div class="draw-box svg-wrap" id="svgSectionBox"></div>
+          <div class="draw-box svg-wrap" id="svgPlanBox"></div>
+        </div>
+      </div>
+
+      <!-- 2. แรงกระทำและโมเมนต์ดัดบนแป -->
+      <section class="app-sec" id="sec-2" aria-labelledby="h-sec-2">
+        <div class="sec-hdr">
+          <div>
+            <h2 id="h-sec-2">2. น้ำหนักบรรทุก แรงลม Duchemin และแรงภายใน</h2>
+            <p class="sec-sub">แตกแรงตามแกนหลักของแปเอียง θ° (แกนแข็ง x-x และแกนอ่อน y-y)</p>
+          </div>
+          <div id="badgeSec2"></div>
+        </div>
+        <div class="ios-card" id="chkSec2"></div>
+      </section>
+
+      <!-- 3. ตรวจสอบหน่วยแรงดัด 2 แกนและแรงเฉือน -->
+      <section class="app-sec" id="sec-3" aria-labelledby="h-sec-3">
+        <div class="sec-hdr">
+          <div>
+            <h2 id="h-sec-3">3. หน่วยแรงดัดสองแกน (Biaxial Bending) และแรงเฉือน</h2>
+            <p class="sec-sub">AISC ASD §F, §G, §H1 (Fb = 0.60·Fy, Fv = 0.40·Fy · แตะแถวเพื่อดูสูตร)</p>
+          </div>
+          <div id="badgeSec3"></div>
+        </div>
+        <div class="ios-card" id="chkSec3"></div>
+      </section>
+
+      <!-- 4. ตรวจสอบการแอ่นตัว -->
+      <section class="app-sec" id="sec-4" aria-labelledby="h-sec-4">
+        <div class="sec-hdr">
+          <div>
+            <h2 id="h-sec-4">4. ตรวจสอบการแอ่นตัวของแป (Serviceability Deflection)</h2>
+            <p class="sec-sub">เปรียบเทียบระยะแอ่นตัวสูงสุดในแนวตั้งฉากผืนหลังคากับเกณฑ์ที่ยอมให้</p>
+          </div>
+          <div id="badgeSec4"></div>
+        </div>
+        <div class="ios-card" id="chkSec4"></div>
+      </section>
+
+      <!-- 5. ออกแบบเหล็กยึดรั้ง Sag Rod -->
+      <section class="app-sec" id="sec-5" aria-labelledby="h-sec-5">
+        <div class="sec-hdr">
+          <div>
+            <h2 id="h-sec-5">5. ตรวจสอบเหล็กยึดรั้ง Sag Rod สะสมสูงสุดที่สันหลังคา</h2>
+            <p class="sec-sub">AISC 360 Table J3.2 (สลักเกลียวรับแรงดึง) และข้อกำหนดความชะลูด §D1</p>
+          </div>
+          <div id="badgeSec5"></div>
+        </div>
+        <div class="ios-card" id="chkSec5"></div>
+      </section>
+
+      <!-- 6. สรุปผลและข้อมูลรายงาน A4 -->
+      <section class="app-sec" id="sec-6" aria-labelledby="h-sec-6">
+        <div class="sec-hdr">
+          <div>
+            <h2 id="h-sec-6">6. สรุปผลการตรวจสอบ &amp; ข้อมูลหัวกระดาษรายงาน A4</h2>
+            <p class="sec-sub">สรุปอัตราส่วนหน่วยแรง (Unity Ratio) พร้อมคำแนะนำหน้าตัดประหยัดที่สุด</p>
+          </div>
+        </div>
+        <div id="verdictBox"></div>
+        <div class="ios-card ios-pad" id="summaryCard"></div>
+
+        <div class="noprint" style="margin-top:18px">
+          <div class="grp-head">
+            <h3 class="grp-title">ข้อมูลหัวกระดาษรายงาน A4 (ไม่บังคับ)</h3>
+            <span class="use-tag">พิมพ์ลง PDF</span>
+          </div>
+          <div class="ios-card field-list">
+            <div class="field-row no-unit">
+              <label class="field-lbl" for="pj_proj">ชื่อโครงการ</label>
+              <input class="field-input txt" id="pj_proj" type="text" placeholder="เช่น โครงหลังคาโรงงาน / ติดตั้ง Solar Roof">
+              <button type="button" class="info-btn" data-help="proj" aria-label="คำอธิบายชื่อโครงการ"></button>
+            </div>
+            <div class="field-row no-unit">
+              <label class="field-lbl" for="pj_by">วิศวกรผู้คำนวณ</label>
+              <input class="field-input txt" id="pj_by" type="text" placeholder="ชื่อ-สกุล ผู้คำนวณ">
+              <button type="button" class="info-btn" data-help="by" aria-label="คำอธิบายผู้คำนวณ"></button>
+            </div>
+            <div class="field-row no-unit">
+              <label class="field-lbl" for="pj_lic">เลขทะเบียนใบอนุญาต</label>
+              <input class="field-input txt" id="pj_lic" type="text" placeholder="เช่น ภย.XXXXX / วย.XXXX">
+              <button type="button" class="info-btn" data-help="lic" aria-label="คำอธิบายเลขใบอนุญาต"></button>
+            </div>
+            <div class="field-row no-unit">
+              <label class="field-lbl" for="pj_date">วันที่คำนวณ</label>
+              <input class="field-input txt" id="pj_date" type="date">
+              <button type="button" class="info-btn" data-help="date" aria-label="คำอธิบายวันที่"></button>
+            </div>
+          </div>
+          <div style="margin-top:12px">
+            <button type="button" class="btn-ios primary" id="btnOpenReportBottom">📄 เปิดตัวอย่างรายงาน A4 และพิมพ์ PDF</button>
+          </div>
+        </div>
+      </section>
+
+      <div id="ckFooterContainer"></div>
+    </div>
+  </main>
+</div>
+
+<!-- Bottom Sheet / Modal -->
+<div class="sheet-backdrop noprint" id="sheetBackdrop" aria-hidden="true">
+  <div class="sheet-panel" id="sheetPanel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-handle-zone" aria-hidden="true"><div class="sheet-handle"></div></div>
+    <div class="sheet-hdr">
+      <h3 class="sheet-title" id="sheetTitle">รายละเอียด</h3>
+      <button type="button" class="sheet-close" id="sheetCloseBtn">ปิด</button>
+    </div>
+    <div class="sheet-body" id="sheetBody"></div>
+  </div>
+</div>
+
+<!-- Full-Screen A4 Report Preview Overlay -->
+<div class="report-overlay noprint" id="reportOverlay" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="reportTitle">
+  <div class="report-topbar">
+    <h3 class="report-title" id="reportTitle">รายการคำนวณแปหลังคาเหล็ก &amp; Sag Rod (A4)</h3>
+    <div class="report-actions">
+      <button type="button" class="report-print-btn" id="btnReportPrint">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        <span>พิมพ์ PDF (ฟรี มีลายน้ำ)</span>
+      </button>
+      <button type="button" class="sheet-close" id="btnReportClose">ปิด</button>
+    </div>
+  </div>
+  <div class="report-viewport" id="reportViewport">
+    <div class="a4-scale-outer" id="a4ScaleOuter">
+      <div class="a4-sheet" id="a4Sheet"></div>
+    </div>
+  </div>
+</div>
+
+<script src="../shared/config.js"></script>
+<script src="../shared/calc-kit.js"></script>
+<script>
+(function(){
+'use strict';
+
+const CK = window.CalcKit;
+
+/* ============================================================================
+   1. ฐานข้อมูลหน้าตัดเหล็กแปมาตรฐาน มอก. 1228 (36 หน้าตัด) และ มอก. 107 (26 หน้าตัด)
+      หน่วยในตาราง: H, B, C, t (มม.) | w (กก./ม.) | A (ซม.²) | Ix, Iy (ซม.⁴) | Sx, Sy (ซม.³) | rx, ry, Cy (ซม.)
+   ============================================================================ */
+const C_SECTIONS = [
+  { id: 'C 75x35x15x2.3',  name: 'C 75x35x15x2.3',  type: 'C', H: 75,  B: 35, C: 15, t: 2.3, w: 2.89, A: 3.677, Ix: 31.0, Iy: 6.58, Sx: 8.28, Sy: 2.98, rx: 2.91, ry: 1.34, Cy: 1.29 },
+  { id: 'C 75x45x15x2.0',  name: 'C 75x45x15x2.0',  type: 'C', H: 75,  B: 45, C: 15, t: 2.0, w: 2.86, A: 3.637, Ix: 33.0, Iy: 10.5, Sx: 8.79, Sy: 3.76, rx: 3.01, ry: 1.70, Cy: 1.72 },
+  { id: 'C 75x45x15x2.3',  name: 'C 75x45x15x2.3',  type: 'C', H: 75,  B: 45, C: 15, t: 2.3, w: 3.25, A: 4.137, Ix: 37.1, Iy: 11.8, Sx: 9.90, Sy: 4.24, rx: 3.00, ry: 1.69, Cy: 1.72 },
+  { id: 'C 90x45x15x2.3',  name: 'C 90x45x15x2.3',  type: 'C', H: 90,  B: 45, C: 15, t: 2.3, w: 3.70, A: 4.712, Ix: 58.6, Iy: 14.2, Sx: 13.0, Sy: 5.14, rx: 3.53, ry: 1.74, Cy: 1.73 },
+  { id: 'C 90x45x15x3.2',  name: 'C 90x45x15x3.2',  type: 'C', H: 90,  B: 45, C: 15, t: 3.2, w: 5.00, A: 6.367, Ix: 76.9, Iy: 18.3, Sx: 17.1, Sy: 6.57, rx: 3.48, ry: 1.69, Cy: 1.72 },
+  { id: 'C 100x50x20x2.3', name: 'C 100x50x20x2.3', type: 'C', H: 100, B: 50, C: 20, t: 2.3, w: 4.06, A: 5.172, Ix: 80.7, Iy: 19.0, Sx: 16.0, Sy: 6.06, rx: 3.95, ry: 1.92, Cy: 1.86 },
+  { id: 'C 100x50x20x3.2', name: 'C 100x50x20x3.2', type: 'C', H: 100, B: 50, C: 20, t: 3.2, w: 5.50, A: 7.007, Ix: 107,  Iy: 24.5, Sx: 21.3, Sy: 7.81, rx: 3.90, ry: 1.87, Cy: 1.86 },
+  { id: 'C 100x50x20x4.0', name: 'C 100x50x20x4.0', type: 'C', H: 100, B: 50, C: 20, t: 4.0, w: 6.71, A: 8.548, Ix: 127,  Iy: 28.7, Sx: 25.4, Sy: 9.13, rx: 3.85, ry: 1.83, Cy: 1.86 },
+  { id: 'C 100x50x20x4.5', name: 'C 100x50x20x4.5', type: 'C', H: 100, B: 50, C: 20, t: 4.5, w: 7.43, A: 9.469, Ix: 139,  Iy: 30.9, Sx: 27.7, Sy: 9.82, rx: 3.82, ry: 1.81, Cy: 1.86 },
+  { id: 'C 120x40x20x3.2', name: 'C 120x40x20x3.2', type: 'C', H: 120, B: 40, C: 20, t: 3.2, w: 5.50, A: 7.007, Ix: 144,  Iy: 15.3, Sx: 24.0, Sy: 5.71, rx: 4.53, ry: 1.48, Cy: 1.32 },
+  { id: 'C 120x60x25x2.3', name: 'C 120x60x25x2.3', type: 'C', H: 120, B: 60, C: 25, t: 2.3, w: 4.78, A: 6.092, Ix: 140,  Iy: 31.3, Sx: 23.3, Sy: 8.10, rx: 4.79, ry: 2.27, Cy: 2.13 },
+  { id: 'C 120x60x25x3.2', name: 'C 120x60x25x3.2', type: 'C', H: 120, B: 60, C: 25, t: 3.2, w: 6.51, A: 8.287, Ix: 186,  Iy: 40.9, Sx: 31.0, Sy: 10.5, rx: 4.74, ry: 2.22, Cy: 2.12 },
+  { id: 'C 120x60x25x4.5', name: 'C 120x60x25x4.5', type: 'C', H: 120, B: 60, C: 25, t: 4.5, w: 9.20, A: 11.72, Ix: 252,  Iy: 58.0, Sx: 41.9, Sy: 15.5, rx: 4.63, ry: 2.22, Cy: 2.25 },
+  { id: 'C 125x50x20x2.3', name: 'C 125x50x20x2.3', type: 'C', H: 125, B: 50, C: 20, t: 2.3, w: 4.51, A: 5.747, Ix: 137,  Iy: 20.6, Sx: 21.9, Sy: 6.22, rx: 4.88, ry: 1.89, Cy: 1.69 },
+  { id: 'C 125x50x20x3.2', name: 'C 125x50x20x3.2', type: 'C', H: 125, B: 50, C: 20, t: 3.2, w: 6.13, A: 7.807, Ix: 181,  Iy: 26.6, Sx: 29.0, Sy: 8.02, rx: 4.82, ry: 1.85, Cy: 1.68 },
+  { id: 'C 125x50x20x4.0', name: 'C 125x50x20x4.0', type: 'C', H: 125, B: 50, C: 20, t: 4.0, w: 7.50, A: 9.548, Ix: 217,  Iy: 33.1, Sx: 34.7, Sy: 9.38, rx: 4.77, ry: 1.81, Cy: 1.68 },
+  { id: 'C 125x50x20x4.5', name: 'C 125x50x20x4.5', type: 'C', H: 125, B: 50, C: 20, t: 4.5, w: 8.32, A: 10.59, Ix: 238,  Iy: 33.5, Sx: 38.0, Sy: 10.0, rx: 4.74, ry: 1.78, Cy: 1.68 },
+  { id: 'C 150x50x20x2.3', name: 'C 150x50x20x2.3', type: 'C', H: 150, B: 50, C: 20, t: 2.3, w: 4.96, A: 6.322, Ix: 210,  Iy: 21.9, Sx: 28.0, Sy: 6.33, rx: 5.77, ry: 1.86, Cy: 1.55 },
+  { id: 'C 150x50x20x3.2', name: 'C 150x50x20x3.2', type: 'C', H: 150, B: 50, C: 20, t: 3.2, w: 6.76, A: 8.607, Ix: 280,  Iy: 28.3, Sx: 37.4, Sy: 8.19, rx: 5.71, ry: 1.81, Cy: 1.54 },
+  { id: 'C 150x50x20x4.5', name: 'C 150x50x20x4.5', type: 'C', H: 150, B: 50, C: 20, t: 4.5, w: 9.20, A: 11.72, Ix: 368,  Iy: 35.7, Sx: 49.0, Sy: 10.5, rx: 5.60, ry: 1.75, Cy: 1.54 },
+  { id: 'C 150x65x20x2.3', name: 'C 150x65x20x2.3', type: 'C', H: 150, B: 65, C: 20, t: 2.3, w: 5.50, A: 7.012, Ix: 248,  Iy: 41.1, Sx: 33.0, Sy: 9.37, rx: 5.94, ry: 2.42, Cy: 2.12 },
+  { id: 'C 150x65x20x3.2', name: 'C 150x65x20x3.2', type: 'C', H: 150, B: 65, C: 20, t: 3.2, w: 7.51, A: 9.567, Ix: 332,  Iy: 53.8, Sx: 44.3, Sy: 12.2, rx: 5.89, ry: 2.37, Cy: 2.11 },
+  { id: 'C 150x65x20x4.0', name: 'C 150x65x20x4.0', type: 'C', H: 150, B: 65, C: 20, t: 4.0, w: 9.22, A: 11.75, Ix: 401,  Iy: 63.7, Sx: 53.5, Sy: 14.5, rx: 5.48, ry: 2.33, Cy: 2.11 },
+  { id: 'C 150x75x20x3.2', name: 'C 150x75x20x3.2', type: 'C', H: 150, B: 75, C: 20, t: 3.2, w: 8.01, A: 10.21, Ix: 366,  Iy: 76.4, Sx: 48.9, Sy: 15.3, rx: 5.99, ry: 2.74, Cy: 2.51 },
+  { id: 'C 150x75x20x4.0', name: 'C 150x75x20x4.0', type: 'C', H: 150, B: 75, C: 20, t: 4.0, w: 9.85, A: 12.55, Ix: 445,  Iy: 91.0, Sx: 59.3, Sy: 18.2, rx: 5.95, ry: 2.69, Cy: 2.51 },
+  { id: 'C 150x75x20x4.5', name: 'C 150x75x20x4.5', type: 'C', H: 150, B: 75, C: 20, t: 4.5, w: 11.0, A: 13.97, Ix: 489,  Iy: 99.2, Sx: 65.2, Sy: 19.8, rx: 5.92, ry: 2.66, Cy: 2.50 },
+  { id: 'C 150x75x25x3.2', name: 'C 150x75x25x3.2', type: 'C', H: 150, B: 75, C: 25, t: 3.2, w: 8.27, A: 10.53, Ix: 375,  Iy: 83.6, Sx: 50.0, Sy: 17.3, rx: 5.97, ry: 2.82, Cy: 2.66 },
+  { id: 'C 150x75x25x4.0', name: 'C 150x75x25x4.0', type: 'C', H: 150, B: 75, C: 25, t: 4.0, w: 10.2, A: 12.95, Ix: 455,  Iy: 99.8, Sx: 60.6, Sy: 20.6, rx: 5.93, ry: 2.78, Cy: 2.65 },
+  { id: 'C 150x75x25x4.5', name: 'C 150x75x25x4.5', type: 'C', H: 150, B: 75, C: 25, t: 4.5, w: 11.3, A: 14.42, Ix: 501,  Iy: 109,  Sx: 66.9, Sy: 22.5, rx: 5.90, ry: 2.75, Cy: 2.65 },
+  { id: 'C 200x75x20x3.2', name: 'C 200x75x20x3.2', type: 'C', H: 200, B: 75, C: 20, t: 3.2, w: 9.27, A: 11.81, Ix: 716,  Iy: 84.1, Sx: 71.6, Sy: 15.8, rx: 7.79, ry: 2.67, Cy: 2.19 },
+  { id: 'C 200x75x20x4.0', name: 'C 200x75x20x4.0', type: 'C', H: 200, B: 75, C: 20, t: 4.0, w: 11.4, A: 14.55, Ix: 871,  Iy: 100,  Sx: 87.1, Sy: 18.9, rx: 7.74, ry: 2.62, Cy: 2.19 },
+  { id: 'C 200x75x20x4.5', name: 'C 200x75x20x4.5', type: 'C', H: 200, B: 75, C: 20, t: 4.5, w: 12.7, A: 16.22, Ix: 963,  Iy: 109,  Sx: 96.3, Sy: 20.6, rx: 7.71, ry: 2.60, Cy: 2.19 },
+  { id: 'C 200x75x25x3.2', name: 'C 200x75x25x3.2', type: 'C', H: 200, B: 75, C: 25, t: 3.2, w: 9.52, A: 12.13, Ix: 736,  Iy: 92.3, Sx: 73.6, Sy: 17.8, rx: 7.70, ry: 2.76, Cy: 2.33 },
+  { id: 'C 200x75x25x4.0', name: 'C 200x75x25x4.0', type: 'C', H: 200, B: 75, C: 25, t: 4.0, w: 11.7, A: 14.95, Ix: 895,  Iy: 110,  Sx: 89.5, Sy: 21.3, rx: 7.74, ry: 2.72, Cy: 2.32 },
+  { id: 'C 200x75x25x4.5', name: 'C 200x75x25x4.5', type: 'C', H: 200, B: 75, C: 25, t: 4.5, w: 13.1, A: 16.67, Ix: 990,  Iy: 121,  Sx: 99.0, Sy: 23.3, rx: 7.61, ry: 2.69, Cy: 2.32 },
+  { id: 'C 250x75x25x4.5', name: 'C 250x75x25x4.5', type: 'C', H: 250, B: 75, C: 25, t: 4.5, w: 14.9, A: 18.92, Ix: 1690, Iy: 129,  Sx: 135,  Sy: 23.8, rx: 9.44, ry: 2.62, Cy: 2.07 }
+];
+
+const TUBE_SECTIONS = [
+  { id: 'Tube 50x25x2.0',   name: 'Tube 50x25x2.0',   type: 'TUBE', H: 50,  B: 25,  C: 0, t: 2.0, w: 2.12,  A: 2.70,  Ix: 8.17,   Iy: 2.76,  Sx: 3.27,  Sy: 2.20,  rx: 1.74, ry: 1.01, Cy: 1.25 },
+  { id: 'Tube 50x25x2.3',   name: 'Tube 50x25x2.3',   type: 'TUBE', H: 50,  B: 25,  C: 0, t: 2.3, w: 2.44,  A: 3.10,  Ix: 9.31,   Iy: 3.10,  Sx: 3.72,  Sy: 2.48,  rx: 1.68, ry: 0.96, Cy: 1.25 },
+  { id: 'Tube 50x25x3.2',   name: 'Tube 50x25x3.2',   type: 'TUBE', H: 50,  B: 25,  C: 0, t: 3.2, w: 3.24,  A: 4.13,  Ix: 11.6,   Iy: 3.80,  Sx: 4.65,  Sy: 3.04,  rx: 1.68, ry: 0.96, Cy: 1.25 },
+  { id: 'Tube 50x25x3.6',   name: 'Tube 50x25x3.6',   type: 'TUBE', H: 50,  B: 25,  C: 0, t: 3.6, w: 3.48,  A: 4.44,  Ix: 11.7,   Iy: 3.86,  Sx: 4.70,  Sy: 3.09,  rx: 1.63, ry: 0.93, Cy: 1.25 },
+  { id: 'Tube 75x38x2.3',   name: 'Tube 75x38x2.3',   type: 'TUBE', H: 75,  B: 38,  C: 0, t: 2.3, w: 3.81,  A: 4.85,  Ix: 34.6,   Iy: 12.0,  Sx: 9.23,  Sy: 6.30,  rx: 2.67, ry: 1.57, Cy: 1.90 },
+  { id: 'Tube 75x38x3.2',   name: 'Tube 75x38x3.2',   type: 'TUBE', H: 75,  B: 38,  C: 0, t: 3.2, w: 5.15,  A: 6.56,  Ix: 45.0,   Iy: 15.4,  Sx: 12.0,  Sy: 8.09,  rx: 2.62, ry: 1.53, Cy: 1.90 },
+  { id: 'Tube 75x45x1.6',   name: 'Tube 75x45x1.6',   type: 'TUBE', H: 75,  B: 45,  C: 0, t: 1.6, w: 2.88,  A: 3.67,  Ix: 28.4,   Iy: 12.9,  Sx: 7.56,  Sy: 5.75,  rx: 2.78, ry: 1.88, Cy: 2.25 },
+  { id: 'Tube 75x45x2.3',   name: 'Tube 75x45x2.3',   type: 'TUBE', H: 75,  B: 45,  C: 0, t: 2.3, w: 4.06,  A: 5.17,  Ix: 38.9,   Iy: 17.6,  Sx: 10.4,  Sy: 7.82,  rx: 2.74, ry: 1.84, Cy: 2.25 },
+  { id: 'Tube 75x45x3.2',   name: 'Tube 75x45x3.2',   type: 'TUBE', H: 75,  B: 45,  C: 0, t: 3.2, w: 5.50,  A: 7.01,  Ix: 50.8,   Iy: 22.8,  Sx: 13.5,  Sy: 10.1,  rx: 2.69, ry: 1.80, Cy: 2.25 },
+  { id: 'Tube 100x50x2.0',  name: 'Tube 100x50x2.0',  type: 'TUBE', H: 100, B: 50,  C: 0, t: 2.0, w: 4.48,  A: 5.70,  Ix: 74.1,   Iy: 25.5,  Sx: 14.8,  Sy: 10.2,  rx: 3.61, ry: 2.11, Cy: 2.50 },
+  { id: 'Tube 100x50x2.3',  name: 'Tube 100x50x2.3',  type: 'TUBE', H: 100, B: 50,  C: 0, t: 2.3, w: 5.14,  A: 6.55,  Ix: 84.8,   Iy: 29.0,  Sx: 17.0,  Sy: 11.6,  rx: 3.60, ry: 2.10, Cy: 2.50 },
+  { id: 'Tube 100x50x3.2',  name: 'Tube 100x50x3.2',  type: 'TUBE', H: 100, B: 50,  C: 0, t: 3.2, w: 7.01,  A: 8.93,  Ix: 112,    Iy: 38.0,  Sx: 22.5,  Sy: 15.2,  rx: 3.55, ry: 2.06, Cy: 2.50 },
+  { id: 'Tube 100x50x3.6',  name: 'Tube 100x50x3.6',  type: 'TUBE', H: 100, B: 50,  C: 0, t: 3.6, w: 7.72,  A: 9.84,  Ix: 121,    Iy: 40.9,  Sx: 24.1,  Sy: 16.3,  rx: 3.50, ry: 2.04, Cy: 2.50 },
+  { id: 'Tube 100x50x4.0',  name: 'Tube 100x50x4.0',  type: 'TUBE', H: 100, B: 50,  C: 0, t: 4.0, w: 8.59,  A: 10.95, Ix: 142,    Iy: 46.7,  Sx: 28.4,  Sy: 18.7,  rx: 3.55, ry: 2.03, Cy: 2.50 },
+  { id: 'Tube 100x50x4.5',  name: 'Tube 100x50x4.5',  type: 'TUBE', H: 100, B: 50,  C: 0, t: 4.5, w: 9.55,  A: 12.17, Ix: 147,    Iy: 48.9,  Sx: 29.3,  Sy: 19.5,  rx: 3.47, ry: 2.00, Cy: 2.50 },
+  { id: 'Tube 125x75x2.3',  name: 'Tube 125x75x2.3',  type: 'TUBE', H: 125, B: 75,  C: 0, t: 2.3, w: 6.95,  A: 8.85,  Ix: 192,    Iy: 87.5,  Sx: 30.6,  Sy: 23.3,  rx: 4.65, ry: 3.14, Cy: 3.75 },
+  { id: 'Tube 125x75x3.2',  name: 'Tube 125x75x3.2',  type: 'TUBE', H: 125, B: 75,  C: 0, t: 3.2, w: 9.52,  A: 12.13, Ix: 257,    Iy: 117,   Sx: 41.1,  Sy: 31.1,  rx: 4.60, ry: 3.10, Cy: 3.75 },
+  { id: 'Tube 125x75x4.0',  name: 'Tube 125x75x4.0',  type: 'TUBE', H: 125, B: 75,  C: 0, t: 4.0, w: 11.7,  A: 14.95, Ix: 311,    Iy: 141,   Sx: 49.7,  Sy: 37.5,  rx: 4.56, ry: 3.07, Cy: 3.75 },
+  { id: 'Tube 125x75x4.5',  name: 'Tube 125x75x4.5',  type: 'TUBE', H: 125, B: 75,  C: 0, t: 4.5, w: 13.1,  A: 16.67, Ix: 342,    Iy: 155,   Sx: 54.8,  Sy: 41.2,  rx: 4.53, ry: 3.04, Cy: 3.75 },
+  { id: 'Tube 125x75x6.0',  name: 'Tube 125x75x6.0',  type: 'TUBE', H: 125, B: 75,  C: 0, t: 6.0, w: 17.0,  A: 21.63, Ix: 428,    Iy: 192,   Sx: 68.5,  Sy: 51.1,  rx: 4.45, ry: 2.98, Cy: 3.75 },
+  { id: 'Tube 150x50x3.2',  name: 'Tube 150x50x3.2',  type: 'TUBE', H: 150, B: 50,  C: 0, t: 3.2, w: 9.63,  A: 12.13, Ix: 314.92, Iy: 55.71, Sx: 42.61, Sy: 22.61, rx: 5.16, ry: 2.17, Cy: 2.50 },
+  { id: 'Tube 150x50x4.5',  name: 'Tube 150x50x4.5',  type: 'TUBE', H: 150, B: 50,  C: 0, t: 4.5, w: 13.5,  A: 17.03, Ix: 423.93, Iy: 75.75, Sx: 53.35, Sy: 29.82, rx: 5.05, ry: 2.11, Cy: 2.50 },
+  { id: 'Tube 150x50x6.3',  name: 'Tube 150x50x6.3',  type: 'TUBE', H: 150, B: 50,  C: 0, t: 6.3, w: 18.77, A: 22.84, Ix: 536.98, Iy: 93.65, Sx: 72.76, Sy: 36.87, rx: 4.93, ry: 2.03, Cy: 2.50 },
+  { id: 'Tube 200x100x4.5', name: 'Tube 200x100x4.5', type: 'TUBE', H: 200, B: 100, C: 0, t: 4.5, w: 20.1,  A: 25.67, Ix: 1330,   Iy: 455,   Sx: 133,   Sy: 90.9,  rx: 7.20, ry: 4.21, Cy: 5.00 },
+  { id: 'Tube 200x100x6.0', name: 'Tube 200x100x6.0', type: 'TUBE', H: 200, B: 100, C: 0, t: 6.0, w: 26.4,  A: 33.63, Ix: 1700,   Iy: 577,   Sx: 170,   Sy: 115,   rx: 7.12, ry: 4.14, Cy: 5.00 },
+  { id: 'Tube 200x100x6.3', name: 'Tube 200x100x6.3', type: 'TUBE', H: 200, B: 100, C: 0, t: 6.3, w: 27.4,  A: 34.80, Ix: 1739,   Iy: 591,   Sx: 174,   Sy: 118,   rx: 7.06, ry: 4.12, Cy: 5.00 }
+];
+
+const ROOF_PRESETS = {
+  metalsheet: { label: 'เมทัลชีท (5 กก./ตร.ม.)', dl: 5, isSolar: false },
+  solar:      { label: 'เมทัลชีท + แผงโซลาร์เซลล์ Solar Roof (22 กก./ตร.ม.)', dl: 22, isSolar: true },
+  tile_pair:  { label: 'กระเบื้องลอนคู่ (18 กก./ตร.ม.)', dl: 18, isSolar: false },
+  cpac:       { label: 'กระเบื้องคอนกรีต CPAC (55 กก./ตร.ม.)', dl: 55, isSolar: false },
+  custom:     { label: 'กำหนดน้ำหนักวัสดุมุงเอง', dl: null, isSolar: false }
+};
+
+const SAG_ROD_DB = [
+  { id: 'RB9',  d_mm: 9,  d_cm: 0.9, Ag: Math.PI * 0.81 / 4, r_cm: 0.9 / 4 },
+  { id: 'RB12', d_mm: 12, d_cm: 1.2, Ag: Math.PI * 1.44 / 4, r_cm: 1.2 / 4 },
+  { id: 'RB15', d_mm: 15, d_cm: 1.5, Ag: Math.PI * 2.25 / 4, r_cm: 1.5 / 4 },
+  { id: 'RB16', d_mm: 16, d_cm: 1.6, Ag: Math.PI * 2.56 / 4, r_cm: 1.6 / 4 },
+  { id: 'RB19', d_mm: 19, d_cm: 1.9, Ag: Math.PI * 3.61 / 4, r_cm: 1.9 / 4 }
+];
+
+function defaultState(){
+  return {
+    roofPreset: 'solar',
+    dlRoof: 22,
+    llRoof: 50,
+    windW0: 50,
+    spanL: 4.5,
+    spacing: 1.0,
+    slopeDeg: 10,
+    nRows: 6,
+    spanType: 'continuous',
+    sagLines: 1,
+    deflLim: 240,
+    secType: 'C',
+    secId: 'C 125x50x20x2.3',
+    topFlangeOnly: true,
+    Fy: 2450,
+    Es: 2040000,
+    sagBar: 'RB12',
+    FyRod: 2400,
+    FuRod: 4000
+  };
+}
+
+const HELP_MAP = {
+  roofPreset: {
+    title: 'ชนิดวัสดุมุงหลังคา & Solar Roof',
+    desc: 'เลือกน้ำหนักคงที่ของแผ่นมุงหลังคา อุปกรณ์ยึด และแผงโซลาร์เซลล์ (ถ้ามี) ระบบจะกรอก DL_roof ให้อัตโนมัติและยังแก้ไขตัวเลขเองได้',
+    rec: 'เมทัลชีท ~ 5 กก./ตร.ม. · แผงโซลาร์เซลล์พร้อมรางยึด ~ 15–17 กก./ตร.ม. (รวมเมทัลชีท = 22 กก./ตร.ม.) · ลอนคู่ ~ 18 · CPAC ~ 55 กก./ตร.ม.',
+    std: 'กฎกระทรวงฉบับที่ 6 และข้อกำหนดผู้ผลิตแผงโซลาร์เซลล์'
+  },
+  dlRoof: {
+    title: 'น้ำหนักคงที่วัสดุมุงหลังคา (DL_roof)',
+    desc: 'น้ำหนักแผ่นหลังคา ฉนวนกันความร้อน รางยึด และแผงโซลาร์เซลล์ ต่อพื้นที่ผืนหลังคา (ยังไม่รวมน้ำหนักตัวแปเหล็ก ซึ่งระบบบวกเพิ่มให้อัตโนมัติตามหน้าตัดที่เลือก)',
+    rec: 'หากมีฝ้าเพดานหรือท่อแขวนใต้แป ให้บวกเพิ่มตามน้ำหนักจริง'
+  },
+  llRoof: {
+    title: 'น้ำหนักบรรทุกจรหลังคา (LL)',
+    desc: 'น้ำหนักบรรทุกจรระหว่างก่อสร้างและซ่อมบำรุงบนหลังคา',
+    rec: '30 กก./ตร.ม. สำหรับหลังคาลาดชัน/กันสาดทั่วไป · 50 กก./ตร.ม. สำหรับหลังคาที่ขึ้นไปติดตั้งหรือล้างแผงโซลาร์เซลล์',
+    std: 'กฎกระทรวง พ.ศ. 2527 / มยผ. 1301'
+  },
+  windW0: {
+    title: 'หน่วยแรงลมพื้นฐาน (W₀) และสูตร Duchemin',
+    desc: 'หน่วยแรงลมในแนวราบ ระบบแปลงเป็นแรงลมตั้งฉากกับผืนหลังคาเอียง θ ด้วยสูตร Duchemin: Wn = W₀ · (2·sin θ) / (1 + sin² θ)',
+    rec: 'อาคารสูงไม่เกิน 10 ม. ใช้ 50 กก./ตร.ม. · สูง 10–20 ม. ใช้ 80 กก./ตร.ม. · สูง 20–40 ม. ใช้ 120 กก./ตร.ม.',
+    std: 'กฎกระทรวงฉบับที่ 6 / มยผ. 1311'
+  },
+  spanL: {
+    title: 'ระยะห่างจันทัน / ช่วงแป (L)',
+    desc: 'ระยะศูนย์ถึงศูนย์ระหว่างโครงถักหรือจันทันที่รองรับแปเหล็ก',
+    rec: 'ช่วงแปเหล็กพับเย็นนิยมใช้ 3.0–6.0 ม. หากช่วงยาวเกิน 4.0 ม. ควรใส่ Sag Rod ลดโมเมนต์ดัดแกนอ่อน'
+  },
+  spacing: {
+    title: 'ระยะเรียงแประหว่างแถว (s_p)',
+    desc: 'ระยะห่างระหว่างแปแต่ละแถววัดตามแนวลาดผืนหลังคา ใช้คำนวณพื้นที่รับน้ำหนักและเป็นความยาวช่วงของเหล็ก Sag Rod',
+    rec: 'เมทัลชีทนิยม 1.00–1.50 ม. · กระเบื้องลอนคู่ 1.00–1.20 ม. · กระเบื้อง CPAC 0.32–0.34 ม.'
+  },
+  slopeDeg: {
+    title: 'มุมลาดเอียงหลังคา (θ)',
+    desc: 'มุมเอียงของผืนหลังคาเทียบกับแนวราบ ยิ่งมุมชัน แรงองค์ประกอบแนวลาด wx = wg·sin θ ที่ดัดแกนอ่อนของแปและดึง Sag Rod จะยิ่งสูงขึ้น',
+    rec: 'หลังคาเมทัลชีท/โรงงานทั่วไป 3°–15° · หลังคาทรงจั่ว/ปั้นหยา 15°–35°'
+  },
+  nRows: {
+    title: 'จำนวนแถวแปบนด้านลาด (N_rows)',
+    desc: 'จำนวนแถวแปทั้งหมดในด้านลาดหนึ่งข้างของหลังคา เหล็ก Sag Rod ช่วงบนสุดใกล้สันหลังคา (Ridge) ต้องรับแรงดึงสะสมจากแปทุกแถวด้านล่างรวมกัน',
+    rec: 'คำนวณจาก (ความยาวจันทันด้านลาด / ระยะเรียงแป s_p)'
+  },
+  spanType: {
+    title: 'ความต่อเนื่องของแปบนจันทัน',
+    desc: 'แปวางพาดช่วงเดี่ยว (Simple Span) ใช้ Mx = wy·L²/8 และ Δ = 5·wy·L⁴/(384·E·Ix) ส่วนแปวางพาดต่อเนื่องหลายช่วงหรือต่อทาบเหนือจันทัน (Continuous) ใช้ Mx = wy·L²/10 และ Δ = wy·L⁴/(185·E·Ix)',
+    rec: 'หากความยาวเหล็ก 6 ม. วางพาดจันทันทุกระยะ 3–4 ม. และต่อทาบ (Overlap) อย่างเหมาะสม นิยมคิดแบบต่อเนื่อง',
+    std: 'AISC Manual Beam Diagrams'
+  },
+  sagLines: {
+    title: 'จำนวนแนวเหล็กยึดรั้ง Sag Rod ต่อช่วงจันทัน',
+    desc: 'เหล็กกลมยึดรั้งแปในแนวลาดหลังคาเพื่อค้ำยันแกนอ่อน y-y ของแป: ไม่ใส่ = My = wx·L²/8 · ใส่ 1 แนวกึ่งกลางช่วง (L/2) = My = wx·L²/32 · ใส่ 2 แนวที่ระยะ L/3 = My = wx·L²/90',
+    rec: 'ช่วงแป 3.5–5.0 ม. แนะนำใส่ 1 แนว · ช่วงแป > 5.0–6.0 ม. แนะนำใส่ 2 แนว',
+    std: 'AISC Steel Design Guide'
+  },
+  deflLim: {
+    title: 'เกณฑ์จำกัดการแอ่นตัวที่ยอมให้ (Δ_allow)',
+    desc: 'อัตราส่วนความยาวช่วงแปต่อการแอ่นตัวสูงสุดในสภาวะใช้งาน (Serviceability)',
+    rec: 'L/180 สำหรับหลังคาเมทัลชีทไม่มีฝ้า · L/240 สำหรับหลังคาติดตั้งแผงโซลาร์เซลล์หรือกระเบื้อง · L/300 เมื่อมีฝ้าเพดานฉาบเรียบ',
+    std: 'AISC Design Guide 3 / มยผ.'
+  },
+  secType: {
+    title: 'ประเภทหน้าตัดแปเหล็ก',
+    desc: 'เหล็กตัวซีพับเย็นมีปากพับ (Cold-Formed Light Lip Channel มอก. 1228) น้ำหนักเบาและคุ้มค่าต่อโมดูลัสแกนแข็ง ส่วนท่อเหล็กกล่องสี่เหลี่ยมผืนผ้า (Rectangular Hollow Section มอก. 107) เป็นหน้าตัดปิดต้านการบิดตัวได้ดี',
+    std: 'มอก. 1228-2561 และ มอก. 107-2561'
+  },
+  secId: {
+    title: 'ขนาดหน้าตัดแปเหล็กที่ใช้',
+    desc: 'เลือกขนาดจากตารางมาตรฐานผู้ผลิตในไทย ระบบแสดงน้ำหนักและคุณสมบัติหน้าตัดจริง พร้อมแนะนำหน้าตัดที่เบาและประหยัดที่สุดที่ผ่านเกณฑ์ให้อัตโนมัติ'
+  },
+  topFlangeOnly: {
+    title: 'การคิดหน่วยแรงดัดแกนอ่อน (fby) ของเหล็กตัวซี',
+    desc: 'แผ่นหลังคายึดสกรูที่ปีกบนของแปตัวซี เมื่อเกิดแรงดึงไหลลงตามความลาด wx แรงจะกระทำเยื้องศูนย์ที่ปีกบน วิศวกรจึงนิยมคิดอย่างปลอดภัยให้ปีกบนเพียงข้างเดียวรับโมเมนต์แกนอ่อน (Sy,top ≈ Sy/2 → fby = 2·My/Sy) ส่วนท่อเหล็กกล่องเป็นหน้าตัดปิดสมมาตรจึงคิดเต็มหน้าตัด (fby = My/Sy) เสมอ',
+    rec: 'แนะนำเลือก "คิดเฉพาะปีกบน (2·My/Sy)" สำหรับแปตัวซี C-Channel',
+    std: 'AISC / แนวทางออกแบบโครงหลังคาเหล็ก วสท.'
+  },
+  Fy: {
+    title: 'กำลังครากต่ำสุดของเหล็กแป (Fy)',
+    desc: 'หน่วยแรงครากของเหล็กโครงสร้างรูปพรรณพับเย็นหรือท่อเหล็กกล่อง ใช้คำนวณ Fb = 0.60·Fy และ Fv = 0.40·Fy',
+    rec: 'ชั้นคุณภาพ SS400 / SM400 / มอก. ทั่วไป ใช้ Fy = 2,400–2,450 ksc',
+    std: 'AISC ASD (AISC 360)'
+  },
+  Es: {
+    title: 'โมดูลัสยืดหยุ่นของเหล็ก (Es)',
+    desc: 'ค่าความแกร่งยืดหยุ่นของเหล็กโครงสร้าง ใช้คำนวณระยะแอ่นตัวของแป',
+    rec: 'Es = 2,040,000 ksc (ประมาณ 200 GPa)'
+  },
+  sagBar: {
+    title: 'ขนาดเหล็กกลม Sag Rod (ต๊าปเกลียวปลาย)',
+    desc: 'เหล็กเส้นกลมต๊าปเกลียวขันนอตยึดระหว่างแถวแป ตัวบนสุดที่ยึดเข้ากับแปสันหลังคา (Tie Rod at Ridge) จะรับแรงดึงสะสมจากแปทุกแถวบนด้านลาด',
+    rec: 'นิยมใช้ RB12 (Ø12 มม.) หรือ RB16 (Ø16 มม.) สำหรับหลังคาช่วงกว้าง',
+    std: 'AISC 360 Table J3.2 (Threaded Parts)'
+  },
+  FyRod: {
+    title: 'กำลังครากเหล็กกลม Sag Rod (Fy,rod)',
+    desc: 'หน่วยแรงครากของเหล็กเส้นกลมที่ใช้ทำ Sag Rod (เช่น SR24 ใช้ Fy = 2,400 ksc)',
+    rec: 'SR24: Fy = 2,400 ksc'
+  },
+  FuRod: {
+    title: 'กำลังประลัยดึงเหล็กกลม Sag Rod (Fu,rod)',
+    desc: 'กำลังดึงสูงสุดของเหล็กกลม ใช้ตรวจกำลังบริเวณเกลียวตาม AISC 360 Table J3.2: T_allow = min(0.375·Fu·Ag, 0.60·Fy·Ag)',
+    rec: 'SR24: Fu = 3,900–4,000 ksc · SS400/A36: Fu = 4,000 ksc',
+    std: 'AISC 360 Table J3.2 (Fnt/Ω = 0.75·Fu / 2.00 = 0.375·Fu)'
+  }
+};
+
+function normalizeSecKey(s){
+  return String(s || '').trim().toLowerCase().replace(/\s+/g, '');
+}
+
+function findSection(secType, secId){
+  const list = secType === 'TUBE' ? TUBE_SECTIONS : C_SECTIONS;
+  const target = normalizeSecKey(secId);
+  for (let i = 0; i < list.length; i++){
+    if (normalizeSecKey(list[i].id) === target || normalizeSecKey(list[i].name) === target) return list[i];
+  }
+  // Fallback search across both catalogs if caller passed only secId without matching secType
+  const all = C_SECTIONS.concat(TUBE_SECTIONS);
+  for (let i = 0; i < all.length; i++){
+    if (normalizeSecKey(all[i].id) === target || normalizeSecKey(all[i].name) === target) return all[i];
+  }
+  return list[0];
+}
+
+function findSagRod(rodId){
+  const target = String(rodId || 'RB12').trim().toUpperCase();
+  for (let i = 0; i < SAG_ROD_DB.length; i++){
+    if (SAG_ROD_DB[i].id === target) return SAG_ROD_DB[i];
+  }
+  return SAG_ROD_DB[1];
+}
+
+/* ประเมินหน้าตัดหนึ่งตัวภายใต้เงื่อนไขน้ำหนักและช่วงแปเดียวกัน (ใช้ทั้งตรวจตัวหลักและหาหน้าตัดเบาสุดที่ผ่าน) */
+function evaluateSectionCandidate(sec, params){
+  const isTube = sec.type === 'TUBE';
+  const kFlange = (!isTube && params.topFlangeOnly) ? 2.0 : 1.0;
+
+  const wDL = params.dlRoof * params.spacing + sec.w; // kg/m
+  const wLL = params.llRoof * params.spacing;          // kg/m
+  const wg  = wDL + wLL;                               // kg/m (vertical)
+  const wWind = params.Wn * params.spacing;            // kg/m (normal to roof)
+
+  const wy = wg * params.cosT + wWind;                 // kg/m (normal to purlin -> bends about x-x)
+  const wx = wg * params.sinT;                         // kg/m (parallel to slope -> bends about y-y)
+
+  const L = params.spanL;
+  const Mx = (params.spanType === 'continuous') ? (wy * L * L / 10.0) : (wy * L * L / 8.0); // kg-m
+  const Vy = (params.spanType === 'continuous') ? (0.60 * wy * L) : (0.50 * wy * L);         // kg
+
+  let My = 0;
+  let myDiv = 8;
+  if (params.sagLines === 1){
+    myDiv = 32;
+    My = wx * L * L / 32.0;
+  } else if (params.sagLines >= 2){
+    myDiv = 90;
+    My = wx * L * L / 90.0;
+  } else {
+    myDiv = 8;
+    My = wx * L * L / 8.0;
+  }
+
+  const Fb = 0.60 * params.Fy; // ksc
+  const Fv = 0.40 * params.Fy; // ksc
+
+  const fbx = (Mx * 100.0) / sec.Sx;             // ksc
+  const fby = (kFlange * My * 100.0) / sec.Sy;   // ksc
+  const fbTotal = fbx + fby;                     // ksc
+  const ratioX = Fb > 0 ? (fbx / Fb) : 999;
+  const ratioY = Fb > 0 ? (fby / Fb) : 999;
+  const unityBiaxial = ratioX + ratioY;
+
+  const H_cm = sec.H / 10.0;
+  const t_cm = sec.t / 10.0;
+  const nWebs = isTube ? 2.0 : 1.0;
+  const Aw = Math.max(0.05, nWebs * Math.max(0.2, H_cm - 2.0 * t_cm) * t_cm); // cm²
+  const fv = Vy / Aw; // ksc
+  const unityShear = Fv > 0 ? (fv / Fv) : 999;
+
+  // Deflection (cm): w_cm = wy / 100 (kg/cm), L_cm = L * 100 (cm)
+  const L_cm = L * 100.0;
+  const w_cm = wy / 100.0;
+  const deflAct = (params.spanType === 'continuous')
+    ? ((w_cm * Math.pow(L_cm, 4)) / (185.0 * params.Es * sec.Ix))
+    : ((5.0 * w_cm * Math.pow(L_cm, 4)) / (384.0 * params.Es * sec.Ix));
+  const deflAllow = L_cm / params.deflLim;
+  const unityDefl = deflAllow > 0 ? (deflAct / deflAllow) : 999;
+
+  const passBiaxial = unityBiaxial <= 1.0 + 1e-9;
+  const passShear   = unityShear <= 1.0 + 1e-9;
+  const passDefl    = unityDefl <= 1.0 + 1e-9;
+  const passAllSec  = passBiaxial && passShear && passDefl;
+  const maxUnity    = Math.max(unityBiaxial, unityShear, unityDefl);
+
+  return {
+    sec: sec,
+    isTube: isTube,
+    kFlange: kFlange,
+    wDL: wDL,
+    wLL: wLL,
+    wg: wg,
+    wWind: wWind,
+    wy: wy,
+    wx: wx,
+    Mx: Mx,
+    My: My,
+    myDiv: myDiv,
+    Vy: Vy,
+    Fb: Fb,
+    Fv: Fv,
+    fbx: fbx,
+    fby: fby,
+    fbTotal: fbTotal,
+    ratioX: ratioX,
+    ratioY: ratioY,
+    unityBiaxial: unityBiaxial,
+    Aw: Aw,
+    nWebs: nWebs,
+    fv: fv,
+    unityShear: unityShear,
+    L_cm: L_cm,
+    deflAct: deflAct,
+    deflAllow: deflAllow,
+    unityDefl: unityDefl,
+    passBiaxial: passBiaxial,
+    passShear: passShear,
+    passDefl: passDefl,
+    passAllSec: passAllSec,
+    maxUnity: maxUnity
+  };
+}
+
+/* ============================================================================
+   2. Pure Calculation Engine — window.PurlinCalc.compute(state)
+   ============================================================================ */
+function compute(rawState){
+  const st = Object.assign(defaultState(), rawState || {});
+
+  const dlRoof   = Math.max(0, Number(st.dlRoof) || 0);
+  const llRoof   = Math.max(0, Number(st.llRoof) || 0);
+  const windW0   = Math.max(0, Number(st.windW0) || 0);
+  const spanL    = Math.max(0.5, Number(st.spanL) || 4.0);
+  const spacing  = Math.max(0.15, Number(st.spacing) || 1.0);
+  const slopeDeg = Math.min(80, Math.max(0, Number(st.slopeDeg) || 0));
+  const nRows    = Math.max(1, Math.round(Number(st.nRows) || 1));
+  const spanType = st.spanType === 'simple' ? 'simple' : 'continuous';
+  const sagLines = [0, 1, 2].indexOf(Number(st.sagLines)) >= 0 ? Number(st.sagLines) : 1;
+  const deflLim  = [180, 240, 300].indexOf(Number(st.deflLim)) >= 0 ? Number(st.deflLim) : 240;
+  const Fy       = Math.max(500, Number(st.Fy) || 2450);
+  const Es       = Math.max(100000, Number(st.Es) || 2040000);
+  const topFlangeOnly = !(st.topFlangeOnly === false || st.topFlangeOnly === 'false');
+
+  const sec = findSection(st.secType === 'TUBE' ? 'TUBE' : 'C', st.secId);
+  const secType = sec.type;
+
+  const thetaRad = slopeDeg * Math.PI / 180.0;
+  const sinT = Math.sin(thetaRad);
+  const cosT = Math.cos(thetaRad);
+  const Wn = windW0 * (2.0 * sinT) / (1.0 + sinT * sinT); // Duchemin normal wind pressure (kg/m²)
+
+  const params = {
+    dlRoof: dlRoof,
+    llRoof: llRoof,
+    Wn: Wn,
+    spanL: spanL,
+    spacing: spacing,
+    sinT: sinT,
+    cosT: cosT,
+    spanType: spanType,
+    sagLines: sagLines,
+    deflLim: deflLim,
+    Fy: Fy,
+    Es: Es,
+    topFlangeOnly: topFlangeOnly
+  };
+
+  const cur = evaluateSectionCandidate(sec, params);
+
+  // Auto-suggest lightest passing section in current type (and across all types if none in current type)
+  const poolSame = (secType === 'TUBE' ? TUBE_SECTIONS : C_SECTIONS)
+    .map(function(s){ return evaluateSectionCandidate(s, params); })
+    .filter(function(ev){ return ev.passAllSec; })
+    .sort(function(a, b){ return (a.sec.w - b.sec.w) || (a.maxUnity - b.maxUnity); });
+
+  const poolAll = C_SECTIONS.concat(TUBE_SECTIONS)
+    .map(function(s){ return evaluateSectionCandidate(s, params); })
+    .filter(function(ev){ return ev.passAllSec; })
+    .sort(function(a, b){ return (a.sec.w - b.sec.w) || (a.maxUnity - b.maxUnity); });
+
+  const bestSameType = poolSame.length ? poolSame[0] : null;
+  const bestOverall  = poolAll.length ? poolAll[0] : null;
+  const suggestedSec = bestSameType ? bestSameType.sec : (bestOverall ? bestOverall.sec : null);
+
+  // Sag Rod Calculation (Fix Bug #3: true r = d/4, AISC 360 Table J3.2 & §D1)
+  const rod = findSagRod(st.sagBar);
+  const FyRod = Math.max(500, Number(st.FyRod) || 2400);
+  const FuRod = Math.max(1000, Number(st.FuRod) || 4000);
+
+  let L_trib = 0;
+  let tribFormulaTxt = '0 (ไม่ได้ติดตั้ง Sag Rod)';
+  if (sagLines === 1){
+    L_trib = 0.625 * spanL; // 2-span continuous center reaction = (5/8) L
+    tribFormulaTxt = '(5/8)·L = 0.625 × ' + CK.fmt(spanL, 2);
+  } else if (sagLines >= 2){
+    L_trib = (11.0 / 30.0) * spanL; // 3-span continuous interior reaction = 1.10 * (L/3)
+    tribFormulaTxt = '1.10·(L/3) = 0.367 × ' + CK.fmt(spanL, 2);
+  }
+
+  const Vx_perPurlin = cur.wx * L_trib;        // kg per purlin row transferred to one Sag Rod line
+  const T_sag        = nRows * Vx_perPurlin;   // cumulative top ridge Sag Rod tension (kg)
+  const T_allow_thr  = 0.375 * FuRod * rod.Ag; // AISC 360 Table J3.2: (0.75 Fu / Ω=2.0) * Ag
+  const T_allow_yld  = 0.60 * FyRod * rod.Ag;  // Gross yielding check 0.60 Fy * Ag
+  const T_allow      = Math.min(T_allow_thr, T_allow_yld);
+  const f_t_rod      = rod.Ag > 0 ? (T_sag / rod.Ag) : 0;
+  const F_t_allow    = Math.min(0.375 * FuRod, 0.60 * FyRod);
+  const unitySag     = sagLines === 0 ? 0 : (T_allow > 0 ? (T_sag / T_allow) : 999);
+  const passSag      = sagLines === 0 ? true : (unitySag <= 1.0 + 1e-9);
+
+  const L_sag_cm     = spacing * 100.0;
+  const slendSag     = rod.r_cm > 0 ? (L_sag_cm / rod.r_cm) : 0;
+
+  let suggestedRod = rod;
+  if (sagLines > 0){
+    for (let i = 0; i < SAG_ROD_DB.length; i++){
+      const cand = SAG_ROD_DB[i];
+      const cap = Math.min(0.375 * FuRod, 0.60 * FyRod) * cand.Ag;
+      if (cap >= T_sag - 1e-9){
+        suggestedRod = cand;
+        break;
+      }
+    }
+  }
+
+  // Build Checklist Sections for CalcKit
+  const F = CK.fmt;
+  const isSolar = st.roofPreset === 'solar';
+
+  // Section 2: Gravity, Wind & Internal Moments
+  const items2 = [
+    CK.makeCheckItem('2.1', 'น้ำหนักบรรทุกแนวดิ่งรวมบนแป (wg = DL + LL + ตัวแป)', F(cur.wg, 2), 'กก./ม.', 'info', 'ℹ น้ำหนักดิ่ง',
+      'wg = (DL_roof + LL)·s_p + w_purlin',
+      '(' + F(dlRoof, 1) + ' + ' + F(llRoof, 1) + ') × ' + F(spacing, 2) + ' + ' + F(sec.w, 2),
+      'กฎกระทรวง / น้ำหนักแปจริง ' + sec.name),
+    CK.makeCheckItem('2.2', 'หน่วยแรงลมตั้งฉากผืนหลังคา (Duchemin Wn)', F(Wn, 2), 'กก./ตร.ม.', 'info', 'ℹ แรงลม',
+      'Wn = W₀ · (2·sin θ) / (1 + sin² θ)',
+      F(windW0, 1) + ' × (2·sin ' + F(slopeDeg, 1) + '°) / (1 + sin² ' + F(slopeDeg, 1) + '°)',
+      'สูตร Duchemin แรงลมตั้งฉากหลังคาลาดเอียง'),
+    CK.makeCheckItem('2.3', 'แรงกระจายตั้งฉากแป (wy) และขนานความลาด (wx)', F(cur.wy, 2) + ' / ' + F(cur.wx, 2), 'กก./ม.', 'info', 'ℹ แตกแรง',
+      'wy = wg·cos θ + Wn·s_p ,  wx = wg·sin θ',
+      'wy = ' + F(cur.wg, 2) + '·cos ' + F(slopeDeg, 1) + '° + ' + F(cur.wWind, 2) + ' = ' + F(cur.wy, 2) + ' | wx = ' + F(cur.wx, 2),
+      'แตกแรงเข้าสู่แกนหลักของหน้าตัดแปเอียง'),
+    CK.makeCheckItem('2.4', 'โมเมนต์ดัดแกนแข็ง (Mx) และแกนอ่อน (My)', F(cur.Mx, 2) + ' / ' + F(cur.My, 2), 'กก.-ม.', 'info', 'ℹ โมเมนต์ใช้งาน',
+      'Mx = wy·L²/' + (spanType === 'continuous' ? '10' : '8') + ' ,  My = wx·L²/' + cur.myDiv,
+      'Mx = ' + F(cur.wy, 2) + '×' + F(spanL, 2) + '²/' + (spanType === 'continuous' ? '10' : '8') + ' = ' + F(cur.Mx, 2) + ' | My = ' + F(cur.wx, 2) + '×' + F(spanL, 2) + '²/' + cur.myDiv + ' = ' + F(cur.My, 2),
+      (spanType === 'continuous' ? 'แปต่อเนื่อง' : 'แปช่วงเดี่ยว') + ' · Sag Rod ' + sagLines + ' แนว')
+  ];
+
+  // Section 3: Biaxial Bending & Shear Check
+  const SxReqOnly = cur.Fb > 0 ? (cur.Mx * 100.0 / cur.Fb) : 0;
+  const items3 = [
+    CK.makeCheckItem('3.1', 'หน่วยแรงดัดแกนแข็ง fbx (เทียบ Fb = 0.60·Fy)', F(cur.fbx, 1) + ' / ' + F(cur.Fb, 0), 'ksc',
+      cur.fbx <= cur.Fb ? 'pass' : 'fail',
+      cur.fbx <= cur.Fb ? ('✓ ' + F(cur.ratioX * 100, 1) + '%') : ('✕ เกิน ' + F(cur.ratioX * 100, 1) + '%'),
+      'fbx = (Mx × 100) / Sx ≤ 0.60·Fy',
+      '(' + F(cur.Mx, 2) + ' × 100) / ' + F(sec.Sx, 2) + ' (Sx,req เฉพาะแกนแข็ง = ' + F(SxReqOnly, 2) + ' ซม.³)',
+      'AISC ASD §F1 (' + sec.name + ')'),
+    CK.makeCheckItem('3.2', 'หน่วยแรงดัดแกนอ่อน fby (' + (cur.kFlange === 2 ? 'คิดเฉพาะปีกบน 2·My/Sy' : 'คิดเต็มหน้าตัด My/Sy') + ')',
+      F(cur.fby, 1) + ' / ' + F(cur.Fb, 0), 'ksc',
+      cur.fby <= cur.Fb ? 'pass' : 'fail',
+      cur.fby <= cur.Fb ? ('✓ ' + F(cur.ratioY * 100, 1) + '%') : ('✕ เกิน ' + F(cur.ratioY * 100, 1) + '%'),
+      'fby = (' + (cur.kFlange === 2 ? '2 · ' : '') + 'My × 100) / Sy ≤ 0.60·Fy',
+      '(' + (cur.kFlange === 2 ? '2 × ' : '') + F(cur.My, 2) + ' × 100) / ' + F(sec.Sy, 2),
+      cur.isTube ? 'ท่อกล่องปิดรับแรงบิดดี ใช้ Sy เต็มหน้าตัด' : (cur.kFlange === 2 ? 'แปตัวซีฝากแผ่นมุงที่ปีกบน คิดปีกบนรับแรง 1/2·Sy' : 'แปตัวซีคิดเต็มหน้าตัด Sy')),
+    CK.makeCheckItem('3.3', 'ตรวจสอบการดัดสองแกนร่วมกัน (Biaxial Unity Ratio)',
+      F(cur.unityBiaxial, 3), '≤ 1.000',
+      cur.passBiaxial ? 'pass' : 'fail',
+      cur.passBiaxial ? '✓ ผ่าน' : '✕ ไม่ผ่าน',
+      'fbx / (0.60·Fy) + fby / (0.60·Fy) ≤ 1.00',
+      F(cur.fbx, 1) + '/' + F(cur.Fb, 0) + ' + ' + F(cur.fby, 1) + '/' + F(cur.Fb, 0) + ' = ' + F(cur.ratioX, 3) + ' + ' + F(cur.ratioY, 3) + ' (fb รวม = ' + F(cur.fbTotal, 1) + ' ksc)',
+      'AISC ASD §H1 (Biaxial Flexure Interaction)'),
+    CK.makeCheckItem('3.4', 'ตรวจสอบหน่วยแรงเฉือนที่เอวแป fv (เทียบ Fv = 0.40·Fy)',
+      F(cur.fv, 1) + ' / ' + F(cur.Fv, 0), 'ksc',
+      cur.passShear ? 'pass' : 'fail',
+      cur.passShear ? '✓ ผ่าน' : '✕ ไม่ผ่าน',
+      'fv = Vy / Aw ≤ 0.40·Fy   (Aw = ' + cur.nWebs + '·(H - 2t)·t)',
+      'Vy = ' + F(cur.Vy, 1) + ' กก. / Aw = ' + F(cur.Aw, 2) + ' ซม.² (อัตราส่วน ' + F(cur.unityShear, 3) + ')',
+      'AISC ASD §G2')
+  ];
+
+  // Section 4: Deflection Check
+  const actualSpanRatio = cur.deflAct > 1e-6 ? (cur.L_cm / cur.deflAct) : 99999;
+  const items4 = [
+    CK.makeCheckItem('4.1', 'ระยะแอ่นตัวสูงสุด Δ_max เทียบเกณฑ์ L/' + deflLim,
+      F(cur.deflAct, 2) + ' / ' + F(cur.deflAllow, 2), 'ซม.',
+      cur.passDefl ? 'pass' : 'fail',
+      cur.passDefl ? ('✓ ผ่าน (L/' + CK.fmtInt(Math.min(9999, Math.round(actualSpanRatio))) + ')') : ('✕ เกินเกณฑ์ (L/' + CK.fmtInt(Math.max(1, Math.round(actualSpanRatio))) + ')'),
+      spanType === 'continuous'
+        ? 'Δ = wy·L⁴ / (185·Es·Ix) ≤ L/' + deflLim
+        : 'Δ = 5·wy·L⁴ / (384·Es·Ix) ≤ L/' + deflLim,
+      (spanType === 'continuous' ? '' : '5 × ') + F(cur.wy / 100, 3) + ' × ' + F(cur.L_cm, 0) + '⁴ / (' + (spanType === 'continuous' ? '185' : '384') + ' × ' + CK.fmtInt(Es) + ' × ' + F(sec.Ix, 2) + ')',
+      'AISC Design Guide 3 (Serviceability)')
+  ];
+
+  // Section 5: Sag Rod Design
+  const items5 = [];
+  if (sagLines === 0){
+    items5.push(
+      CK.makeCheckItem('5.1', 'ไม่ได้ติดตั้งเหล็กยึดรั้ง Sag Rod ในช่วงแปนี้', 'ไม่ติดตั้ง', '–',
+        cur.passBiaxial ? 'info' : 'warn',
+        cur.passBiaxial ? 'ℹ ไม่ใช้ Sag Rod' : '⚠ แนะนำเพิ่ม Sag Rod',
+        'My คำนวณเต็มช่วง L (My = wx·L²/8)',
+        'My = ' + F(cur.My, 2) + ' กก.-ม. -> fby = ' + F(cur.fby, 1) + ' ksc',
+        'หากหน่วยแรงดัดแกนอ่อนสูง แนะนำเพิ่ม Sag Rod 1–2 แนว')
+    );
+  } else {
+    items5.push(
+      CK.makeCheckItem('5.1', 'แรงดึงสะสมสูงสุดใน Sag Rod ตัวบนสุดใกล้สันหลังคา (T_sag)',
+        F(T_sag, 1), 'กก.', 'info', 'ℹ ' + nRows + ' แถวแป',
+        'T_sag = N_rows · wx · L_trib',
+        nRows + ' × ' + F(cur.wx, 2) + ' × (' + tribFormulaTxt + ' = ' + F(L_trib, 2) + ' ม.)',
+        'สะสมแรงดึงแนวลาดจากแป ' + nRows + ' แถวมายังสันหลังคา'),
+      CK.makeCheckItem('5.2', 'กำลังรับแรงดึงท่อนเกลียว Sag Rod (' + rod.id + ', Ag = ' + F(rod.Ag, 3) + ' ซม.²)',
+        F(T_sag, 1) + ' / ' + F(T_allow, 1), 'กก.',
+        passSag ? 'pass' : 'fail',
+        passSag ? ('✓ ผ่าน (' + F(unitySag * 100, 1) + '%)') : ('✕ ไม่ผ่าน (แนะนำ ' + suggestedRod.id + ')'),
+        'T_allow = min(0.375·Fu·Ag , 0.60·Fy·Ag)',
+        'min(0.375×' + F(FuRod, 0) + ', 0.60×' + F(FyRod, 0) + ') × ' + F(rod.Ag, 3) + ' = ' + F(F_t_allow, 0) + ' × ' + F(rod.Ag, 3) + ' (ft = ' + F(f_t_rod, 1) + ' ksc)',
+        'AISC 360 Table J3.2 (Threaded Rod ASD: Fnt/Ω = 0.75·Fu/2.0)'),
+      CK.makeCheckItem('5.3', 'รัศมีไจเรชันจริงของเหล็กกลม r = d/4 และอัตราส่วนความชะลูด L_sag/r',
+        'L/r = ' + F(slendSag, 0), '–', 'info', 'ℹ ยกเว้น L/r ≤ 300',
+        'r_rod = d / 4 ,  L_sag / r_rod = (100·s_p) / (d/4)',
+        'r = ' + F(rod.d_cm, 2) + '/4 = ' + F(rod.r_cm, 3) + ' ซม. -> ' + F(L_sag_cm, 0) + ' / ' + F(rod.r_cm, 3),
+        'AISC 360 §D1 ยกเว้นเกณฑ์ L/r ≤ 300 สำหรับเหล็กกลมรับแรงดึง (Tension Rod)')
+    );
+  }
+
+  const allItems = items2.concat(items3, items4, items5);
+  const sumAll = CK.summarizeCheckItems(allItems);
+  const passOverall = cur.passAllSec && passSag;
+
+  return {
+    state: st,
+    sec: sec,
+    secType: secType,
+    isSolar: isSolar,
+    dlRoof: dlRoof,
+    llRoof: llRoof,
+    windW0: windW0,
+    Wn: Wn,
+    spanL: spanL,
+    spacing: spacing,
+    slopeDeg: slopeDeg,
+    nRows: nRows,
+    spanType: spanType,
+    sagLines: sagLines,
+    deflLim: deflLim,
+    Fy: Fy,
+    Es: Es,
+    cur: cur,
+    suggestedSec: suggestedSec,
+    bestSameType: bestSameType,
+    bestOverall: bestOverall,
+    rod: rod,
+    FyRod: FyRod,
+    FuRod: FuRod,
+    L_trib: L_trib,
+    Vx_perPurlin: Vx_perPurlin,
+    T_sag: T_sag,
+    T_allow: T_allow,
+    f_t_rod: f_t_rod,
+    F_t_allow: F_t_allow,
+    unitySag: unitySag,
+    passSag: passSag,
+    r_rod: rod.r_cm,
+    L_sag_cm: L_sag_cm,
+    slendernessSag: slendSag,
+    suggestedRod: suggestedRod,
+    items2: items2,
+    items3: items3,
+    items4: items4,
+    items5: items5,
+    sumAll: sumAll,
+    passOverall: passOverall
+  };
+}
+
+/* ============================================================================
+   3. Live 2-Panel Engineering SVG Drawings
+   ============================================================================ */
+function buildTiltedPurlinSVG(r){
+  const F = CK.fmt;
+  const sec = r.sec;
+  // Clamp visual tilt angle between 4° and 42° so geometry & vectors remain crisp
+  const visAngle = Math.min(42, Math.max(0, r.slopeDeg));
+  const cx = 185, cy = 148;
+  // Scale section visually into ~54..90 px depth
+  const sc = Math.min(0.75, Math.max(0.36, 72 / Math.max(60, sec.H)));
+  const hPx = sec.H * sc;
+  const bPx = Math.max(22, sec.B * sc * 1.15);
+  const cPx = sec.type === 'C' ? Math.max(8, sec.C * sc * 1.1) : 0;
+  const tPx = Math.max(3.2, sec.t * 1.05);
+
+  let secShape = '';
+  if (sec.type === 'TUBE'){
+    secShape =
+      '<rect x="' + (-bPx / 2).toFixed(1) + '" y="' + (-hPx / 2).toFixed(1) + '" width="' + bPx.toFixed(1) + '" height="' + hPx.toFixed(1) + '" rx="4" fill="#dbeafe" stroke="#1d4ed8" stroke-width="' + tPx.toFixed(1) + '"/>';
+  } else {
+    // C-Lip facing upslope (-x is upslope/right? Let's place web at x = -bPx/2 and flanges opening toward +x)
+    const x0 = -bPx / 2;
+    const x1 = bPx / 2;
+    const y0 = -hPx / 2;
+    const y1 = hPx / 2;
+    const dPath = 'M ' + x1.toFixed(1) + ' ' + (y0 + cPx).toFixed(1) +
+      ' L ' + x1.toFixed(1) + ' ' + y0.toFixed(1) +
+      ' L ' + x0.toFixed(1) + ' ' + y0.toFixed(1) +
+      ' L ' + x0.toFixed(1) + ' ' + y1.toFixed(1) +
+      ' L ' + x1.toFixed(1) + ' ' + y1.toFixed(1) +
+      ' L ' + x1.toFixed(1) + ' ' + (y1 - cPx).toFixed(1);
+    secShape = '<path d="' + dPath + '" fill="none" stroke="#1d4ed8" stroke-width="' + (tPx + 1.2).toFixed(1) + '" stroke-linecap="round" stroke-linejoin="round"/>';
+  }
+
+  // Roof sheet on top of purlin (y = -hPx/2 - 6)
+  const ySheet = -hPx / 2 - 5;
+  let waveD = 'M -115 ' + ySheet.toFixed(1);
+  for (let x = -115; x < 115; x += 28){
+    waveD += ' l 7 -6 l 10 0 l 7 6 l 4 0';
+  }
+
+  // Solar PV module graphic when Solar preset selected
+  let solarGraphic = '';
+  if (r.isSolar){
+    const ySol = ySheet - 19;
+    solarGraphic =
+      '<line x1="-68" y1="' + (ySheet - 5).toFixed(1) + '" x2="-68" y2="' + (ySol + 6).toFixed(1) + '" stroke="#475569" stroke-width="3"/>' +
+      '<line x1="68" y1="' + (ySheet - 5).toFixed(1) + '" x2="68" y2="' + (ySol + 6).toFixed(1) + '" stroke="#475569" stroke-width="3"/>' +
+      '<rect x="-96" y="' + (ySol - 4).toFixed(1) + '" width="192" height="10" rx="2" fill="#0f172a" stroke="#0284c7" stroke-width="1.6"/>' +
+      '<line x1="-48" y1="' + (ySol - 4).toFixed(1) + '" x2="-48" y2="' + (ySol + 6).toFixed(1) + '" stroke="#38bdf8" stroke-width="1"/>' +
+      '<line x1="0" y1="' + (ySol - 4).toFixed(1) + '" x2="0" y2="' + (ySol + 6).toFixed(1) + '" stroke="#38bdf8" stroke-width="1"/>' +
+      '<line x1="48" y1="' + (ySol - 4).toFixed(1) + '" x2="48" y2="' + (ySol + 6).toFixed(1) + '" stroke="#38bdf8" stroke-width="1"/>' +
+      '<text x="-94" y="' + (ySol - 10).toFixed(1) + '" text-anchor="start" font-size="9.5" font-weight="700" fill="#0369a1">☀ แผงโซลาร์เซลล์ (Solar PV)</text>';
+  }
+
+  return '<svg viewBox="0 0 370 270" role="img" aria-label="รูปตัดแปหลังคาเอียงและเวกเตอร์แรง">' +
+    '<defs>' +
+      '<marker id="arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#334155"/></marker>' +
+      '<marker id="arrY" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#005ecb"/></marker>' +
+      '<marker id="arrX" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#c82333"/></marker>' +
+    '</defs>' +
+    '<rect x="2" y="2" width="366" height="266" rx="10" fill="#ffffff" stroke="#e2e8f0"/>' +
+    '<text x="14" y="21" font-size="11.5" font-weight="700" fill="#0f172a">หน้าตัดแปเอียง θ = ' + F(r.slopeDeg, 1) + '° (' + CK.esc(sec.name) + ')</text>' +
+
+    // Horizontal datum line for angle reference
+    '<line x1="45" y1="224" x2="225" y2="224" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4 3"/>' +
+    '<text x="230" y="227" font-size="10" fill="#64748b">แนวราบ θ = ' + F(r.slopeDeg, 1) + '°</text>' +
+
+    // Rotated roof & purlin assembly (tilted down to the left/right: rotate by +visAngle so right side is downslope)
+    '<g transform="translate(' + cx + ',' + cy + ') rotate(' + visAngle.toFixed(1) + ')">' +
+      // Rafter beam underneath purlin
+      '<rect x="-125" y="' + (hPx / 2 + 2).toFixed(1) + '" width="250" height="14" rx="2" fill="#e2e8f0" stroke="#64748b" stroke-width="1.2"/>' +
+      '<text x="-116" y="' + (hPx / 2 + 13).toFixed(1) + '" font-size="9.5" font-weight="600" fill="#475569">จันทัน (Rafter)</text>' +
+      // Roof corrugated sheet
+      '<path d="' + waveD + '" fill="none" stroke="#0f766e" stroke-width="2.2"/>' +
+      solarGraphic +
+      secShape +
+      // Principal axes dashed lines
+      '<line x1="-66" y1="0" x2="66" y2="0" stroke="#005ecb" stroke-width="1" stroke-dasharray="3 3"/>' +
+      '<text x="-76" y="3" font-size="9.5" font-weight="700" fill="#005ecb">x</text>' +
+      // Normal force vector wy (perpendicular to roof)
+      '<line x1="-26" y1="' + (-hPx / 2 - (r.isSolar ? 48 : 34)).toFixed(1) + '" x2="-26" y2="' + (-hPx / 2 - 9).toFixed(1) + '" stroke="#005ecb" stroke-width="2.2" marker-end="url(#arrY)"/>' +
+      '<text x="-31" y="' + (-hPx / 2 - (r.isSolar ? 52 : 38)).toFixed(1) + '" text-anchor="end" font-size="10" font-weight="700" fill="#005ecb">wy=' + F(r.cur.wy, 1) + '</text>' +
+      // Downslope force vector wx (parallel to roof)
+      '<line x1="22" y1="' + (-hPx / 2 + 6).toFixed(1) + '" x2="86" y2="' + (-hPx / 2 + 6).toFixed(1) + '" stroke="#c82333" stroke-width="2.2" marker-end="url(#arrX)"/>' +
+      '<text x="89" y="' + (-hPx / 2 + 10).toFixed(1) + '" font-size="10" font-weight="700" fill="#c82333">wx=' + F(r.cur.wx, 1) + '</text>' +
+    '</g>' +
+
+    // True vertical gravity load vector wg
+    '<line x1="' + (cx + 12) + '" y1="36" x2="' + (cx + 12) + '" y2="82" stroke="#334155" stroke-width="2" stroke-dasharray="3 2" marker-end="url(#arrG)"/>' +
+    '<text x="' + (cx + 18) + '" y="48" font-size="10" font-weight="700" fill="#334155">wg = ' + F(r.cur.wg, 1) + ' กก./ม.</text>' +
+
+    '<text x="14" y="253" font-size="10" fill="#475569">Sx = ' + F(sec.Sx, 2) + ' · Sy = ' + F(sec.Sy, 2) + ' ซม.³ · Ix = ' + F(sec.Ix, 1) + ' ซม.⁴ · w = ' + F(sec.w, 2) + ' กก./ม.</text>' +
+  '</svg>';
+}
+
+function buildRoofBayPlanSVG(r){
+  const F = CK.fmt;
+  const xL = 56, xR = 324;
+  const yTop = 44, yBot = 212;
+  const bayW = xR - xL;
+  const bayH = yBot - yTop;
+
+  // Draw up to 7 visual purlin lines representing N_rows
+  const visRows = Math.min(7, Math.max(2, r.nRows));
+  let purlinLines = '';
+  for (let i = 0; i < visRows; i++){
+    const yy = yTop + (bayH * i) / (visRows - 1);
+    const isRidge = i === 0;
+    purlinLines += '<line x1="' + (xL - 14) + '" y1="' + yy.toFixed(1) + '" x2="' + (xR + 14) + '" y2="' + yy.toFixed(1) + '" stroke="' + (isRidge ? '#0f172a' : '#2563eb') + '" stroke-width="' + (isRidge ? '2.6' : '2') + '"/>';
+  }
+
+  // Draw Sag Rod lines (0, 1 at L/2, or 2 at L/3 & 2L/3)
+  let sagSvg = '';
+  const sagXs = [];
+  if (r.sagLines === 1) sagXs.push(xL + bayW / 2);
+  else if (r.sagLines >= 2){
+    sagXs.push(xL + bayW / 3);
+    sagXs.push(xL + (2 * bayW) / 3);
+  }
+
+  sagXs.forEach(function(sx, idx){
+    sagSvg +=
+      '<line x1="' + sx.toFixed(1) + '" y1="' + (yTop - 10) + '" x2="' + sx.toFixed(1) + '" y2="' + yBot + '" stroke="#dc2626" stroke-width="2.2" stroke-dasharray="5 3"/>' +
+      '<circle cx="' + sx.toFixed(1) + '" cy="' + yTop + '" r="4.2" fill="#dc2626"/>';
+    if (idx === 0){
+      sagSvg += '<text x="' + (sx + 6).toFixed(1) + '" y="' + (yTop + 16) + '" font-size="9.8" font-weight="700" fill="#dc2626">' + r.rod.id + ' (T=' + F(r.T_sag, 0) + ' กก.)</text>';
+    }
+  });
+
+  if (r.sagLines === 0){
+    sagSvg = '<text x="' + (xL + bayW / 2) + '" y="' + (yTop + bayH / 2 + 4) + '" text-anchor="middle" font-size="10.5" font-weight="600" fill="#64748b" opacity="0.85">ไม่ใส่ Sag Rod (ช่วงดัดแกนอ่อน = L)</text>';
+  }
+
+  return '<svg viewBox="0 0 370 270" role="img" aria-label="ผังโครงหลังคา ช่วงแป และแนว Sag Rod">' +
+    '<rect x="2" y="2" width="366" height="266" rx="10" fill="#ffffff" stroke="#e2e8f0"/>' +
+    '<text x="14" y="21" font-size="11.5" font-weight="700" fill="#0f172a">ผังช่วงจันทัน (Bay Plan) &amp; แนว Sag Rod (' + r.sagLines + ' แนว)</text>' +
+    '<text x="' + (xL + bayW / 2) + '" y="36" text-anchor="middle" font-size="9.8" font-weight="700" fill="#0f172a">▲ สันหลังคา (Ridge · สะสมแรงแป ' + r.nRows + ' แถว)</text>' +
+
+    // Left & Right Rafters
+    '<line x1="' + xL + '" y1="' + (yTop - 8) + '" x2="' + xL + '" y2="' + (yBot + 10) + '" stroke="#475569" stroke-width="5" stroke-linecap="round"/>' +
+    '<line x1="' + xR + '" y1="' + (yTop - 8) + '" x2="' + xR + '" y2="' + (yBot + 10) + '" stroke="#475569" stroke-width="5" stroke-linecap="round"/>' +
+
+    purlinLines +
+    sagSvg +
+
+    // Span L dimension at bottom
+    '<line x1="' + xL + '" y1="234" x2="' + xR + '" y2="234" stroke="#334155" stroke-width="1.3"/>' +
+    '<line x1="' + xL + '" y1="228" x2="' + xL + '" y2="240" stroke="#334155" stroke-width="1.3"/>' +
+    '<line x1="' + xR + '" y1="228" x2="' + xR + '" y2="240" stroke="#334155" stroke-width="1.3"/>' +
+    '<text x="' + (xL + bayW / 2) + '" y="249" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">ช่วงแป L = ' + F(r.spanL, 2) + ' ม. (' + (r.spanType === 'continuous' ? 'ต่อเนื่อง' : 'ช่วงเดี่ยว') + ')</text>' +
+
+    // Spacing s_p label on left
+    '<text x="12" y="' + (yTop + bayH / 2) + '" font-size="9.5" font-weight="700" fill="#2563eb">@' + F(r.spacing, 2) + 'ม.</text>' +
+    '<text x="12" y="' + (yTop + bayH / 2 + 13) + '" font-size="9" fill="#64748b">(' + r.nRows + ' แถว)</text>' +
+  '</svg>';
+}
+
+/* ============================================================================
+   4. Summary Table & Clean White A4 Report Builder (Strict Legal Safety)
+   ============================================================================ */
+function buildSummaryTableHTML(r){
+  const F = CK.fmt;
+  const rows = [
+    {
+      name: 'การดัดสองแกนร่วมกัน (Biaxial Bending)',
+      demand: 'fbx=' + F(r.cur.fbx, 0) + ', fby=' + F(r.cur.fby, 0) + ' ksc',
+      cap: 'Fb = ' + F(r.cur.Fb, 0) + ' ksc',
+      ratio: r.cur.unityBiaxial,
+      ok: r.cur.passBiaxial
+    },
+    {
+      name: 'หน่วยแรงเฉือนที่เอวแป (Web Shear)',
+      demand: 'fv = ' + F(r.cur.fv, 1) + ' ksc',
+      cap: 'Fv = ' + F(r.cur.Fv, 0) + ' ksc',
+      ratio: r.cur.unityShear,
+      ok: r.cur.passShear
+    },
+    {
+      name: 'การแอ่นตัวใช้งาน (Deflection L/' + r.deflLim + ')',
+      demand: 'Δ = ' + F(r.cur.deflAct, 2) + ' ซม.',
+      cap: '≤ ' + F(r.cur.deflAllow, 2) + ' ซม.',
+      ratio: r.cur.unityDefl,
+      ok: r.cur.passDefl
+    }
+  ];
+
+  if (r.sagLines > 0){
+    rows.push({
+      name: 'แรงดึงสะสม Sag Rod สันหลังคา (' + r.rod.id + ')',
+      demand: 'T_sag = ' + F(r.T_sag, 1) + ' กก.',
+      cap: 'T_allow = ' + F(r.T_allow, 1) + ' กก.',
+      ratio: r.unitySag,
+      ok: r.passSag
+    });
+  }
+
+  let html = '<div class="sum-tbl-wrap" style="display:block"><table class="sumtbl"><thead><tr>' +
+    '<th class="l">รายการตรวจสอบหลัก</th><th>แรง / หน่วยแรงที่เกิดขึ้น</th><th>กำลังที่ยอมให้ (ASD)</th><th>Unity Ratio</th><th class="c">ผลตรวจ</th>' +
+  '</tr></thead><tbody>';
+  rows.forEach(function(rw){
+    html += '<tr>' +
+      '<td class="l"><b>' + CK.esc(rw.name) + '</b></td>' +
+      '<td>' + CK.esc(rw.demand) + '</td>' +
+      '<td>' + CK.esc(rw.cap) + '</td>' +
+      '<td><b>' + F(rw.ratio, 3) + '</b></td>' +
+      '<td class="c">' + CK.badgeHTML(rw.ok ? 'pass' : 'fail', rw.ok ? '✓ ผ่าน' : '✕ ไม่ผ่าน') + '</td>' +
+    '</tr>';
+  });
+  html += '</tbody></table></div>';
+
+  if (r.suggestedSec){
+    html += '<div style="font-size:0.84rem;color:var(--ink-2);margin-top:6px">' +
+      '💡 <b>หน้าตัดเบาและประหยัดที่สุดที่ผ่านเกณฑ์:</b> ' + CK.esc(r.suggestedSec.name) +
+      ' (' + F(r.suggestedSec.w, 2) + ' กก./ม.)' +
+      (r.sagLines > 0 ? (' · <b>Sag Rod แนะนำ:</b> ' + CK.esc(r.suggestedRod.id)) : '') +
+    '</div>';
+  }
+  return html;
+}
+
+function buildReportHTML(state, meta, itemName){
+  const r = compute(state);
+  const F = CK.fmt;
+  const sec = r.sec;
+  const cls = r.passOverall ? 'ok' : 'bad';
+  const vTitle = r.passOverall
+    ? ('✓ แปเหล็ก ' + sec.name + (r.sagLines > 0 ? (' และ Sag Rod ' + r.rod.id) : '') + ' ผ่านเกณฑ์ตามมาตรฐาน AISC ASD')
+    : ('✕ ไม่ผ่านเกณฑ์การตรวจสอบ (' + r.sumAll.nFail + ' หัวข้อ) — แนะนำพิจารณา ' + (r.suggestedSec ? r.suggestedSec.name : 'เพิ่มขนาดหน้าตัด'));
+  const vSub = 'Biaxial Unity = ' + F(r.cur.unityBiaxial, 3) +
+    ' · Shear fv/Fv = ' + F(r.cur.unityShear, 3) +
+    ' · Deflection Δ/Δ_allow = ' + F(r.cur.unityDefl, 3) +
+    (r.sagLines > 0 ? (' · Sag Rod T/T_allow = ' + F(r.unitySag, 3)) : '');
+
+  const presetObj = ROOF_PRESETS[r.state.roofPreset] || ROOF_PRESETS.custom;
+
+  return CK.buildPrintDocHeaderHTML({
+      title: 'รายการคำนวณแปหลังคาเหล็กและเหล็กยึดรั้ง (Steel Purlin & Sag Rod)',
+      subtitle: 'วิธีหน่วยแรงที่ยอมให้ (Allowable Stress Design)',
+      standard: 'AISC ASD (AISC 360) · มอก. 1228 / มอก. 107',
+      meta: meta,
+      itemName: itemName
+    }) +
+    '<div class="print-sec-title">1. ข้อมูลโครงหลังคา น้ำหนักบรรทุก และคุณสมบัติหน้าตัด</div>' +
+    '<table class="ptbl"><tbody>' +
+      '<tr><th>ชนิดวัสดุมุงหลังคา</th><td>' + CK.esc(presetObj.label) + ' (DL = ' + F(r.dlRoof, 1) + ' กก./ตร.ม.)</td><th>น้ำหนักจร LL / แรงลม W₀</th><td>LL = ' + F(r.llRoof, 1) + ' กก./ตร.ม. · W₀ = ' + F(r.windW0, 1) + ' กก./ตร.ม.</td></tr>' +
+      '<tr><th>ช่วงแป L / ระยะเรียงแป s_p</th><td>L = ' + F(r.spanL, 2) + ' ม. (' + (r.spanType === 'continuous' ? 'ช่วงต่อเนื่อง' : 'ช่วงเดี่ยว') + ') · s_p = ' + F(r.spacing, 2) + ' ม.</td><th>มุมลาดหลังคา θ / แถวแป</th><td>θ = ' + F(r.slopeDeg, 1) + '° · จำนวนแป ' + r.nRows + ' แถว/ด้านลาด</td></tr>' +
+      '<tr><th>หน้าตัดแปเหล็กที่เลือก</th><td><b>' + CK.esc(sec.name) + '</b> (' + F(sec.w, 2) + ' กก./ม., A = ' + F(sec.A, 2) + ' ซม.²)</td><th>คุณสมบัติแกนหลัก</th><td>Ix = ' + F(sec.Ix, 2) + ', Iy = ' + F(sec.Iy, 2) + ' ซม.⁴ · Sx = ' + F(sec.Sx, 2) + ', Sy = ' + F(sec.Sy, 2) + ' ซม.³</td></tr>' +
+      '<tr><th>วัสดุเหล็กแป / เกณฑ์แอ่นตัว</th><td>Fy = ' + CK.fmtInt(r.Fy) + ' ksc · Es = ' + CK.fmtInt(r.Es) + ' ksc · เกณฑ์ L/' + r.deflLim + '</td><th>เหล็กยึดรั้ง Sag Rod</th><td>' + (r.sagLines > 0 ? (r.sagLines + ' แนว/ช่วง · ใช้ <b>' + r.rod.id + '</b> (Fy=' + CK.fmtInt(r.FyRod) + ', Fu=' + CK.fmtInt(r.FuRod) + ' ksc)') : 'ไม่ติดตั้ง Sag Rod') + '</td></tr>' +
+    '</tbody></table>' +
+    '<div class="print-draw-grid">' +
+      '<div class="print-draw-cell"><h4>รูปตัดแปเอียงและเวกเตอร์แรงกระทำ</h4>' + buildTiltedPurlinSVG(r) + '</div>' +
+      '<div class="print-draw-cell"><h4>ผังโครงหลังคาและตำแหน่งแนว Sag Rod</h4>' + buildRoofBayPlanSVG(r) + '</div>' +
+    '</div>' +
+    CK.buildVerdictHTML(cls, vTitle, vSub) +
+    '<div class="print-sec-title">2. การคำนวณแรงบรรทุก แรงลม Duchemin และโมเมนต์ดัด</div>' +
+    CK.buildPrintSingleTableHTML(r.items2) +
+    '<div class="print-sec-title">3. ตรวจสอบหน่วยแรงดัดสองแกน (Biaxial Bending) และแรงเฉือน</div>' +
+    CK.buildPrintSingleTableHTML(r.items3) +
+    '<div class="print-sec-title">4. ตรวจสอบการแอ่นตัวใช้งาน (Serviceability Deflection)</div>' +
+    CK.buildPrintSingleTableHTML(r.items4) +
+    '<div class="print-sec-title">5. ตรวจสอบเหล็กยึดรั้ง Sag Rod สะสมที่สันหลังคา (AISC 360 Table J3.2)</div>' +
+    CK.buildPrintSingleTableHTML(r.items5) +
+    CK.buildPrintSignHTML(meta);
+}
+
+// Expose pure engine & catalogs for automated Node.js verification
+window.PurlinCalc = {
+  compute: compute,
+  C_SECTIONS: C_SECTIONS,
+  TUBE_SECTIONS: TUBE_SECTIONS,
+  SAG_ROD_DB: SAG_ROD_DB,
+  defaultState: defaultState
+};
+
+if (!document.getElementById('appHeader')) return;
+
+const expanded2 = new Set(['2.3', '2.4']);
+const expanded3 = new Set(['3.2', '3.3']);
+const expanded4 = new Set(['4.1']);
+const expanded5 = new Set(['5.1', '5.2']);
+
+let lastCalc = null;
+
+function populateSectionSelect(secType, currentSecId){
+  const sel = document.getElementById('in_secId');
+  if (!sel) return;
+  const list = secType === 'TUBE' ? TUBE_SECTIONS : C_SECTIONS;
+  let html = '';
+  list.forEach(function(s){
+    html += '<option value="' + CK.esc(s.id) + '">' + CK.esc(s.name) + ' (' + CK.fmt(s.w, 2) + ' กก./ม. · Sx=' + CK.fmt(s.Sx, 2) + ')</option>';
+  });
+  sel.innerHTML = html;
+  const match = findSection(secType, currentSecId);
+  sel.value = match.id;
+}
+
+const tool = CK.initTool({
+  toolId: 'purlin',
+  toolTitle: 'รายการคำนวณแปหลังคาเหล็ก & Sag Rod (AISC ASD)',
+  itemLabel: 'แป',
+  defaults: defaultState,
+  helpMap: HELP_MAP,
+  buildReportHTML: buildReportHTML,
+  onResetOrImport: function(st){
+    syncInputsFromState(st);
+    renderAll();
+  },
+  openDrawingSheet: function(st, openSheet, trig){
+    const r = lastCalc || compute(st);
+    openSheet('แบบหน้าตัดแปเอียงและผังโครงหลังคา',
+      '<div class="draw-grid">' +
+        '<div class="draw-box svg-wrap"><h4>หน้าตัดแปเอียงรับแรง</h4>' + buildTiltedPurlinSVG(r) + '</div>' +
+        '<div class="draw-box svg-wrap"><h4>ผังช่วงจันทันและแนว Sag Rod</h4>' + buildRoofBayPlanSVG(r) + '</div>' +
+      '</div>', trig, true);
+  },
+  openSummarySheet: function(st, openSheet, trig){
+    const r = lastCalc || compute(st);
+    const cls = r.passOverall ? 'ok' : 'bad';
+    const title = r.passOverall
+      ? ('✓ ผ่านครบทุกเกณฑ์ (' + r.sec.name + ')')
+      : ('✕ ไม่ผ่าน ' + r.sumAll.nFail + ' หัวข้อ' + (r.suggestedSec ? (' · แนะนำ ' + r.suggestedSec.name) : ''));
+    openSheet('สรุปผลการตรวจสอบแปหลังคา & Sag Rod',
+      CK.buildVerdictHTML(cls, title, 'Biaxial = ' + CK.fmt(r.cur.unityBiaxial, 3) + ' · Deflection = ' + CK.fmt(r.cur.unityDefl, 3)) +
+      buildSummaryTableHTML(r), trig, true);
+  }
+});
+
+const NUM_KEYS = ['dlRoof','llRoof','windW0','spanL','spacing','slopeDeg','nRows','Fy','Es','FyRod','FuRod'];
+
+function syncInputsFromState(st){
+  populateSectionSelect(st.secType, st.secId);
+  const rp = document.getElementById('in_roofPreset');
+  if (rp) rp.value = ROOF_PRESETS[st.roofPreset] ? st.roofPreset : 'custom';
+
+  const sb = document.getElementById('in_sagBar');
+  if (sb) sb.value = findSagRod(st.sagBar).id;
+
+  NUM_KEYS.forEach(function(k){
+    const el = document.getElementById('in_' + k);
+    if (el && st[k] !== undefined) el.value = st[k];
+  });
+
+  document.querySelectorAll('.seg-btn[data-seg]').forEach(function(btn){
+    const seg = btn.dataset.seg;
+    btn.setAttribute('aria-pressed', String(st[seg]) === btn.dataset.val ? 'true' : 'false');
+  });
+
+  document.querySelectorAll('.seg-btn[data-ll-preset]').forEach(function(btn){
+    const v = Number(btn.getAttribute('data-ll-preset'));
+    btn.setAttribute('aria-pressed', Math.abs(Number(st.llRoof) - v) < 0.01 ? 'true' : 'false');
+  });
+
+  const weakRow = document.getElementById('weakAxisRow');
+  if (weakRow) weakRow.style.display = st.secType === 'TUBE' ? 'none' : '';
+
+  const sagGrp = document.getElementById('sagInputGroup');
+  if (sagGrp) sagGrp.style.opacity = Number(st.sagLines) === 0 ? '0.55' : '1';
+}
+
+function renderAll(){
+  const st = tool.getState();
+  const r = compute(st);
+  lastCalc = r;
+  const F = CK.fmt;
+  const sec = r.sec;
+
+  document.getElementById('liveSecBadge').textContent = sec.name + ' (' + F(sec.w, 2) + ' กก./ม.)';
+  document.getElementById('svgSectionBox').innerHTML = buildTiltedPurlinSVG(r);
+  document.getElementById('svgPlanBox').innerHTML = buildRoofBayPlanSVG(r);
+
+  // Quick property strip under section selector
+  document.getElementById('secPropStrip').innerHTML =
+    '<div class="prop-cell"><small>น้ำหนัก w</small><b>' + F(sec.w, 2) + ' กก./ม.</b></div>' +
+    '<div class="prop-cell"><small>พื้นที่ A</small><b>' + F(sec.A, 2) + ' ซม.²</b></div>' +
+    '<div class="prop-cell"><small>Ix / Iy</small><b>' + F(sec.Ix, 1) + ' / ' + F(sec.Iy, 1) + '</b></div>' +
+    '<div class="prop-cell"><small>Sx / Sy</small><b>' + F(sec.Sx, 2) + ' / ' + F(sec.Sy, 2) + '</b></div>';
+
+  // Auto-suggest lightest passing section banner (Fix Excel Bug #1)
+  const banner = document.getElementById('suggestBanner');
+  if (r.cur.passAllSec){
+    banner.className = 'suggest-banner';
+    if (r.suggestedSec && r.suggestedSec.id !== sec.id && r.suggestedSec.w < sec.w - 1e-3){
+      banner.innerHTML =
+        '<span>✓ <b>ผ่านเกณฑ์</b> · ประหยัดเพิ่มได้ด้วย <b>' + CK.esc(r.suggestedSec.name) + '</b> (' + F(r.suggestedSec.w, 2) + ' กก./ม.)</span>' +
+        '<button type="button" class="btn-mini" id="btnApplySuggest">ใช้หน้าตัดประหยัดสุด</button>';
+    } else {
+      banner.innerHTML = '<span>✓ <b>' + CK.esc(sec.name) + '</b> เป็นหน้าตัดที่เบาและคุ้มค่าที่สุดในหมวดนี้ที่ผ่านเกณฑ์</span>';
+    }
+  } else {
+    banner.className = 'suggest-banner is-upgrade';
+    if (r.suggestedSec){
+      banner.innerHTML =
+        '<span>✕ <b>หน้าตัดไม่ผ่าน</b> · แนะนำอัปเกรดเป็น <b>' + CK.esc(r.suggestedSec.name) + '</b> (' + F(r.suggestedSec.w, 2) + ' กก./ม.)</span>' +
+        '<button type="button" class="btn-mini" id="btnApplySuggest">เลือกหน้าตัดแนะนำ</button>';
+    } else {
+      banner.innerHTML = '<span>✕ <b>ไม่มีหน้าตัดเดี่ยวในตารางที่ผ่าน</b> — แนะนำลดระยะเรียงแป s_p หรือเพิ่มแนว Sag Rod</span>';
+    }
+  }
+  const applyBtn = document.getElementById('btnApplySuggest');
+  if (applyBtn && r.suggestedSec){
+    applyBtn.addEventListener('click', function(){
+      const curSt = tool.getState();
+      curSt.secType = r.suggestedSec.type;
+      curSt.secId = r.suggestedSec.id;
+      tool.saveState();
+      syncInputsFromState(curSt);
+      renderAll();
+    });
+  }
+
+  CK.renderCheckList('chkSec2', 'badgeSec2', r.items2, null, expanded2);
+  CK.renderCheckList('chkSec3', 'badgeSec3', r.items3, null, expanded3);
+  CK.renderCheckList('chkSec4', 'badgeSec4', r.items4, null, expanded4);
+  CK.renderCheckList('chkSec5', 'badgeSec5', r.items5, null, expanded5);
+
+  const cls = r.passOverall ? 'ok' : 'bad';
+  const vTitle = r.passOverall
+    ? ('✓ แปเหล็ก ' + sec.name + (r.sagLines > 0 ? (' + Sag Rod ' + r.rod.id) : '') + ' ผ่านเกณฑ์ครบทุกข้อ')
+    : ('✕ ไม่ผ่านเกณฑ์การตรวจสอบ (' + r.sumAll.nFail + ' ข้อ)' + (r.suggestedSec ? (' — แนะนำ ' + r.suggestedSec.name) : ''));
+  const vSub = 'Biaxial Unity = ' + F(r.cur.unityBiaxial, 3) + ' (' + F(r.cur.unityBiaxial * 100, 1) + '%)' +
+    ' · การแอ่นตัว Δ = ' + F(r.cur.deflAct, 2) + ' / ' + F(r.cur.deflAllow, 2) + ' ซม. (' + F(r.cur.unityDefl * 100, 1) + '%)' +
+    (r.sagLines > 0 ? (' · Sag Rod T = ' + F(r.T_sag, 1) + ' / ' + F(r.T_allow, 1) + ' กก.') : '');
+
+  document.getElementById('verdictBox').innerHTML = CK.buildVerdictHTML(cls, vTitle, vSub);
+  document.getElementById('summaryCard').innerHTML = buildSummaryTableHTML(r);
+  tool.updateHeaderStatus(cls, vTitle);
+}
+
+// Input event bindings
+document.getElementById('in_roofPreset').addEventListener('change', function(e){
+  const st = tool.getState();
+  const key = e.target.value;
+  st.roofPreset = key;
+  if (ROOF_PRESETS[key] && ROOF_PRESETS[key].dl !== null){
+    st.dlRoof = ROOF_PRESETS[key].dl;
+    document.getElementById('in_dlRoof').value = st.dlRoof;
+  }
+  tool.saveState();
+  renderAll();
+});
+
+document.getElementById('in_secId').addEventListener('change', function(e){
+  const st = tool.getState();
+  st.secId = e.target.value;
+  tool.saveState();
+  renderAll();
+});
+
+document.getElementById('in_sagBar').addEventListener('change', function(e){
+  const st = tool.getState();
+  st.sagBar = e.target.value;
+  tool.saveState();
+  renderAll();
+});
+
+NUM_KEYS.forEach(function(k){
+  const el = document.getElementById('in_' + k);
+  if (!el) return;
+  const onChg = function(){
+    const st = tool.getState();
+    const v = Number(el.value);
+    if (!isNaN(v)) st[k] = v;
+    if (k === 'dlRoof'){
+      const p = ROOF_PRESETS[st.roofPreset];
+      if (p && p.dl !== null && Math.abs(v - p.dl) > 0.01){
+        // Keep solar visual if user stayed on solar or switch to custom if non-solar
+        if (st.roofPreset !== 'solar'){
+          st.roofPreset = 'custom';
+          document.getElementById('in_roofPreset').value = 'custom';
+        }
+      }
+    }
+    if (k === 'llRoof'){
+      document.querySelectorAll('.seg-btn[data-ll-preset]').forEach(function(btn){
+        const pv = Number(btn.getAttribute('data-ll-preset'));
+        btn.setAttribute('aria-pressed', Math.abs(v - pv) < 0.01 ? 'true' : 'false');
+      });
+    }
+    tool.saveState();
+    renderAll();
+  };
+  el.addEventListener('input', onChg);
+  el.addEventListener('change', onChg);
+});
+
+document.querySelectorAll('.seg-btn[data-ll-preset]').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    const st = tool.getState();
+    st.llRoof = Number(btn.getAttribute('data-ll-preset'));
+    tool.saveState();
+    syncInputsFromState(st);
+    renderAll();
+  });
+});
+
+document.querySelectorAll('.seg-btn[data-seg]').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    const seg = btn.dataset.seg;
+    const raw = btn.dataset.val;
+    const st = tool.getState();
+    if (seg === 'sagLines' || seg === 'deflLim'){
+      st[seg] = Number(raw);
+    } else if (seg === 'topFlangeOnly'){
+      st[seg] = raw === 'true';
+    } else if (seg === 'secType'){
+      st.secType = raw;
+      const defList = raw === 'TUBE' ? TUBE_SECTIONS : C_SECTIONS;
+      const match = findSection(raw, st.secId);
+      st.secId = (match && match.type === raw) ? match.id : (raw === 'TUBE' ? 'Tube 100x50x2.3' : 'C 125x50x20x2.3');
+      if (!defList.some(function(x){ return x.id === st.secId; })) st.secId = defList[0].id;
+    } else {
+      st[seg] = raw;
+    }
+    tool.saveState();
+    syncInputsFromState(st);
+    renderAll();
+  });
+});
+
+document.getElementById('btnReset').addEventListener('click', function(){
+  tool.resetAll();
+});
+document.getElementById('btnOpenReportBottom').addEventListener('click', function(e){
+  tool.openReportOverlay(e.currentTarget);
+});
+
+syncInputsFromState(tool.getState());
+renderAll();
+
+})();
+</script>
+</body>
+</html>
