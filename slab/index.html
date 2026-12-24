@@ -210,10 +210,9 @@ table.wmtbl tr.rec td{background:var(--crit-bg);font-weight:700}
           <div class="field-row is-select">
             <label class="field-lbl" for="in_barS">ขนาดเหล็กเสริมด้านสั้น (หลัก)</label>
             <select class="field-input" id="in_barS">
-              <option value="RB9">RB9 (0.636 ซม.²)</option>
-              <option value="DB10">DB10 (0.785 ซม.²)</option>
-              <option value="DB12">DB12 (1.131 ซม.²)</option>
-              <option value="DB16">DB16 (2.011 ซม.²)</option>
+              <option value="RB9">RB9 · SR24 (0.636 ซม.²)</option>
+              <option value="DB12">DB12 · SD40 (1.131 ซม.²)</option>
+              <option value="DB16">DB16 · SD40 (2.011 ซม.²)</option>
             </select>
             <button type="button" class="info-btn" data-help="barS" aria-label="คำอธิบายเหล็กด้านสั้น"></button>
           </div>
@@ -226,10 +225,10 @@ table.wmtbl tr.rec td{background:var(--crit-bg);font-weight:700}
           <div class="field-row is-select">
             <label class="field-lbl" for="in_barL">ขนาดเหล็กด้านยาว / กันร้าว</label>
             <select class="field-input" id="in_barL">
-              <option value="RB6">RB6 (0.283 ซม.²)</option>
-              <option value="RB9">RB9 (0.636 ซม.²)</option>
-              <option value="DB10">DB10 (0.785 ซม.²)</option>
-              <option value="DB12">DB12 (1.131 ซม.²)</option>
+              <option value="RB6">RB6 · SR24 (0.283 ซม.²)</option>
+              <option value="RB9">RB9 · SR24 (0.636 ซม.²)</option>
+              <option value="DB12">DB12 · SD40 (1.131 ซม.²)</option>
+              <option value="DB16">DB16 · SD40 (2.011 ซม.²)</option>
             </select>
             <button type="button" class="info-btn" data-help="barL" aria-label="คำอธิบายเหล็กด้านยาว"></button>
           </div>
@@ -396,7 +395,6 @@ const CK = window.CalcKit;
 const REBAR_DB = {
   RB6:  { d_mm: 6,  area_mm2: Math.PI * 36 / 4 },
   RB9:  { d_mm: 9,  area_mm2: Math.PI * 81 / 4 },
-  DB10: { d_mm: 10, area_mm2: Math.PI * 100 / 4 },
   DB12: { d_mm: 12, area_mm2: Math.PI * 144 / 4 },
   DB16: { d_mm: 16, area_mm2: Math.PI * 256 / 4 }
 };
@@ -515,9 +513,9 @@ function defaultState(){
     sdl: 120,            // กก./ตร.ม.
     ll: 200,             // กก./ตร.ม.
     lf: 'ACI',           // 'ACI' (1.2D+1.6L) | 'EIT' (1.4D+1.7L)
-    barS: 'DB10',
+    barS: 'DB12',
     spS: 20,             // ซม.
-    barL: 'DB10',
+    barL: 'DB12',
     spL: 25,             // ซม.
     fyWm: 5500           // ksc (Cold-drawn wiremesh มอก. 737/747)
   };
@@ -685,8 +683,8 @@ function compute(raw){
   }
 
   // 3. Reinforcement & Shear Checks
-  const bs = REBAR_DB[raw.barS] || REBAR_DB.DB10;
-  const bl = REBAR_DB[raw.barL] || REBAR_DB.DB10;
+  const bs = REBAR_DB[raw.barS] || REBAR_DB.DB12;
+  const bl = REBAR_DB[raw.barL] || REBAR_DB.DB12;
   const dbS = isSI ? bs.d_mm : (bs.d_mm / 10);
   const dbL = isSI ? bl.d_mm : (bl.d_mm / 10);
   const AbS = isSI ? bs.area_mm2 : (bs.area_mm2 / 100);
@@ -965,7 +963,7 @@ const HELP_MAP = {
   sdl:      { title: 'น้ำหนักบรรทุกคงที่เพิ่มเติม (SDL)', desc: 'น้ำหนักปูนทรายปรับระดับ กระเบื้อง ฝ้าเพดาน และงานระบบ (ระบบคิดน้ำหนักตัวเองของพื้นคอนกรีตให้แล้วอัตโนมัติ)', rec: 'ปูนทราย+กระเบื้อง+ฝ้า ประมาณ 100–150 กก./ตร.ม.', std: 'กฎกระทรวง พ.ศ. 2566' },
   ll:       { title: 'น้ำหนักบรรทุกจร (LL)', desc: 'น้ำหนักบรรทุกจรตามประเภทการใช้งานอาคาร', rec: 'บ้านพักอาศัย 150–200 กก./ตร.ม., สำนักงาน 250 กก./ตร.ม., อาคารพาณิชย์/ที่จอดรถ 300–400 กก./ตร.ม.', std: 'กฎกระทรวง พ.ศ. 2566' },
   lf:       { title: 'ตัวคูณน้ำหนักบรรทุกประลัย', desc: 'เลือกใช้ตัวคูณตามมาตรฐาน ACI 318-25 (1.2DL + 1.6LL) หรือมาตรฐาน วสท. เดิมที่คุ้นเคยในไทย (1.4DL + 1.7LL)', rec: 'เลือกให้ตรงกับเกณฑ์ที่ใช้ทั้งโครงการ', std: 'ACI 318-25 §5.3 / วสท.' },
-  barS:     { title: 'ขนาดเหล็กเสริมหลัก (ด้านสั้น)', desc: 'ขนาดเหล็กเสริมรับโมเมนต์หลัก วางชั้นนอกสุดเพื่อให้ได้ความลึกประสิทธิผล d สูงสุด', rec: 'นิยมใช้ RB9, DB10 หรือ DB12', std: 'ACI 318-25' },
+  barS:     { title: 'ขนาดเหล็กเสริมหลัก (ด้านสั้น)', desc: 'ขนาดเหล็กเสริมรับโมเมนต์หลัก วางชั้นนอกสุดเพื่อให้ได้ความลึกประสิทธิผล d สูงสุด', rec: 'ขนาดที่มีจำหน่ายจริงในตลาดไทย: RB9 (SR24) หรือ DB12, DB16 (SD40)', std: 'มอก. 20 / มอก. 24 & ACI 318-25' },
   spS:      { title: 'ระยะเรียงเหล็กหลัก (@ s)', desc: 'ระยะเรียงศูนย์ถึงศูนย์ของเหล็กด้านสั้น ต้องไม่เกิน min(3h, 45 ซม.)', rec: '15–25 ซม.', std: 'ACI 318-25 §7.7.2.3' },
   barL:     { title: 'ขนาดเหล็กเสริมด้านยาว / กันร้าว', desc: 'เหล็กเสริมในทิศทางยาว (สำหรับพื้นสองทาง) หรือเหล็กกันร้าวและอุณหภูมิ (สำหรับพื้นทางเดียว)', rec: 'ไม่น้อยกว่า As,min = ρ_min·b·h', std: 'ACI 318-25 §24.4.3.2' },
   spL:      { title: 'ระยะเรียงเหล็กด้านยาว (@ s)', desc: 'ระยะเรียงของเหล็กด้านยาว พื้นสองทางต้องไม่เกิน min(3h, 45 ซม.) และพื้นทางเดียวไม่เกิน min(5h, 45 ซม.)', rec: '15–30 ซม.', std: 'ACI 318-25 §24.4.3.3' },
@@ -1078,6 +1076,8 @@ function syncUnitLabels(unit){
 }
 
 function syncInputsFromState(st){
+  if (!REBAR_DB[st.barS]) st.barS = 'DB12';
+  if (!REBAR_DB[st.barL]) st.barL = 'DB12';
   syncUnitLabels(st.unit);
   syncModeVisibility(st);
   INPUT_KEYS.forEach(function(k){
@@ -1127,7 +1127,18 @@ INPUT_KEYS.forEach(function(k){
   if (!el) return;
   const onChg = function(){
     const st = tool.getState();
+    const prevVal = st[k];
     st[k] = (k === 'case2' || k === 'sup1' || k === 'barS' || k === 'barL') ? el.value : Number(el.value);
+    // ปรับกำลังคราก fy อัตโนมัติเมื่อสลับระหว่างเหล็กกลม (RB -> SR24) และเหล็กข้ออ้อย (DB -> SD40)
+    if (k === 'barS' && prevVal !== st.barS){
+      const wasRB = /^RB/.test(String(prevVal || ''));
+      const nowRB = /^RB/.test(String(st.barS || ''));
+      if (wasRB !== nowRB){
+        st.fy = nowRB ? (st.unit === 'SI' ? 235 : 2400) : (st.unit === 'SI' ? 392 : 4000);
+        const fyEl = document.getElementById('in_fy');
+        if (fyEl) fyEl.value = st.fy;
+      }
+    }
     tool.saveState();
     renderAll();
   };
