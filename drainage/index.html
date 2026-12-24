@@ -1,0 +1,1941 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ระบบระบายน้ำฝน ท่อและรางระบายน้ำ — Rational Method · Manning · กราฟน้ำฝน กทม./กรมโยธาฯ</title>
+<meta name="description" content="รายการคำนวณออกแบบระบบระบายน้ำฝน ท่อกลม คสล. และรางระบายน้ำตัวยู ด้วยวิธี Rational Method และสมการ Manning พร้อมกราฟความเข้มน้ำฝน กทม./กรมโยธาฯ และรายงาน PDF A4">
+<link rel="stylesheet" href="../shared/calc-kit.css">
+<style>
+  .reach-card{
+    background:var(--card);
+    border-radius:var(--radius);
+    border:1px solid var(--line-soft);
+    box-shadow:var(--shadow-sm);
+    margin-bottom:12px;
+    overflow:hidden;
+    transition:border-color var(--t-fast) var(--ease-out);
+  }
+  .reach-card.is-active{
+    border-color:var(--ios-blue);
+  }
+  .reach-card-hdr{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    padding:8px 8px 8px 11px;
+    background:var(--card-sub);
+    border-bottom:1px solid var(--line-soft);
+    flex-wrap:wrap;
+  }
+  .reach-grid-2{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    border-top:1px solid var(--line-soft);
+  }
+  .reach-grid-2 > .field-row{
+    grid-template-columns:minmax(0,1fr) minmax(62px,5.2rem) auto;
+    padding:4px 8px 4px 10px;
+    min-height:46px;
+  }
+  .reach-grid-2 > .field-row + .field-row::before{
+    display:none;
+  }
+  .reach-grid-2 > .field-row:first-child{
+    border-right:1px solid var(--line-soft);
+  }
+  .reach-mini-btn{
+    min-height:36px;
+    padding:0 10px;
+    border-radius:8px;
+    border:1px solid var(--line);
+    background:var(--card);
+    color:var(--accent);
+    font:inherit;
+    font-size:0.8125rem;
+    font-weight:700;
+    cursor:pointer;
+    white-space:nowrap;
+  }
+  .reach-mini-btn.active{
+    background:var(--accent-btn);
+    color:#ffffff;
+    border-color:var(--accent-btn);
+  }
+  .reach-mini-btn.del{
+    color:var(--bad);
+    background:var(--bad-bg);
+    border-color:var(--bad-bd);
+  }
+  .reach-foot-bar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:6px;
+    flex-wrap:wrap;
+    padding:6px 11px;
+    background:var(--card-sub);
+    border-top:1px solid var(--line-soft);
+    font-size:0.8125rem;
+    color:var(--ink-2);
+    font-variant-numeric:tabular-nums;
+  }
+  .kpi-strip{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:8px;
+    margin-bottom:14px;
+  }
+  @media (min-width:560px){
+    .kpi-strip{grid-template-columns:repeat(4,minmax(0,1fr))}
+  }
+  .kpi-tile{
+    background:var(--card);
+    border:1px solid var(--line-soft);
+    border-radius:11px;
+    padding:9px 11px;
+    box-shadow:var(--shadow-sm);
+  }
+  .kpi-tile small{
+    display:block;
+    font-size:0.75rem;
+    font-weight:600;
+    color:var(--mute);
+  }
+  .kpi-tile b{
+    display:block;
+    font-size:1.08rem;
+    font-weight:800;
+    color:var(--ink);
+    font-variant-numeric:tabular-nums;
+    margin-top:2px;
+  }
+  .kpi-tile span{
+    font-size:0.75rem;
+    color:var(--mute);
+  }
+  table.sumtbl tbody tr.is-sel{
+    outline:2px solid var(--ios-blue);
+    outline-offset:-2px;
+  }
+  @media (max-width:460px){
+    .reach-grid-2{grid-template-columns:1fr}
+    .reach-grid-2 > .field-row:first-child{border-right:none;border-bottom:1px solid var(--line-soft)}
+  }
+</style>
+</head>
+<body>
+
+<header class="app-header noprint" id="appHeader">
+  <div class="hdr-inner">
+    <div class="hdr-top">
+      <a class="hdr-back" href="../" aria-label="กลับไปหน้ารายการคำนวณทั้งหมด">
+        <span class="chev" aria-hidden="true">‹</span><span>กลับ</span>
+      </a>
+      <h1 class="hdr-title">ระบายน้ำฝน ท่อและราง <span class="sub-std">Rational · Manning · กทม./มยผ.</span>
+        <button type="button" class="col-chip" id="btnItem" aria-haspopup="dialog" aria-label="ชื่อสายท่อ และเปิดสายท่ออื่น"><span class="col-chip-ic" aria-hidden="true">🏷</span><span id="itemChipTxt">ตั้งชื่อสายท่อ</span><span class="col-chip-ar" aria-hidden="true">▾</span></button>
+      </h1>
+      <div class="hdr-actions">
+        <button type="button" class="hdr-btn" id="btnDraw" aria-haspopup="dialog" aria-label="ดูหน้าตัดชลศาสตร์และกราฟน้ำฝน IDF">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="2"/>
+            <line x1="3" y1="9" x2="21" y2="9"/>
+            <line x1="9" y1="21" x2="9" y2="9"/>
+          </svg>
+          <span><span class="lbl-extra">ดู</span>แบบ</span>
+        </button>
+        <button type="button" class="hdr-btn hdr-btn-status ok" id="btnSummary" aria-haspopup="dialog" aria-label="ผลรวมการตรวจสอบโครงข่ายระบายน้ำ">
+          <span id="hdrSummaryIcon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/>
+              <path d="M8.5 12.5l2.5 2.5 4.8-5.2"/>
+            </svg>
+          </span>
+          <span>ผลรวม</span>
+        </button>
+        <button type="button" class="hdr-btn" id="btnReport" aria-haspopup="dialog" aria-label="รายการคำนวณ A4 ดูตัวอย่างและพิมพ์ PDF">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="8" y1="13" x2="16" y2="13"/>
+            <line x1="8" y1="17" x2="14" y2="17"/>
+          </svg>
+          <span>รายการ<span class="lbl-extra">คำนวณ</span></span>
+        </button>
+      </div>
+    </div>
+
+    <nav class="nav-rail" id="navRail" aria-label="นำทางตามหัวข้อการคำนวณ">
+      <a class="nav-chip active" href="#sec-1" data-sec="sec-1" aria-current="location"><span class="nav-chip-pill">1 ข้อมูล &amp; โครงข่าย</span></a>
+      <a class="nav-chip" href="#sec-2" data-sec="sec-2"><span class="nav-chip-pill">2 หน้าตัด &amp; IDF</span></a>
+      <a class="nav-chip" href="#sec-3" data-sec="sec-3"><span class="nav-chip-pill">3 น้ำฝนท่า (Rational)</span></a>
+      <a class="nav-chip" href="#sec-4" data-sec="sec-4"><span class="nav-chip-pill">4 ท่อ/ราง (Manning)</span></a>
+      <a class="nav-chip" href="#sec-5" data-sec="sec-5"><span class="nav-chip-pill">5 ตารางโครงข่าย</span></a>
+      <a class="nav-chip" href="#sec-report" data-sec="sec-report"><span class="nav-chip-pill">6 ข้อมูลรายงาน</span></a>
+    </nav>
+  </div>
+</header>
+
+<div class="page-shell">
+  <main class="main-layout">
+    <!-- ====================================================================
+         หัวข้อ 1. ข้อมูลที่ต้องกรอก (คอลัมน์ซ้าย sticky บนจอ >= 900px)
+         ==================================================================== -->
+    <section class="app-sec input-col noprint" id="sec-1" aria-labelledby="h-sec-1">
+      <div class="warn-callout" role="note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+          <line x1="12" y1="9" x2="12" y2="13"/>
+          <line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+        <div><b>ข้อควรระวัง:</b> เครื่องมือช่วยตรวจสอบเบื้องต้น ต้องให้วิศวกรผู้มีใบอนุญาตตรวจสอบและรับรองก่อนนำไปใช้งานจริง</div>
+      </div>
+
+      <div class="sec-hdr">
+        <div>
+          <h2 id="h-sec-1">1. ข้อมูลออกแบบและโครงข่าย</h2>
+          <p class="sec-sub">แตะปุ่ม ⓘ ท้ายแถวเพื่อดูคำอธิบายและค่าแนะนำมาตรฐาน</p>
+        </div>
+      </div>
+
+      <!-- 1.1 กราฟน้ำฝนและเวลาไหลเข้าบ่อพัก -->
+      <div class="grp-block">
+        <div class="grp-head">
+          <h3 class="grp-title">1.1 ความเข้มน้ำฝน (IDF) &amp; เวลาไหลเข้าท่อ</h3>
+          <span class="use-tag">Rational Method</span>
+        </div>
+        <div class="ios-card field-list">
+          <div class="field-row is-seg">
+            <span class="field-lbl">ข้อมูลความเข้มฝน I</span>
+            <div class="seg-ctrl" role="group" aria-label="เลือกรูปแบบความเข้มฝน">
+              <button type="button" class="seg-btn" id="seg_idf_bkk" aria-pressed="true">กราฟ กทม./มยผ.</button>
+              <button type="button" class="seg-btn" id="seg_idf_custom" aria-pressed="false">กำหนดค่าเอง</button>
+            </div>
+            <button type="button" class="info-btn" data-help="idfMode" aria-label="คำอธิบายกราฟน้ำฝน IDF"></button>
+          </div>
+
+          <div class="field-row is-select" id="row_returnPeriod">
+            <label class="field-lbl" for="in_returnPeriod">รอบปีการเกิดซ้ำ Tr</label>
+            <select class="field-input" id="in_returnPeriod">
+              <option value="2">2 ปี (ซอยย่อย/บ้านพัก)</option>
+              <option value="5" selected>5 ปี (โครงการ/ถนนทั่วไป)</option>
+              <option value="10">10 ปี (ถนนสายหลัก/ย่านธุรกิจ)</option>
+              <option value="25">25 ปี (คลอง/ท่อประธาน)</option>
+              <option value="50">50 ปี (โครงสร้างป้องกันน้ำท่วม)</option>
+              <option value="100">100 ปี (ทางระบายน้ำฉุกเฉิน)</option>
+            </select>
+            <button type="button" class="info-btn" data-help="returnPeriod" aria-label="คำอธิบายรอบปีการเกิดซ้ำ"></button>
+          </div>
+
+          <div class="field-row is-hidden" id="row_customI">
+            <label class="field-lbl" for="in_customI">ความเข้มฝนออกแบบ I</label>
+            <input class="field-input" id="in_customI" type="number" inputmode="decimal" step="any" min="1">
+            <span class="field-unit">มม./ชม.</span>
+            <button type="button" class="info-btn" data-help="customI" aria-label="คำอธิบายความเข้มฝนกำหนดเอง"></button>
+          </div>
+
+          <div class="field-row is-seg">
+            <span class="field-lbl">เวลาสมาธิขั้นต่ำ Tc,min</span>
+            <div class="seg-ctrl" role="group" aria-label="เลือก Tc ขั้นต่ำ">
+              <button type="button" class="seg-btn" id="seg_tc_10" aria-pressed="false">10 นาที</button>
+              <button type="button" class="seg-btn" id="seg_tc_15" aria-pressed="true">15 นาที</button>
+            </div>
+            <button type="button" class="info-btn" data-help="tcMin" aria-label="คำอธิบายเวลาสมาธิขั้นต่ำ"></button>
+          </div>
+
+          <div class="field-row is-seg">
+            <span class="field-lbl">เวลาไหลเข้าท่อ Tinlet</span>
+            <div class="seg-ctrl" role="group" aria-label="วิธีคำนวณ Tinlet">
+              <button type="button" class="seg-btn" id="seg_inlet_kerby" aria-pressed="true">สูตร Kerby</button>
+              <button type="button" class="seg-btn" id="seg_inlet_manual" aria-pressed="false">กรอกเอง</button>
+            </div>
+            <button type="button" class="info-btn" data-help="inletMode" aria-label="คำอธิบายเวลาไหลเข้าบ่อพักเริ่มต้น"></button>
+          </div>
+
+          <div class="field-row" id="row_overlandL">
+            <label class="field-lbl" for="in_overlandL">ระยะไหลบนผิวดิน Lo</label>
+            <input class="field-input" id="in_overlandL" type="number" inputmode="decimal" step="any" min="1">
+            <span class="field-unit">ม.</span>
+            <button type="button" class="info-btn" data-help="overlandL" aria-label="คำอธิบายระยะไหลบนผิวดิน"></button>
+          </div>
+
+          <div class="field-row is-select" id="row_kerbyR">
+            <label class="field-lbl" for="in_kerbyR">ความฝืดผิวดิน rk (Kerby)</label>
+            <select class="field-input" id="in_kerbyR">
+              <option value="0.02">0.02 คอนกรีต/ลาดยางเรียบ</option>
+              <option value="0.10">0.10 ดินอัดแน่นเรียบ</option>
+              <option value="0.20">0.20 บล็อกปูพื้น/หญ้าบาง</option>
+              <option value="0.40">0.40 สนามหญ้าทั่วไป</option>
+            </select>
+            <button type="button" class="info-btn" data-help="kerbyR" aria-label="คำอธิบายสัมประสิทธิ์ความฝืด Kerby"></button>
+          </div>
+
+          <div class="field-row" id="row_overlandS">
+            <label class="field-lbl" for="in_overlandS">ความชันผิวดิน So</label>
+            <input class="field-input" id="in_overlandS" type="number" inputmode="decimal" step="any" min="0.0005">
+            <span class="field-unit">ม./ม.</span>
+            <button type="button" class="info-btn" data-help="overlandS" aria-label="คำอธิบายความลาดชันผิวดิน"></button>
+          </div>
+
+          <div class="field-row is-hidden" id="row_inletManual">
+            <label class="field-lbl" for="in_inletManual">เวลาไหลเข้าบ่อพัก Tinlet</label>
+            <input class="field-input" id="in_inletManual" type="number" inputmode="decimal" step="any" min="1">
+            <span class="field-unit">นาที</span>
+            <button type="button" class="info-btn" data-help="inletManual" aria-label="คำอธิบายเวลาไหลเข้าบ่อพัก"></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1.2 เกณฑ์ชลศาสตร์ Manning & รางตัวยู -->
+      <div class="grp-block">
+        <div class="grp-head">
+          <h3 class="grp-title">1.2 ค่าชลศาสตร์ &amp; เกณฑ์ความเร็ว (Manning)</h3>
+          <span class="use-tag">ใช้ทุกช่วงท่อ</span>
+        </div>
+        <div class="ios-card field-list">
+          <div class="field-row is-select">
+            <label class="field-lbl" for="in_nPipePreset">ความขรุขระท่อกลม n</label>
+            <select class="field-input" id="in_nPipePreset">
+              <option value="0.013">ท่อ คสล. มอก.128 (n=0.013)</option>
+              <option value="0.010">ท่อ HDPE / PVC (n=0.010)</option>
+              <option value="0.015">ท่อคอนกรีตเก่า (n=0.015)</option>
+            </select>
+            <button type="button" class="info-btn" data-help="manningN" aria-label="คำอธิบายสัมประสิทธิ์ความขรุขระ Manning n"></button>
+          </div>
+
+          <div class="field-row is-select">
+            <label class="field-lbl" for="in_nGutterPreset">ความขรุขระรางระบาย n</label>
+            <select class="field-input" id="in_nGutterPreset">
+              <option value="0.014">รางคอนกรีตฉาบเรียบ (n=0.014)</option>
+              <option value="0.017">รางหินเรียง/ผิวหยาบ (n=0.017)</option>
+              <option value="0.013">ราง คสล. สำเร็จรูป (n=0.013)</option>
+            </select>
+            <button type="button" class="info-btn" data-help="manningN" aria-label="คำอธิบายสัมประสิทธิ์ความขรุขระราง"></button>
+          </div>
+
+          <div class="field-row">
+            <label class="field-lbl" for="in_gutterFB">ระยะพ้นน้ำรางตัวยู FB</label>
+            <input class="field-input" id="in_gutterFB" type="number" inputmode="decimal" step="any" min="0">
+            <span class="field-unit">ม.</span>
+            <button type="button" class="info-btn" data-help="gutterFB" aria-label="คำอธิบายระยะพ้นน้ำ Freeboard"></button>
+          </div>
+
+          <div class="field-row is-seg">
+            <span class="field-lbl">เส้นรอบรูปเปียกราง</span>
+            <div class="seg-ctrl" role="group" aria-label="รูปแบบรางระบายน้ำ">
+              <button type="button" class="seg-btn" id="seg_cov_open" aria-pressed="true">รางตัวยู B+2y</button>
+              <button type="button" class="seg-btn" id="seg_cov_box" aria-pressed="false">ท่อเหลี่ยม 2(B+y)</button>
+            </div>
+            <button type="button" class="info-btn" data-help="gutterCover" aria-label="คำอธิบายรางเปิดเทียบกับท่อเหลี่ยมปิด"></button>
+          </div>
+
+          <div class="field-row is-seg">
+            <span class="field-lbl">ความเร็วล้างตะกอน vmin</span>
+            <div class="seg-ctrl" role="group" aria-label="ความเร็วขั้นต่ำป้องกันตกตะกอน">
+              <button type="button" class="seg-btn" id="seg_vmin_060" aria-pressed="true">0.60 ม./วิ</button>
+              <button type="button" class="seg-btn" id="seg_vmin_075" aria-pressed="false">0.75 ม./วิ</button>
+            </div>
+            <button type="button" class="info-btn" data-help="vMin" aria-label="คำอธิบายความเร็วล้างตะกอนขั้นต่ำ"></button>
+          </div>
+
+          <div class="field-row">
+            <label class="field-lbl" for="in_invertStart">ระดับท้องท่อเริ่มต้น z0</label>
+            <input class="field-input" id="in_invertStart" type="number" inputmode="decimal" step="any">
+            <span class="field-unit">ม.</span>
+            <button type="button" class="info-btn" data-help="invertStart" aria-label="คำอธิบายค่าระดับท้องท่อเริ่มต้น"></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1.3 โครงข่ายท่อและรางต่อเนื่อง 1..12 ช่วง -->
+      <div class="grp-block">
+        <div class="grp-head">
+          <h3 class="grp-title">1.3 ช่วงท่อและรางต่อเนื่อง (<span id="lblReachCount">3</span>/12)</h3>
+          <div class="cases-hdr-actions">
+            <button type="button" class="btn-ios tinted" id="btnAddReach" style="min-height:36px;padding:0 11px;font-size:0.8125rem">+ เพิ่มช่วงท่อ</button>
+          </div>
+        </div>
+        <div id="reachInputsWrap"></div>
+      </div>
+
+      <div class="reset-wrap">
+        <button type="button" class="btn-ios secondary" id="btnResetAll">คืนค่าเริ่มต้นทั้งหมด</button>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         คอลัมน์ขวา: ภาพ SVG 2 ช่อง, ขั้นตอนคำนวณ, ตารางโครงข่าย & ข้อมูลรายงาน
+         ==================================================================== -->
+    <div class="results-col">
+      <div id="errBoxWrap"></div>
+
+      <!-- หัวข้อ 2. หน้าตัดชลศาสตร์ & กราฟความเข้มน้ำฝน IDF -->
+      <section class="app-sec" id="sec-2" aria-labelledby="h-sec-2">
+        <div class="sec-hdr">
+          <div>
+            <h2 id="h-sec-2">2. หน้าตัดชลศาสตร์ &amp; กราฟน้ำฝน IDF กทม./กรมโยธาฯ</h2>
+            <p class="sec-sub">แตะเลือกช่วงท่อด้านล่างเพื่อตรวจหน้าตัด ระดับน้ำ จุดทำงาน (Tc, I) และสูตรแทนค่าทีละขั้น</p>
+          </div>
+        </div>
+
+        <div class="case-picker-card noprint">
+          <div class="case-picker-lbl">
+            <span>เลือกช่วงท่อ/รางที่ต้องการตรวจสอบละเอียด</span>
+            <span id="activeReachTag" class="use-tag">ช่วงที่ 1</span>
+          </div>
+          <div class="case-chips" id="reachChipBar"></div>
+        </div>
+
+        <div class="kpi-strip" id="kpiStrip"></div>
+
+        <div class="live-draw-card">
+          <div class="draw-grid">
+            <div class="draw-box">
+              <h4 id="svgTitleCross">หน้าตัดท่อ/ราง และการไหล</h4>
+              <div class="svgbox" id="svgCrossWrap"></div>
+              <p class="draw-cap" id="svgCapCross"></p>
+            </div>
+            <div class="draw-box">
+              <h4 id="svgTitleIdf">กราฟความเข้มน้ำฝน กทม./กรมโยธาฯ (IDF Curves)</h4>
+              <div class="chartbox" id="svgIdfWrap"></div>
+              <p class="draw-cap" id="svgCapIdf"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- หัวข้อ 3. ปริมาณน้ำฝนท่า Rational Method -->
+      <section class="app-sec" id="sec-3" aria-labelledby="h-sec-3">
+        <div class="sec-hdr">
+          <div>
+            <h2 id="h-sec-3">3. คำนวณอัตราการไหลน้ำฝนท่า (Rational Method)</h2>
+            <p class="sec-sub" id="subSec3">แสดงการสะสมพื้นที่ ΣA, สัมประสิทธิ์น้ำท่าเฉลี่ย Ceq และเวลาสมาธิ Tc</p>
+          </div>
+          <div id="badgeSec3"></div>
+        </div>
+        <div id="chkSec3"></div>
+      </section>
+
+      <!-- หัวข้อ 4. ความจุท่อ/ราง และความเร็ว Manning -->
+      <section class="app-sec" id="sec-4" aria-labelledby="h-sec-4">
+        <div class="sec-hdr">
+          <div>
+            <h2 id="h-sec-4">4. ตรวจสอบความจุท่อ/ราง &amp; รัศมีชลศาสตร์ (Manning)</h2>
+            <p class="sec-sub" id="subSec4">ท่อกลมใช้ R = A/P = D/4 (ไหลเต็มท่อ) · รางตัวยูใช้ R = B·y / (B + 2y)</p>
+          </div>
+          <div id="badgeSec4"></div>
+        </div>
+        <div id="chkSec4"></div>
+      </section>
+
+      <!-- หัวข้อ 5. สรุปผลการตรวจสอบทั้งโครงข่าย -->
+      <section class="app-sec" id="sec-5" aria-labelledby="h-sec-5">
+        <div class="sec-hdr">
+          <div>
+            <h2 id="h-sec-5">5. ตารางสรุปโครงข่ายระบายน้ำฝนทั้งหมด</h2>
+            <p class="sec-sub">แตะที่แถวใดก็ได้เพื่อสลับไปดูหน้าตัดและรายการแทนค่าของช่วงนั้น</p>
+          </div>
+        </div>
+
+        <div id="verdictWrap"></div>
+        <div class="sum-cards" id="sumCardsWrap"></div>
+        <div class="sum-tbl-wrap" id="sumTableWrap"></div>
+      </section>
+
+      <!-- หัวข้อ 6. ข้อมูลรายงาน PDF -->
+      <section class="app-sec noprint" id="sec-report" aria-labelledby="h-sec-report">
+        <div class="sec-hdr">
+          <div>
+            <h2 id="h-sec-report">6. ข้อมูลรายงาน</h2>
+            <p class="sec-sub">แสดงบนหัวกระดาษในตัวอย่างรายการคำนวณ A4 และเมื่อพิมพ์ PDF (เว้นว่างได้)</p>
+          </div>
+          <span class="use-tag">ใช้ในรายงาน PDF</span>
+        </div>
+        <div class="ios-card field-list">
+          <div class="field-row is-text">
+            <label class="field-lbl" for="pj_proj">ชื่อโครงการ</label>
+            <input class="field-input txt" id="pj_proj" type="text" autocomplete="off" placeholder="เว้นว่างได้">
+            <button type="button" class="info-btn" data-help="proj" aria-label="คำอธิบายชื่อโครงการ"></button>
+          </div>
+          <div class="field-row is-text">
+            <label class="field-lbl" for="pj_by">ผู้คำนวณ</label>
+            <input class="field-input txt" id="pj_by" type="text" autocomplete="off" placeholder="เว้นว่างได้">
+            <button type="button" class="info-btn" data-help="by" aria-label="คำอธิบายผู้คำนวณ"></button>
+          </div>
+          <div class="field-row is-text">
+            <label class="field-lbl" for="pj_lic">เลขใบอนุญาต</label>
+            <input class="field-input txt" id="pj_lic" type="text" autocomplete="off" placeholder="เว้นว่างได้">
+            <button type="button" class="info-btn" data-help="lic" aria-label="คำอธิบายเลขใบอนุญาต"></button>
+          </div>
+          <div class="field-row is-text">
+            <label class="field-lbl" for="pj_date">วันที่</label>
+            <input class="field-input txt" id="pj_date" type="date" autocomplete="off">
+            <button type="button" class="info-btn" data-help="date" aria-label="คำอธิบายวันที่คำนวณ"></button>
+          </div>
+        </div>
+
+        <div id="ckFooterContainer"></div>
+      </section>
+
+      <p class="footnote noprint">ค่าที่กรอกบันทึกอยู่ในเบราว์เซอร์ของคุณเท่านั้น · อ้างอิงเกณฑ์สำนักการระบายน้ำ กทม. และมาตรฐานกรมโยธาธิการและผังเมือง (มยผ.)</p>
+    </div>
+  </main>
+</div>
+
+<!-- Shared iOS Bottom Sheet / Desktop Modal Dialog -->
+<div class="sheet-backdrop noprint" id="sheetBackdrop" aria-hidden="true">
+  <div class="sheet-panel" id="sheetPanel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" tabindex="-1">
+    <div class="sheet-handle-zone" id="sheetHandleZone" aria-hidden="true">
+      <div class="sheet-handle"></div>
+    </div>
+    <div class="sheet-hdr">
+      <h3 class="sheet-title" id="sheetTitle">รายละเอียด</h3>
+      <button type="button" class="sheet-close" id="sheetCloseBtn" aria-label="ปิดหน้าต่าง">ปิด</button>
+    </div>
+    <div class="sheet-body" id="sheetBody"></div>
+  </div>
+</div>
+
+<!-- Full-Screen A4 Calculation Report Preview Overlay -->
+<div class="report-overlay noprint" id="reportOverlay" role="dialog" aria-modal="true" aria-labelledby="reportTitle" aria-hidden="true">
+  <div class="report-topbar">
+    <h2 class="report-title" id="reportTitle">รายการคำนวณ A4</h2>
+    <div class="report-actions">
+      <button type="button" class="report-print-btn" id="btnReportPrint">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="6 9 6 2 18 2 18 9"/>
+          <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+          <rect x="6" y="14" width="12" height="8"/>
+        </svg>
+        <span>พิมพ์ / บันทึก PDF</span>
+      </button>
+      <button type="button" class="sheet-close" id="btnReportClose" aria-label="ปิดตัวอย่างรายการคำนวณ">ปิด</button>
+    </div>
+  </div>
+  <div class="report-viewport" id="reportViewport">
+    <div class="a4-scale-outer" id="a4ScaleOuter">
+      <div class="a4-sheet" id="a4Sheet"></div>
+    </div>
+  </div>
+</div>
+
+<script src="../shared/config.js"></script>
+<script src="../shared/calc-kit.js"></script>
+<script>
+(function(){
+'use strict';
+
+/* ============================================================================
+   1. Pure Engineering Calculation Engine — Exposed on window.DrainageCalc
+      - Circular Pipe Full-Flow Hydraulic Radius Fixed: R = A/P = (πD²/4)/(πD) = D/4
+      - Rectangular U-Gutter: y = H_ch - FB, A = B·y, P = B + 2y (or 2(B+y)), R = A/P
+      - Bangkok / DPT Rainfall IDF Curves (2, 5, 10, 25, 50, 100 yr): I = a / (Tc + b)^c
+   ============================================================================ */
+const IDF_BKK = {
+  '2':   { tr: 2,   a: 1610, b: 20, c: 0.76, color: '#64748b', label: 'รอบปี 2 ปี' },
+  '5':   { tr: 5,   a: 1968, b: 20, c: 0.76, color: '#0066d6', label: 'รอบปี 5 ปี' },
+  '10':  { tr: 10,  a: 2191, b: 20, c: 0.76, color: '#0c8599', label: 'รอบปี 10 ปี' },
+  '25':  { tr: 25,  a: 2489, b: 20, c: 0.76, color: '#d97706', label: 'รอบปี 25 ปี' },
+  '50':  { tr: 50,  a: 2713, b: 20, c: 0.76, color: '#e8590c', label: 'รอบปี 50 ปี' },
+  '100': { tr: 100, a: 2936, b: 20, c: 0.76, color: '#c92a2a', label: 'รอบปี 100 ปี' }
+};
+
+const PIPE_SIZES = [0.20, 0.25, 0.30, 0.40, 0.50, 0.60, 0.80, 1.00, 1.20, 1.50];
+
+const SURFACE_PRESETS = [
+  { key: 'roof',    label: 'หลังคา / พื้นคอนกรีต (0.90)', c: 0.90 },
+  { key: 'asphalt', label: 'ถนนลาดยางแอสฟัลต์ (0.85)',   c: 0.85 },
+  { key: 'paver',   label: 'บล็อกปูพื้นตัวหนอน (0.70)',   c: 0.70 },
+  { key: 'gravel',  label: 'ผิวหินคลุก / ลูกรัง (0.50)',   c: 0.50 },
+  { key: 'lawn',    label: 'สนามหญ้า / พื้นดิน (0.30)',   c: 0.30 }
+];
+
+const MANNING_PRESETS = [
+  { key: 'rc_pipe',       label: 'ท่อกลม คสล. มอก. 128', n: 0.013 },
+  { key: 'hdpe_pipe',     label: 'ท่อ HDPE / PVC ผิวเรียบ', n: 0.010 },
+  { key: 'smooth_gutter', label: 'รางคอนกรีตฉาบเรียบ',     n: 0.014 },
+  { key: 'rough_gutter',  label: 'รางหินเรียง / คอนกรีตหยาบ', n: 0.017 }
+];
+
+function numOr(v, fallback){
+  const x = Number(v);
+  return Number.isFinite(x) ? x : fallback;
+}
+
+function defaultReaches(){
+  return [
+    { name: 'MH-1 → MH-2',          area: 450, c: 0.90, L: 20.0, S: 0.0040, shape: 'gutter', D: 0.30, B: 0.30, Hch: 0.40, n: 0.014 },
+    { name: 'MH-2 → MH-3',          area: 650, c: 0.85, L: 25.0, S: 0.0030, shape: 'pipe',   D: 0.40, B: 0.30, Hch: 0.40, n: 0.013 },
+    { name: 'MH-3 → บ่อพักสาธารณะ', area: 800, c: 0.70, L: 30.0, S: 0.0025, shape: 'pipe',   D: 0.50, B: 0.40, Hch: 0.50, n: 0.013 }
+  ];
+}
+
+function defaultState(){
+  return {
+    idfMode: 'bkk',          // 'bkk' | 'custom'
+    returnPeriod: '5',       // '2' | '5' | '10' | '25' | '50' | '100'
+    customI: 135.0,          // mm/hr
+    tcMin: 15,               // 10 | 15 min
+    inletMode: 'kerby',      // 'kerby' | 'manual'
+    overlandL: 25.0,         // m
+    kerbyR: 0.20,            // retardance coefficient
+    overlandS: 0.010,        // m/m
+    inletManual: 10.0,       // min
+    nPipe: 0.013,
+    nGutter: 0.014,
+    gutterFB: 0.05,          // m
+    gutterCover: 'open',     // 'open' (P=B+2y) | 'box' (P=2(B+y))
+    vMin: 0.60,              // 0.60 | 0.75 m/s
+    vMax: 3.50,              // m/s
+    invertStart: -0.50,      // m
+    activeIdx: 0,
+    reaches: defaultReaches()
+  };
+}
+
+function calcIdfIntensity(trKey, tcMin){
+  const cfg = IDF_BKK[String(trKey)] || IDF_BKK['5'];
+  const tc = Math.max(5, numOr(tcMin, 15));
+  return cfg.a / Math.pow(tc + cfg.b, cfg.c);
+}
+
+/* Estimate partial-flow normal depth y_n in circular pipe for SVG visualization */
+function solvePipeNormalDepth(D, n, S, Qreq, Qfull){
+  if (Qreq <= 0) return 0;
+  if (Qreq >= Qfull) return D;
+  let lo = 0.002 * D, hi = 0.94 * D;
+  const sqrtS = Math.sqrt(Math.max(1e-7, S));
+  for (let it = 0; it < 32; it++){
+    const mid = 0.5 * (lo + hi);
+    const u = Math.max(-1, Math.min(1, 1 - (2 * mid) / D));
+    const theta = 2 * Math.acos(u); // central angle (rad)
+    const A = (D * D / 8) * (theta - Math.sin(theta));
+    const P = 0.5 * D * theta;
+    const R = P > 0 ? (A / P) : 0;
+    const Qm = (1 / n) * A * Math.pow(R, 2 / 3) * sqrtS;
+    if (Qm < Qreq) lo = mid;
+    else hi = mid;
+  }
+  return 0.5 * (lo + hi);
+}
+
+/* Estimate partial-flow normal depth y_n in rectangular channel for SVG visualization */
+function solveRectNormalDepth(B, yMax, n, S, Qreq, Qcap){
+  if (Qreq <= 0) return 0;
+  if (Qreq >= Qcap) return yMax;
+  let lo = 0.001, hi = yMax;
+  const sqrtS = Math.sqrt(Math.max(1e-7, S));
+  for (let it = 0; it < 32; it++){
+    const mid = 0.5 * (lo + hi);
+    const A = B * mid;
+    const P = B + 2 * mid;
+    const R = A / P;
+    const Qm = (1 / n) * A * Math.pow(R, 2 / 3) * sqrtS;
+    if (Qm < Qreq) lo = mid;
+    else hi = mid;
+  }
+  return 0.5 * (lo + hi);
+}
+
+function normalizeState(raw){
+  const def = defaultState();
+  const s = Object.assign({}, def, raw || {});
+  s.idfMode = s.idfMode === 'custom' ? 'custom' : 'bkk';
+  s.returnPeriod = IDF_BKK[String(s.returnPeriod)] ? String(s.returnPeriod) : '5';
+  s.customI = numOr(s.customI, 135);
+  s.tcMin = Number(s.tcMin) === 10 ? 10 : 15;
+  s.inletMode = s.inletMode === 'manual' ? 'manual' : 'kerby';
+  s.overlandL = numOr(s.overlandL, 25);
+  s.kerbyR = numOr(s.kerbyR, 0.20);
+  s.overlandS = numOr(s.overlandS, 0.010);
+  s.inletManual = numOr(s.inletManual, 10);
+  s.nPipe = numOr(s.nPipe, 0.013);
+  s.nGutter = numOr(s.nGutter, 0.014);
+  s.gutterFB = Math.max(0, numOr(s.gutterFB, 0.05));
+  s.gutterCover = s.gutterCover === 'box' ? 'box' : 'open';
+  s.vMin = Number(s.vMin) === 0.75 ? 0.75 : 0.60;
+  s.vMax = numOr(s.vMax, 3.50);
+  s.invertStart = numOr(s.invertStart, -0.50);
+
+  const srcList = Array.isArray(s.reaches) && s.reaches.length ? s.reaches : def.reaches;
+  s.reaches = srcList.slice(0, 12).map(function(r, idx){
+    const sh = r && r.shape === 'gutter' ? 'gutter' : 'pipe';
+    const defN = sh === 'gutter' ? s.nGutter : s.nPipe;
+    return {
+      name: (r && typeof r.name === 'string' && r.name.trim()) ? r.name.trim() : ('MH-' + (idx + 1) + ' → MH-' + (idx + 2)),
+      area: numOr(r && r.area, 400),
+      c: numOr(r && r.c, 0.85),
+      L: numOr(r && r.L, 20),
+      S: numOr(r && r.S, 0.003),
+      shape: sh,
+      D: numOr(r && r.D, 0.40),
+      B: numOr(r && r.B, 0.30),
+      Hch: numOr(r && r.Hch, 0.40),
+      n: numOr(r && r.n, defN)
+    };
+  });
+  s.activeIdx = Math.max(0, Math.min(s.reaches.length - 1, Math.floor(numOr(s.activeIdx, 0))));
+  return s;
+}
+
+function compute(rawState){
+  const s = normalizeState(rawState);
+  const errors = [];
+
+  if (s.idfMode === 'custom' && !(s.customI > 0)) {
+    errors.push('ความเข้มฝนกำหนดเอง I ต้องมากกว่า 0 มม./ชม.');
+  }
+  if (s.inletMode === 'kerby'){
+    if (!(s.overlandL > 0)) errors.push('ระยะไหลบนผิวดิน Lo ต้องมากกว่า 0 ม.');
+    if (!(s.kerbyR > 0)) errors.push('สัมประสิทธิ์ความฝืดผิวดิน rk ต้องมากกว่า 0');
+    if (!(s.overlandS > 0)) errors.push('ความลาดชันผิวดิน So ต้องมากกว่า 0 ม./ม.');
+  } else if (!(s.inletManual > 0)){
+    errors.push('เวลาไหลเข้าบ่อพัก Tinlet ต้องมากกว่า 0 นาที');
+  }
+
+  s.reaches.forEach(function(r, i){
+    const tag = 'ช่วงที่ ' + (i + 1) + ' (' + r.name + '): ';
+    if (r.area < 0) errors.push(tag + 'พื้นที่รับน้ำย่อย A ต้องไม่ติดลบ');
+    if (!(r.c > 0 && r.c <= 1)) errors.push(tag + 'สัมประสิทธิ์น้ำท่า C ต้องอยู่ในช่วง 0.01 ถึง 1.00');
+    if (!(r.L > 0)) errors.push(tag + 'ความยาวช่วงท่อ L ต้องมากกว่า 0 ม.');
+    if (!(r.S > 0)) errors.push(tag + 'ความลาดชันท้องท่อ S ต้องมากกว่า 0 ม./ม.');
+    if (!(r.n >= 0.007 && r.n <= 0.05)) errors.push(tag + 'ค่าความขรุขระ Manning n ต้องอยู่ในช่วง 0.007–0.050');
+    if (r.shape === 'pipe'){
+      if (!(r.D > 0.05)) errors.push(tag + 'เส้นผ่านศูนย์กลางท่อ D ต้องมากกว่า 0.05 ม.');
+    } else {
+      if (!(r.B > 0.05)) errors.push(tag + 'ความกว้างรางระบายน้ำ B ต้องมากกว่า 0.05 ม.');
+      if (!(r.Hch > s.gutterFB + 0.02)) errors.push(tag + 'ความลึกราง Hch ต้องมากกว่าระยะพ้นน้ำ FB อย่างน้อย 0.02 ม.');
+    }
+  });
+
+  if (errors.length){
+    return { ok: false, errors: errors, state: s, reaches: [], critIdx: 0 };
+  }
+
+  const inletTime = s.inletMode === 'kerby'
+    ? 1.44 * Math.pow((s.overlandL * s.kerbyR) / Math.sqrt(s.overlandS), 0.467)
+    : s.inletManual;
+
+  const idfCfg = IDF_BKK[s.returnPeriod] || IDF_BKK['5'];
+
+  let sumA = 0;
+  let sumCA = 0;
+  let sumTravel = 0;
+  let zCur = s.invertStart;
+  let maxRatio = -1;
+  let critIdx = 0;
+  let minVel = Infinity;
+  let maxVel = 0;
+  let totalLen = 0;
+  let totalDrop = 0;
+  let nFail = 0;
+  let nWarn = 0;
+
+  const outReaches = s.reaches.map(function(r, idx){
+    const travelBefore = sumTravel;
+    const tFlow = inletTime + travelBefore;
+    const Tc = Math.max(s.tcMin, tFlow);
+
+    sumA += r.area;
+    sumCA += r.c * r.area;
+    const Ceq = sumA > 0 ? (sumCA / sumA) : r.c;
+
+    const I = s.idfMode === 'bkk' ? calcIdfIntensity(s.returnPeriod, Tc) : s.customI;
+    const Qreq = (Ceq * I * sumA) / 3600000; // m³/s
+
+    let A = 0, P = 0, R = 0, yFlow = 0;
+    if (r.shape === 'pipe'){
+      /* CRITICAL FIX vs Sheet1: Full-flow R = A/P = (πD²/4)/(πD) = D/4 (NOT D/2) */
+      A = (Math.PI * r.D * r.D) / 4;
+      P = Math.PI * r.D;
+      R = A / P; // identically D / 4
+      yFlow = r.D;
+    } else {
+      yFlow = Math.max(0.01, r.Hch - s.gutterFB);
+      A = r.B * yFlow;
+      P = s.gutterCover === 'box' ? (2 * (r.B + yFlow)) : (r.B + 2 * yFlow);
+      R = A / P;
+    }
+
+    const v = (1 / r.n) * Math.pow(R, 2 / 3) * Math.sqrt(r.S);
+    const Qcap = A * v;
+    const ratio = Qcap > 0 ? (Qreq / Qcap) : 999;
+    const Ttravel = v > 0 ? (r.L / (60 * v)) : 0;
+    sumTravel += Ttravel;
+
+    const dz = r.S * r.L;
+    const zUp = zCur;
+    const zDn = zCur - dz;
+    zCur = zDn;
+
+    totalLen += r.L;
+    totalDrop += dz;
+
+    const yNormal = r.shape === 'pipe'
+      ? solvePipeNormalDepth(r.D, r.n, r.S, Qreq, Qcap)
+      : solveRectNormalDepth(r.B, yFlow, r.n, r.S, Qreq, Qcap);
+
+    const capOk = ratio <= 1.00 + 1e-9;
+    let velStatus = 'pass';
+    let velNote = 'เหมาะสม';
+    if (v < s.vMin - 1e-9){
+      velStatus = 'warn';
+      velNote = 'ต่ำกว่า ' + s.vMin.toFixed(2) + ' ม./วิ (เสี่ยงตกตะกอน)';
+    } else if (v > s.vMax + 1e-9){
+      velStatus = 'warn';
+      velNote = 'เกิน ' + s.vMax.toFixed(2) + ' ม./วิ (เสี่ยงกัดเซาะ)';
+    }
+
+    let rowStatus = 'pass';
+    if (!capOk){
+      rowStatus = 'fail';
+      nFail++;
+    } else if (velStatus === 'warn'){
+      rowStatus = 'warn';
+      nWarn++;
+    }
+
+    if (ratio > maxRatio){
+      maxRatio = ratio;
+      critIdx = idx;
+    }
+    if (v < minVel) minVel = v;
+    if (v > maxVel) maxVel = v;
+
+    return {
+      idx: idx,
+      name: r.name,
+      shape: r.shape,
+      D: r.D,
+      B: r.B,
+      Hch: r.Hch,
+      FB: s.gutterFB,
+      gutterCover: s.gutterCover,
+      yFlow: yFlow,
+      yNormal: yNormal,
+      A_sub: r.area,
+      sumA: sumA,
+      C_sub: r.c,
+      sumCA: sumCA,
+      Ceq: Ceq,
+      L: r.L,
+      S: r.S,
+      n: r.n,
+      travelBefore: travelBefore,
+      tFlow: tFlow,
+      Tc: Tc,
+      I: I,
+      Qreq: Qreq,
+      A: A,
+      P: P,
+      R: R,
+      v: v,
+      Qcap: Qcap,
+      ratio: ratio,
+      Ttravel: Ttravel,
+      dz: dz,
+      zUp: zUp,
+      zDn: zDn,
+      capOk: capOk,
+      velStatus: velStatus,
+      velNote: velNote,
+      rowStatus: rowStatus
+    };
+  });
+
+  const overallStatus = nFail > 0 ? 'fail' : (nWarn > 0 ? 'warn' : 'pass');
+
+  return {
+    ok: true,
+    errors: [],
+    state: s,
+    inletTime: inletTime,
+    tcMin: s.tcMin,
+    idfInfo: idfCfg,
+    reaches: outReaches,
+    critIdx: critIdx,
+    maxRatio: maxRatio,
+    minVel: Number.isFinite(minVel) ? minVel : 0,
+    maxVel: maxVel,
+    totalArea: sumA,
+    totalLen: totalLen,
+    totalDrop: totalDrop,
+    nFail: nFail,
+    nWarn: nWarn,
+    overallStatus: overallStatus
+  };
+}
+
+window.DrainageCalc = {
+  compute: compute,
+  defaultState: defaultState,
+  calcIdfIntensity: calcIdfIntensity,
+  IDF_BKK: IDF_BKK,
+  PIPE_SIZES: PIPE_SIZES,
+  SURFACE_PRESETS: SURFACE_PRESETS,
+  MANNING_PRESETS: MANNING_PRESETS
+};
+
+/* ============================================================================
+   2. UI, SVG Renderers & CalcKit Wiring
+   ============================================================================ */
+if (typeof window === 'undefined' || !window.CalcKit || !document.getElementById('appHeader')) return;
+
+const CK = window.CalcKit;
+const esc = CK.esc;
+const fmt = CK.fmt;
+
+const HELP_MAP = {
+  idfMode: {
+    title: 'กราฟความเข้มน้ำฝน (Rainfall IDF)',
+    desc: 'เลือกระหว่างกราฟความเข้มน้ำฝนมาตรฐานพื้นที่กรุงเทพมหานครและปริมณฑล (สำนักการระบายน้ำ กทม. / กรมโยธาธิการและผังเมือง) I = a / (Tc + b)^c หรือกรอกค่าความเข้มฝน I เองสำหรับพื้นที่ต่างจังหวัด',
+    rec: 'อาคารและถนนในโครงการทั่วไปใช้รอบปีการเกิดซ้ำ 5 ปี (ที่ Tc = 15 นาที ได้ I ≈ 132 มม./ชม.)',
+    std: 'คู่มือการออกแบบระบบระบายน้ำ สำนักการระบายน้ำ กทม. / มยผ.'
+  },
+  returnPeriod: {
+    title: 'รอบปีการเกิดซ้ำ (Return Period, Tr)',
+    desc: 'คาบการเกิดซ้ำของพายุฝนที่ใช้ในการออกแบบท่อและรางระบายน้ำ ยิ่งความสำคัญของพื้นที่สูงจะใช้รอบปีสูงขึ้น',
+    rec: 'ซอยย่อย/บ้านพัก 2–5 ปี · ถนนโครงการ/อาคารพาณิชย์ 5–10 ปี · ท่อประธาน/คลองระบายน้ำ 25–50 ปี',
+    std: 'มาตรฐานกรมโยธาธิการและผังเมือง (มยผ.)'
+  },
+  customI: {
+    title: 'ความเข้มฝนออกแบบกำหนดเอง (I)',
+    desc: 'ระบุความเข้มน้ำฝนหน่วย มิลลิเมตรต่อชั่วโมง (มม./ชม.) จากกราฟ IDF ประจำจังหวัดของกรมโยธาธิการและผังเมือง หรือกรมอุตุนิยมวิทยา',
+    rec: 'ประเทศไทยทั่วไปที่ Tc = 15 นาที รอบปี 5–10 ปี มักอยู่ในช่วง 110–165 มม./ชม.'
+  },
+  tcMin: {
+    title: 'เวลาสมาธิของน้ำขั้นต่ำ (Tc,min)',
+    desc: 'เวลาสั้นที่สุดที่น้ำฝนจากจุดไกลสุดไหลรวมเข้าสู่ท่อระบายน้ำ เพื่อป้องกันการประเมินความเข้มฝนสูงเกินจริงในช่วงต้นสาย',
+    rec: 'กทม. และกรมโยธาธิการฯ นิยมกำหนด Tc,min = 15 นาที (หรือ 10 นาทีสำหรับพื้นที่ดาดแข็งขนาดเล็ก)',
+    std: 'เกณฑ์สำนักการระบายน้ำ กทม.'
+  },
+  inletMode: {
+    title: 'เวลาไหลบนผิวดินเข้าบ่อพัก (Overland Inlet Time)',
+    desc: 'คำนวณเวลาไหลบ่าบนผิวดินเข้าสู่บ่อพักแรกด้วยสมการ Kerby: Tinlet = 1.44 × (Lo·rk / √So)^0.467 หรือกำหนดค่าเองโดยตรง',
+    rec: 'พื้นที่ดาดคอนกรีตในเมืองมักมี Tinlet ประมาณ 5–15 นาที',
+    std: 'Kerby (1959) Overland Flow Equation'
+  },
+  overlandL: {
+    title: 'ระยะไหลบ่าบนผิวดิน (Lo)',
+    desc: 'ระยะทางจากขอบพื้นที่รับน้ำไกลสุดไหลบนผิวดิน/หลังคา/ผิวจราจร จนลงสู่รางหรือบ่อพักรับน้ำตัวแรก',
+    rec: 'สำหรับสูตร Kerby แนะนำ Lo ไม่เกิน 100–150 เมตร (ทั่วไปในโครงการ 15–50 เมตร)'
+  },
+  kerbyR: {
+    title: 'สัมประสิทธิ์ความฝืดผิวดิน Kerby (rk)',
+    desc: 'ตัวแปรความต้านทานการไหลบ่าบนผิวดิน: คอนกรีต/ลาดยางเรียบ 0.02, ดินอัดแน่น 0.10, หญ้าบาง/บล็อกปูพื้น 0.20, สนามหญ้าทั่วไป 0.40',
+    rec: 'เลือกตามสภาพผิวดินส่วนใหญ่ของพื้นที่ต้นน้ำ'
+  },
+  overlandS: {
+    title: 'ความลาดชันผิวดินเฉลี่ย (So)',
+    desc: 'ความลาดเอียงของลานคอนกรีต ผิวถนน หรือสนามหญ้าที่ระบายน้ำลงบ่อพักแรก (หน่วย ม./ม. เช่น 1% = 0.010)',
+    rec: 'ลานคอนกรีต/ผิวจราจรทั่วไป 0.010–0.020 ม./ม. (1%–2%)'
+  },
+  inletManual: {
+    title: 'เวลาไหลเข้าบ่อพักกำหนดเอง (Tinlet)',
+    desc: 'ระบุเวลาไหลจากพื้นที่รับน้ำเข้าสู่หัวท่อช่วงแรกโดยตรง (หน่วย นาที)',
+    rec: 'พื้นที่ดาดแข็ง 5–10 นาที · พื้นที่สวน/ผสม 10–15 นาที'
+  },
+  manningN: {
+    title: 'สัมประสิทธิ์ความขรุขระของแมนนิง (Manning n)',
+    desc: 'ค่าความฝืดผิวภายในท่อหรือรางระบายน้ำในสมการ v = (1/n)·R^(2/3)·S^(1/2)',
+    rec: 'ท่อกลม คสล. มอก.128 = 0.013 · ท่อ HDPE/PVC = 0.010 · รางคอนกรีตฉาบเรียบ = 0.014 · รางหินเรียง/คอนกรีตหยาบ = 0.017',
+    std: 'Chow (1959) / มาตรฐานกรมโยธาธิการและผังเมือง'
+  },
+  gutterFB: {
+    title: 'ระยะพ้นน้ำของรางระบายน้ำ (Freeboard, FB)',
+    desc: 'ระยะเผื่อจากระดับน้ำไหลสูงสุดในรางตัวยูถึงขอบบนราง (ความลึกน้ำไหลออกแบบ y = Hch - FB)',
+    rec: 'รางระบายน้ำในอาคาร/โครงการทั่วไปแนะนำ FB = 0.05–0.10 ม. (หรือใส่ 0.00 ม. หากระบุความลึกน้ำไหลโดยตรง)'
+  },
+  gutterCover: {
+    title: 'เส้นรอบรูปเปียกน้ำของราง (Wetted Perimeter, P)',
+    desc: 'รางตัวยูเปิดหรือปิดฝาตะแกรงโปร่ง น้ำสัมผัส 3 ด้าน (ก้นราง + ผนังซ้ายขวา) P = B + 2y ส่วนท่อเหลี่ยมปิด (Box Culvert) ไหลเต็มหน้าตัด น้ำสัมผัส 4 ด้าน P = 2(B + y)',
+    rec: 'รางระบายน้ำตัวยูทั่วไปใช้ รางตัวยู P = B + 2y'
+  },
+  vMin: {
+    title: 'ความเร็วล้างตะกอนขั้นต่ำ (Self-Cleansing Velocity)',
+    desc: 'ความเร็วการไหลเมื่อไหลเต็มความจุต้องไม่ต่ำเกินไปเพื่อพัดพาทรายและตะกอนไม่ให้ตกค้างอุดตันท่อ และไม่ควรเกิน 3.50 ม./วินาที เพื่อป้องกันการกัดเซาะผิวคอนกรีต',
+    rec: 'ท่อระบายน้ำฝนแนะนำ v ≥ 0.60–0.75 ม./วินาที และ v ≤ 3.50 ม./วินาที',
+    std: 'มาตรฐานระบบระบายน้ำ กทม. / มยผ.'
+  },
+  invertStart: {
+    title: 'ระดับท้องท่อเริ่มต้น (Start Invert Elevation, z0)',
+    desc: 'ค่าระดับอ้างอิงของท้องท่อหรือก้นรางที่ต้นทางช่วงที่ 1 เพื่อคำนวณไล่ระดับท้องท่อปลายทางแต่ละช่วงอัตโนมัติ (z_dn = z_up - S·L)',
+    rec: 'เช่น -0.50 ม. จากระดับ ±0.00 ถนนโครงการ'
+  },
+  proj: { title: 'ชื่อโครงการ', desc: 'ระบุชื่อโครงการและสถานที่ก่อสร้างสำหรับแสดงบนหัวรายงาน PDF A4 (เว้นว่างได้)' },
+  by:   { title: 'ผู้คำนวณ', desc: 'ระบุชื่อวิศวกรผู้คำนวณสำหรับแสดงบนหัวรายงานและช่องลงนาม PDF (หากเว้นว่าง ระบบจะพิมพ์เส้นประว่างไว้ให้ลงนามมือ)' },
+  lic:  { title: 'เลขใบอนุญาต กว.', desc: 'ระบุเลขทะเบียนใบอนุญาตประกอบวิชาชีพวิศวกรรมควบคุมของผู้คำนวณ (เว้นว่างได้)' },
+  date: { title: 'วันที่คำนวณ', desc: 'วันที่จัดทำรายการคำนวณสำหรับแสดงในรายงาน PDF A4' }
+};
+
+function buildCrossSectionSVG(reach, isPrint){
+  if (!reach) return '';
+  const cInk   = isPrint ? '#111827' : 'var(--ink)';
+  const cMute  = isPrint ? '#4b5563' : 'var(--mute)';
+  const cWall  = isPrint ? '#cbd5e1' : 'rgba(148,163,184,0.38)';
+  const cWallS = isPrint ? '#475569' : '#64748b';
+  const cWater = reach.capOk ? 'rgba(14,165,233,0.35)' : 'rgba(239,68,68,0.34)';
+  const cWLine = reach.capOk ? '#0284c7' : '#dc2626';
+
+  if (reach.shape === 'pipe'){
+    const cx = 180, cy = 122, rIn = 74, rOut = 88;
+    const fillRatio = Math.max(0, Math.min(1, reach.yNormal / Math.max(0.01, reach.D)));
+    const yTopWater = (cy + rIn) - (2 * rIn * fillRatio);
+    const clipId = 'pipeClip_' + (isPrint ? 'p' : 's') + '_' + reach.idx;
+
+    return '<svg viewBox="0 0 360 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="หน้าตัดท่อกลม คสล.">' +
+      '<defs><clipPath id="' + clipId + '"><circle cx="' + cx + '" cy="' + cy + '" r="' + rIn + '"/></clipPath></defs>' +
+      '<circle cx="' + cx + '" cy="' + cy + '" r="' + rOut + '" fill="' + cWall + '" stroke="' + cWallS + '" stroke-width="2"/>' +
+      '<circle cx="' + cx + '" cy="' + cy + '" r="' + rIn + '" fill="' + (isPrint ? '#ffffff' : 'var(--card)') + '" stroke="' + cWallS + '" stroke-width="1.8"/>' +
+      '<g clip-path="url(#' + clipId + ')">' +
+        '<rect x="' + (cx - rIn - 4) + '" y="' + yTopWater.toFixed(1) + '" width="' + (2 * rIn + 8) + '" height="' + (2 * rIn + 8) + '" fill="' + cWater + '"/>' +
+        '<line x1="' + (cx - rIn) + '" y1="' + yTopWater.toFixed(1) + '" x2="' + (cx + rIn) + '" y2="' + yTopWater.toFixed(1) + '" stroke="' + cWLine + '" stroke-width="2"/>' +
+      '</g>' +
+      /* Centerhairs & Diameter dimension */
+      '<line x1="' + (cx - rIn) + '" y1="' + cy + '" x2="' + (cx + rIn) + '" y2="' + cy + '" stroke="' + cInk + '" stroke-width="1.2" stroke-dasharray="4 3"/>' +
+      '<circle cx="' + (cx - rIn) + '" cy="' + cy + '" r="2.8" fill="' + cInk + '"/>' +
+      '<circle cx="' + (cx + rIn) + '" cy="' + cy + '" r="2.8" fill="' + cInk + '"/>' +
+      '<text x="' + cx + '" y="' + (cy - 6) + '" text-anchor="middle" font-size="12.5" font-weight="700" fill="' + cInk + '">D = ' + fmt(reach.D, 2) + ' ม.</text>' +
+      '<text x="' + cx + '" y="' + (cy + 15) + '" text-anchor="middle" font-size="11" font-weight="700" fill="' + cWLine + '">R = D/4 = ' + fmt(reach.R, 4) + ' ม.</text>' +
+      '<text x="' + cx + '" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="' + cInk + '">ท่อกลม Ø' + fmt(reach.D, 2) + ' ม. (n = ' + fmt(reach.n, 3) + ', S = ' + fmt(reach.S, 4) + ')</text>' +
+      '<text x="' + cx + '" y="232" text-anchor="middle" font-size="11" fill="' + cMute + '">A = ' + fmt(reach.A, 4) + ' ตร.ม. · P = ' + fmt(reach.P, 3) + ' ม. · yn ≈ ' + fmt(reach.yNormal, 2) + ' ม.</text>' +
+    '</svg>';
+  }
+
+  /* Rectangular U-Gutter / Box Culvert */
+  const maxDim = Math.max(reach.B, reach.Hch, 0.25);
+  const scale = 126 / maxDim;
+  const wPx = Math.max(54, Math.min(180, reach.B * scale));
+  const hPx = Math.max(54, Math.min(144, reach.Hch * scale));
+  const tWall = 13;
+  const x0 = 180 - wPx / 2;
+  const y0 = 190 - hPx;
+  const yDesRatio = Math.max(0, Math.min(1, reach.yFlow / Math.max(0.01, reach.Hch)));
+  const yNormRatio = Math.max(0, Math.min(1, reach.yNormal / Math.max(0.01, reach.Hch)));
+  const yDesTop = (y0 + hPx) - hPx * yDesRatio;
+  const yNormTop = (y0 + hPx) - hPx * yNormRatio;
+  const isBox = reach.gutterCover === 'box';
+
+  return '<svg viewBox="0 0 360 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="หน้าตัดรางระบายน้ำตัวยู">' +
+    /* Concrete U-wall or Box */
+    '<rect x="' + (x0 - tWall).toFixed(1) + '" y="' + (isBox ? (y0 - tWall) : y0).toFixed(1) + '" width="' + (wPx + 2 * tWall).toFixed(1) + '" height="' + (hPx + tWall + (isBox ? tWall : 0)).toFixed(1) + '" fill="' + cWall + '" stroke="' + cWallS + '" stroke-width="2"/>' +
+    '<rect x="' + x0.toFixed(1) + '" y="' + y0.toFixed(1) + '" width="' + wPx.toFixed(1) + '" height="' + hPx.toFixed(1) + '" fill="' + (isPrint ? '#ffffff' : 'var(--card)') + '" stroke="none"/>' +
+    (!isBox ? ('<line x1="' + x0.toFixed(1) + '" y1="' + y0.toFixed(1) + '" x2="' + (x0 + wPx).toFixed(1) + '" y2="' + y0.toFixed(1) + '" stroke="' + cWallS + '" stroke-width="1.5" stroke-dasharray="5 3"/>') : '') +
+    /* Inner walls */
+    '<polyline points="' + x0.toFixed(1) + ',' + y0.toFixed(1) + ' ' + x0.toFixed(1) + ',' + (y0 + hPx).toFixed(1) + ' ' + (x0 + wPx).toFixed(1) + ',' + (y0 + hPx).toFixed(1) + ' ' + (x0 + wPx).toFixed(1) + ',' + y0.toFixed(1) + (isBox ? (' ' + x0.toFixed(1) + ',' + y0.toFixed(1)) : '') + '" fill="none" stroke="' + cWallS + '" stroke-width="1.8"/>' +
+    /* Operating water fill */
+    '<rect x="' + (x0 + 1).toFixed(1) + '" y="' + yNormTop.toFixed(1) + '" width="' + (wPx - 2).toFixed(1) + '" height="' + Math.max(0, (y0 + hPx) - yNormTop).toFixed(1) + '" fill="' + cWater + '"/>' +
+    '<line x1="' + x0.toFixed(1) + '" y1="' + yNormTop.toFixed(1) + '" x2="' + (x0 + wPx).toFixed(1) + '" y2="' + yNormTop.toFixed(1) + '" stroke="' + cWLine + '" stroke-width="2"/>' +
+    /* Design max depth (Hch - FB) dashed marker */
+    (reach.FB > 0 ? ('<line x1="' + x0.toFixed(1) + '" y1="' + yDesTop.toFixed(1) + '" x2="' + (x0 + wPx).toFixed(1) + '" y2="' + yDesTop.toFixed(1) + '" stroke="#d97706" stroke-width="1.3" stroke-dasharray="4 3"/>') : '') +
+    /* Width B dimension */
+    '<line x1="' + x0.toFixed(1) + '" y1="' + (y0 + hPx + 24).toFixed(1) + '" x2="' + (x0 + wPx).toFixed(1) + '" y2="' + (y0 + hPx + 24).toFixed(1) + '" stroke="' + cInk + '" stroke-width="1.2"/>' +
+    '<text x="180" y="' + (y0 + hPx + 38).toFixed(1) + '" text-anchor="middle" font-size="11.5" font-weight="700" fill="' + cInk + '">B = ' + fmt(reach.B, 2) + ' ม.</text>' +
+    /* Depth dimension */
+    '<line x1="' + (x0 + wPx + tWall + 14).toFixed(1) + '" y1="' + y0.toFixed(1) + '" x2="' + (x0 + wPx + tWall + 14).toFixed(1) + '" y2="' + (y0 + hPx).toFixed(1) + '" stroke="' + cInk + '" stroke-width="1.2"/>' +
+    '<text x="' + (x0 + wPx + tWall + 20).toFixed(1) + '" y="' + (y0 + hPx / 2 - 4).toFixed(1) + '" font-size="11" font-weight="700" fill="' + cInk + '">H=' + fmt(reach.Hch, 2) + '</text>' +
+    '<text x="' + (x0 + wPx + tWall + 20).toFixed(1) + '" y="' + (y0 + hPx / 2 + 11).toFixed(1) + '" font-size="10.5" fill="' + cWLine + '">y=' + fmt(reach.yFlow, 2) + ' ม.</text>' +
+    '<text x="180" y="20" text-anchor="middle" font-size="12" font-weight="700" fill="' + cInk + '">' + (isBox ? 'ท่อเหลี่ยมปิด' : 'รางระบายน้ำตัวยู') + ' ' + fmt(reach.B, 2) + '×' + fmt(reach.Hch, 2) + ' ม. (FB ' + fmt(reach.FB, 2) + ' ม.)</text>' +
+    '<text x="180" y="36" text-anchor="middle" font-size="11" font-weight="700" fill="' + cWLine + '">R = A/P = ' + fmt(reach.R, 4) + ' ม. (A=' + fmt(reach.A, 3) + ', P=' + fmt(reach.P, 3) + ')</text>' +
+  '</svg>';
+}
+
+function buildIdfChartSVG(res, activeReach, isPrint){
+  const s = res.state;
+  const cInk  = isPrint ? '#111827' : 'var(--ink)';
+  const cMute = isPrint ? '#4b5563' : 'var(--mute)';
+  const cGrid = isPrint ? '#e2e8f0' : 'var(--line-soft)';
+  const cAxis = isPrint ? '#475569' : 'var(--mute)';
+
+  const xL = 48, xR = 368, yT = 24, yB = 204;
+  const W = xR - xL, H = yB - yT;
+  const tcMax = Math.max(90, activeReach ? Math.ceil((activeReach.Tc + 15) / 15) * 15 : 90);
+  const tcMinPlot = 5;
+  const iMax = Math.max(250, activeReach ? Math.ceil((activeReach.I + 25) / 25) * 25 : 250);
+
+  const mapX = function(tc){ return xL + ((Math.min(tcMax, Math.max(tcMinPlot, tc)) - tcMinPlot) / (tcMax - tcMinPlot)) * W; };
+  const mapY = function(val){ return yB - (Math.min(iMax, Math.max(0, val)) / iMax) * H; };
+
+  let svg = '<svg viewBox="0 0 390 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="กราฟความเข้มน้ำฝน กทม. และกรมโยธาธิการฯ">';
+
+  /* Horizontal gridlines */
+  for (let iv = 0; iv <= iMax; iv += 50){
+    const py = mapY(iv).toFixed(1);
+    svg += '<line x1="' + xL + '" y1="' + py + '" x2="' + xR + '" y2="' + py + '" stroke="' + cGrid + '" stroke-width="1"/>';
+    svg += '<text x="' + (xL - 6) + '" y="' + (Number(py) + 3.5).toFixed(1) + '" text-anchor="end" font-size="10" fill="' + cMute + '">' + iv + '</text>';
+  }
+
+  /* Vertical gridlines */
+  const xStep = tcMax > 120 ? 30 : 15;
+  for (let tv = 15; tv <= tcMax; tv += xStep){
+    const px = mapX(tv).toFixed(1);
+    svg += '<line x1="' + px + '" y1="' + yT + '" x2="' + px + '" y2="' + yB + '" stroke="' + cGrid + '" stroke-width="1"/>';
+    svg += '<text x="' + px + '" y="' + (yB + 14) + '" text-anchor="middle" font-size="10" fill="' + cMute + '">' + tv + '</text>';
+  }
+
+  /* Axes */
+  svg += '<line x1="' + xL + '" y1="' + yT + '" x2="' + xL + '" y2="' + yB + '" stroke="' + cAxis + '" stroke-width="1.4"/>';
+  svg += '<line x1="' + xL + '" y1="' + yB + '" x2="' + xR + '" y2="' + yB + '" stroke="' + cAxis + '" stroke-width="1.4"/>';
+
+  /* IDF Curves 2..100 yr */
+  const trKeys = ['2', '5', '10', '25', '50', '100'];
+  trKeys.forEach(function(k){
+    const cfg = IDF_BKK[k];
+    const isSel = (s.idfMode === 'bkk' && s.returnPeriod === k);
+    let pts = [];
+    for (let tc = tcMinPlot; tc <= tcMax; tc += 3){
+      pts.push(mapX(tc).toFixed(1) + ',' + mapY(calcIdfIntensity(k, tc)).toFixed(1));
+    }
+    pts.push(mapX(tcMax).toFixed(1) + ',' + mapY(calcIdfIntensity(k, tcMax)).toFixed(1));
+    svg += '<polyline points="' + pts.join(' ') + '" fill="none" stroke="' + cfg.color + '" stroke-width="' + (isSel ? '2.6' : '1.15') + '" stroke-opacity="' + (isSel ? '1' : '0.48') + '"/>';
+    const yEnd = mapY(calcIdfIntensity(k, tcMax));
+    svg += '<text x="' + (xR - 3) + '" y="' + (yEnd - 3).toFixed(1) + '" text-anchor="end" font-size="' + (isSel ? '10.5' : '9') + '" font-weight="' + (isSel ? '800' : '600') + '" fill="' + cfg.color + '">' + k + 'y</text>';
+  });
+
+  /* Operating Point (Tc, I) */
+  if (activeReach){
+    const ox = mapX(activeReach.Tc);
+    const oy = mapY(activeReach.I);
+    svg += '<line x1="' + ox.toFixed(1) + '" y1="' + yB + '" x2="' + ox.toFixed(1) + '" y2="' + oy.toFixed(1) + '" stroke="#dc2626" stroke-width="1.3" stroke-dasharray="4 3"/>';
+    svg += '<line x1="' + xL + '" y1="' + oy.toFixed(1) + '" x2="' + ox.toFixed(1) + '" y2="' + oy.toFixed(1) + '" stroke="#dc2626" stroke-width="1.3" stroke-dasharray="4 3"/>';
+    svg += '<circle cx="' + ox.toFixed(1) + '" cy="' + oy.toFixed(1) + '" r="5" fill="#dc2626" stroke="#ffffff" stroke-width="1.8"/>';
+    const lblX = ox > 250 ? (ox - 8) : (ox + 8);
+    const anc  = ox > 250 ? 'end' : 'start';
+    svg += '<text x="' + lblX.toFixed(1) + '" y="' + Math.max(yT + 12, oy - 7).toFixed(1) + '" text-anchor="' + anc + '" font-size="11" font-weight="800" fill="#dc2626">Tc=' + fmt(activeReach.Tc, 1) + ' นาที, I=' + fmt(activeReach.I, 1) + '</text>';
+  }
+
+  svg += '<text x="' + ((xL + xR) / 2) + '" y="238" text-anchor="middle" font-size="11" font-weight="600" fill="' + cInk + '">เวลาสมาธิของน้ำ Tc (นาที)</text>';
+  svg += '<text x="14" y="' + ((yT + yB) / 2) + '" text-anchor="middle" font-size="11" font-weight="600" fill="' + cInk + '" transform="rotate(-90 14 ' + ((yT + yB) / 2) + ')">ความเข้มฝน I (มม./ชม.)</text>';
+  svg += '</svg>';
+  return svg;
+}
+
+function buildSec3Items(res, r){
+  const s = res.state;
+  const items = [];
+
+  if (s.inletMode === 'kerby'){
+    items.push(CK.makeCheckItem(
+      '3.1', 'เวลาไหลบ่าบนผิวดินเข้าบ่อพักแรก (Tinlet — สมการ Kerby)',
+      fmt(res.inletTime, 2), 'นาที', 'info', 'ข้อมูลต้นน้ำ',
+      'Tinlet = 1.44 × (Lo · rk / √So)^0.467',
+      '1.44 × (' + fmt(s.overlandL, 1) + ' × ' + fmt(s.kerbyR, 2) + ' / √' + fmt(s.overlandS, 4) + ')^0.467',
+      'Kerby Overland Flow (1959)', 'd3_inlet'
+    ));
+  } else {
+    items.push(CK.makeCheckItem(
+      '3.1', 'เวลาไหลเข้าบ่อพักแรกที่กำหนด (Tinlet)',
+      fmt(res.inletTime, 2), 'นาที', 'info', 'กำหนดเอง',
+      'Tinlet = ค่าที่ผู้ใช้กำหนด',
+      fmt(res.inletTime, 2),
+      'เกณฑ์ออกแบบระบบระบายน้ำ', 'd3_inlet'
+    ));
+  }
+
+  items.push(CK.makeCheckItem(
+    '3.2', 'เวลาสมาธิของน้ำสะสมถึงหัวช่วงท่อ (Tc)',
+    fmt(r.Tc, 2), 'นาที', 'info', r.tFlow < s.tcMin ? ('ใช้ Tc,min ' + s.tcMin + ' นาที') : 'ตามเวลาไหลจริง',
+    'Tc = max(Tc,min , Tinlet + Σ(Lk / (60·vk)))',
+    'max(' + s.tcMin + ' , ' + fmt(res.inletTime, 2) + ' + ' + fmt(r.travelBefore, 2) + ')',
+    'สำนักการระบายน้ำ กทม. / มยผ.', 'd3_tc'
+  ));
+
+  items.push(CK.makeCheckItem(
+    '3.3', 'พื้นที่รับน้ำสะสม (ΣA) และสัมประสิทธิ์น้ำท่าเฉลี่ย (Ceq)',
+    'ΣA = ' + fmt(r.sumA, 1) + ' · Ceq = ' + fmt(r.Ceq, 3), 'ตร.ม.', 'info', 'ช่วงนี้ +' + fmt(r.A_sub, 1) + ' ตร.ม.',
+    'Ceq = Σ(Ck · Ak) / ΣAk',
+    fmt(r.sumCA, 1) + ' / ' + fmt(r.sumA, 1) + ' = ' + fmt(r.Ceq, 3),
+    'Rational Method Weighted C', 'd3_area'
+  ));
+
+  if (s.idfMode === 'bkk'){
+    const cfg = res.idfInfo;
+    items.push(CK.makeCheckItem(
+      '3.4', 'ความเข้มน้ำฝนออกแบบ (I — กราฟ กทม./มยผ. รอบปี ' + cfg.tr + ' ปี)',
+      fmt(r.I, 2), 'มม./ชม.', 'info', 'Tr = ' + cfg.tr + ' ปี',
+      'I = a / (Tc + b)^c',
+      cfg.a + ' / (' + fmt(r.Tc, 2) + ' + ' + cfg.b + ')^' + cfg.c,
+      'IDF Curve กทม. / กรมโยธาธิการและผังเมือง', 'd3_i'
+    ));
+  } else {
+    items.push(CK.makeCheckItem(
+      '3.4', 'ความเข้มน้ำฝนออกแบบกำหนดเอง (I)',
+      fmt(r.I, 2), 'มม./ชม.', 'info', 'กำหนดเอง',
+      'I = ค่าที่กำหนดเอง',
+      fmt(r.I, 2),
+      'ข้อมูลน้ำฝนประจำพื้นที่', 'd3_i'
+    ));
+  }
+
+  items.push(CK.makeCheckItem(
+    '3.5', 'อัตราการไหลของน้ำฝนที่ต้องระบาย (Qreq)',
+    fmt(r.Qreq, 4), 'ลบ.ม./วิ', 'info', fmt(r.Qreq * 1000, 2) + ' ลิตร/วิ',
+    'Qreq = (Ceq · I · ΣA) / 3,600,000',
+    '(' + fmt(r.Ceq, 3) + ' × ' + fmt(r.I, 2) + ' × ' + fmt(r.sumA, 1) + ') / 3,600,000',
+    'Rational Formula (หน่วย SI)', 'd3_qreq'
+  ));
+
+  return items;
+}
+
+function buildSec4Items(res, r){
+  const s = res.state;
+  const items = [];
+
+  if (r.shape === 'pipe'){
+    items.push(CK.makeCheckItem(
+      '4.1', 'พื้นที่หน้าตัด (A) และเส้นรอบรูปเปียกน้ำ (P) — ท่อกลมไหลเต็ม',
+      'A = ' + fmt(r.A, 4) + ' · P = ' + fmt(r.P, 4), 'ตร.ม. / ม.', 'info', 'ท่อ Ø' + fmt(r.D, 2) + ' ม.',
+      'A = π·D² / 4 ,  P = π·D',
+      'A = π×(' + fmt(r.D, 2) + ')²/4 = ' + fmt(r.A, 4) + ' ตร.ม., P = π×' + fmt(r.D, 2) + ' = ' + fmt(r.P, 4) + ' ม.',
+      'ท่อกลม คสล. มอก. 128', 'd4_ap'
+    ));
+    items.push(CK.makeCheckItem(
+      '4.2', 'รัศมีชลศาสตร์ (Hydraulic Radius, R = A / P = D / 4)',
+      fmt(r.R, 4), 'ม.', 'info', 'R = D/4',
+      'R = A / P = (π·D²/4) / (π·D) = D / 4',
+      fmt(r.D, 2) + ' / 4',
+      'Open-Channel Hydraulics (ไหลเต็มท่อ)', 'd4_r'
+    ));
+  } else {
+    const pFm = r.gutterCover === 'box' ? '2·(B + y)' : 'B + 2·y';
+    items.push(CK.makeCheckItem(
+      '4.1', 'พื้นที่การไหล (A) และเส้นรอบรูปเปียก (P) — ราง ' + fmt(r.B, 2) + '×' + fmt(r.Hch, 2) + ' ม.',
+      'A = ' + fmt(r.A, 4) + ' · P = ' + fmt(r.P, 4), 'ตร.ม. / ม.', 'info', 'y = ' + fmt(r.yFlow, 2) + ' ม.',
+      'y = Hch − FB ,  A = B·y ,  P = ' + pFm,
+      'y = ' + fmt(r.Hch, 2) + '−' + fmt(r.FB, 2) + ' = ' + fmt(r.yFlow, 2) + ' ม., A = ' + fmt(r.A, 4) + ', P = ' + fmt(r.P, 4),
+      'Rectangular Channel Hydraulics', 'd4_ap'
+    ));
+    items.push(CK.makeCheckItem(
+      '4.2', 'รัศมีชลศาสตร์ (Hydraulic Radius, R = A / P)',
+      fmt(r.R, 4), 'ม.', 'info', r.gutterCover === 'box' ? 'ท่อเหลี่ยมปิด' : 'รางตัวยู',
+      'R = A / P',
+      fmt(r.A, 4) + ' / ' + fmt(r.P, 4),
+      'Open-Channel Hydraulics', 'd4_r'
+    ));
+  }
+
+  const velLabel = r.velStatus === 'pass'
+    ? ('✓ ' + fmt(s.vMin, 2) + '–' + fmt(s.vMax, 1) + ' ม./วิ')
+    : ('⚠ ' + r.velNote);
+  items.push(CK.makeCheckItem(
+    '4.3', 'ความเร็วการไหลตามสมการแมนนิง (v) และเกณฑ์ล้างตะกอน',
+    fmt(r.v, 3), 'ม./วินาที', r.velStatus, velLabel,
+    'v = (1 / n) · R^(2/3) · S^(1/2)   [เกณฑ์ ' + fmt(s.vMin, 2) + ' ≤ v ≤ ' + fmt(s.vMax, 2) + ' ม./วิ]',
+    '(1 / ' + fmt(r.n, 3) + ') × (' + fmt(r.R, 4) + ')^(2/3) × (' + fmt(r.S, 4) + ')^(1/2)',
+    'Manning Equation / เกณฑ์ความเร็ว กทม.', 'd4_v'
+  ));
+
+  items.push(CK.makeCheckItem(
+    '4.4', 'ความจุการระบายน้ำสูงสุดของหน้าตัด (Qcap)',
+    fmt(r.Qcap, 4), 'ลบ.ม./วิ', 'info', fmt(r.Qcap * 1000, 2) + ' ลิตร/วิ',
+    'Qcap = A · v',
+    fmt(r.A, 4) + ' × ' + fmt(r.v, 3),
+    'Manning Discharge Capacity', 'd4_qcap'
+  ));
+
+  items.push(CK.makeCheckItem(
+    '4.5', 'ตรวจสอบอัตราส่วนปริมาณน้ำต่อความจุ (Qreq / Qcap ≤ 1.00)',
+    fmt(r.ratio, 3), 'เท่า', r.capOk ? 'pass' : 'fail',
+    r.capOk ? ('✓ ผ่าน (' + fmt(r.ratio * 100, 1) + '%)') : ('✕ เกินความจุ (' + fmt(r.ratio * 100, 1) + '%)'),
+    'Ratio = Qreq / Qcap ≤ 1.00',
+    fmt(r.Qreq, 4) + ' / ' + fmt(r.Qcap, 4),
+    'เกณฑ์ความจุระบบระบายน้ำฝน', 'd4_ratio'
+  ));
+
+  items.push(CK.makeCheckItem(
+    '4.6', 'ระดับท้องท่อลดลง (Δz) และเวลาเดินทางในท่อช่วงนี้ (Ttravel)',
+    'Δz = ' + fmt(r.dz, 3) + ' ม. (' + fmt(r.zUp, 3) + ' → ' + fmt(r.zDn, 3) + ')', 'ม.', 'info', 'Ttravel ' + fmt(r.Ttravel, 2) + ' นาที',
+    'Δz = S · L ,  z_dn = z_up − Δz ,  Ttravel = L / (60·v)',
+    'Δz = ' + fmt(r.S, 4) + ' × ' + fmt(r.L, 1) + ' = ' + fmt(r.dz, 3) + ' ม.',
+    'Hydraulic Profile', 'd4_invert'
+  ));
+
+  return items;
+}
+
+function shapeText(r){
+  return r.shape === 'pipe'
+    ? ('ท่อกลม Ø' + fmt(r.D, 2) + ' ม.')
+    : ('ราง ' + fmt(r.B, 2) + '×' + fmt(r.Hch, 2) + ' ม.');
+}
+
+function rowBadgeHTML(r){
+  if (r.rowStatus === 'fail') return CK.badgeHTML('fail', '✕ ไม่ผ่าน');
+  if (r.rowStatus === 'warn') return CK.badgeHTML('warn', '⚠ ตรวจความเร็ว');
+  return CK.badgeHTML('pass', '✓ ผ่าน');
+}
+
+function buildNetworkTableHTML(res, selectedIdx, isPrint){
+  let html = '<table class="sumtbl"><thead><tr>' +
+    '<th class="c">#</th>' +
+    '<th class="l">ช่วงท่อ/ราง</th>' +
+    '<th class="l">หน้าตัด</th>' +
+    '<th>Aย่อย / ΣA<br><small>(ตร.ม.)</small></th>' +
+    '<th>Ceq</th>' +
+    '<th>Tc<br><small>(นาที)</small></th>' +
+    '<th>I<br><small>(มม./ชม.)</small></th>' +
+    '<th>Qreq<br><small>(ลบ.ม./วิ)</small></th>' +
+    '<th>R<br><small>(ม.)</small></th>' +
+    '<th>S<br><small>(ม./ม.)</small></th>' +
+    '<th>v<br><small>(ม./วิ)</small></th>' +
+    '<th>Qcap<br><small>(ลบ.ม./วิ)</small></th>' +
+    '<th>Qreq/Qcap</th>' +
+    '<th>ท้องท่อ<br><small>(ม.)</small></th>' +
+    '<th class="c">ผลตรวจ</th>' +
+  '</tr></thead><tbody>';
+
+  res.reaches.forEach(function(r){
+    const isCrit = r.idx === res.critIdx;
+    const isSel  = !isPrint && r.idx === selectedIdx;
+    const trCls  = (isCrit ? 'crit' : '') + (isSel ? ' is-sel' : '');
+    html += '<tr class="' + trCls.trim() + '" data-reach-idx="' + r.idx + '">' +
+      '<td class="c">' + (r.idx + 1) + (isCrit ? ' ★' : '') + '</td>' +
+      '<td class="l"><b>' + esc(r.name) + '</b><br><small>L = ' + fmt(r.L, 1) + ' ม., n = ' + fmt(r.n, 3) + '</small></td>' +
+      '<td class="l">' + esc(shapeText(r)) + '</td>' +
+      '<td>' + fmt(r.A_sub, 0) + ' / <b>' + fmt(r.sumA, 0) + '</b></td>' +
+      '<td>' + fmt(r.Ceq, 3) + '</td>' +
+      '<td>' + fmt(r.Tc, 1) + '</td>' +
+      '<td>' + fmt(r.I, 1) + '</td>' +
+      '<td>' + fmt(r.Qreq, 4) + '</td>' +
+      '<td>' + fmt(r.R, 4) + '</td>' +
+      '<td>' + fmt(r.S, 4) + '</td>' +
+      '<td>' + fmt(r.v, 2) + '</td>' +
+      '<td>' + fmt(r.Qcap, 4) + '</td>' +
+      '<td><b>' + fmt(r.ratio, 3) + '</b></td>' +
+      '<td>' + fmt(r.zUp, 2) + '→' + fmt(r.zDn, 2) + '</td>' +
+      '<td class="c">' + rowBadgeHTML(r) + '</td>' +
+    '</tr>';
+  });
+
+  html += '</tbody></table>';
+  return html;
+}
+
+function buildVerdictBlock(res){
+  const crit = res.reaches[res.critIdx];
+  const sub = 'ช่วงวิกฤต: ' + crit.name + ' (' + shapeText(crit) + ') · Qreq/Qcap = ' + fmt(crit.ratio, 3) +
+    ' (' + fmt(crit.ratio * 100, 1) + '%) · v = ' + fmt(res.minVel, 2) + '–' + fmt(res.maxVel, 2) +
+    ' ม./วิ · ระดับท้องท่อลดลงรวม ΣΔz = ' + fmt(res.totalDrop, 3) + ' ม.';
+
+  if (res.overallStatus === 'fail'){
+    return CK.buildVerdictHTML('bad', '✕ ไม่ผ่านเกณฑ์ความจุ (' + res.nFail + ' ช่วงท่อมี Qreq > Qcap)', sub);
+  }
+  if (res.overallStatus === 'warn'){
+    return CK.buildVerdictHTML('warn', '⚠ ความจุผ่านทุกช่วง แต่ควรตรวจความเร็วการไหล (' + res.nWarn + ' ช่วง)', sub);
+  }
+  return CK.buildVerdictHTML('ok', '✓ ผ่านเกณฑ์ความจุและความเร็วครบทั้ง ' + res.reaches.length + ' ช่วงท่อ', sub);
+}
+
+/* Strict Legal Rule: buildReportHTML NEVER includes developer's name or ภย.87843 */
+function buildReportHTML(rawState, meta, itemName){
+  const res = compute(rawState);
+  if (!res.ok){
+    return CK.buildPrintDocHeaderHTML({
+      title: 'รายการคำนวณระบบระบายน้ำฝน ท่อและรางระบายน้ำ',
+      subtitle: 'Rational Method & Manning Equation',
+      standard: 'เกณฑ์สำนักการระบายน้ำ กทม. / มยผ.',
+      meta: meta,
+      itemName: itemName
+    }) + '<div class="err-box"><h3>ข้อมูลไม่สมบูรณ์</h3><p>' + esc(res.errors.join(' · ')) + '</p></div>';
+  }
+
+  const s = res.state;
+  const crit = res.reaches[res.critIdx];
+  const idfTxt = s.idfMode === 'bkk'
+    ? ('กราฟ IDF กทม./มยผ. รอบปี ' + s.returnPeriod + ' ปี: I = ' + res.idfInfo.a + ' / (Tc + ' + res.idfInfo.b + ')^' + res.idfInfo.c)
+    : ('กำหนดความเข้มฝนคงที่ I = ' + fmt(s.customI, 2) + ' มม./ชม.');
+  const inletTxt = s.inletMode === 'kerby'
+    ? ('สมการ Kerby (Lo=' + fmt(s.overlandL, 1) + ' ม., rk=' + fmt(s.kerbyR, 2) + ', So=' + fmt(s.overlandS, 4) + ') → Tinlet = ' + fmt(res.inletTime, 2) + ' นาที')
+    : ('กำหนดเอง Tinlet = ' + fmt(res.inletTime, 2) + ' นาที');
+
+  const sec3Crit = buildSec3Items(res, crit);
+  const sec4Crit = buildSec4Items(res, crit);
+
+  return CK.buildPrintDocHeaderHTML({
+      title: 'รายการคำนวณระบบระบายน้ำฝน ท่อและรางระบายน้ำ',
+      subtitle: 'Rational Method · Manning Equation',
+      standard: 'สำนักการระบายน้ำ กทม. / กรมโยธาธิการและผังเมือง (มยผ.)',
+      meta: meta,
+      itemName: itemName
+    }) +
+    '<div class="print-sec-title">1. เกณฑ์การออกแบบและพารามิเตอร์ชลศาสตร์</div>' +
+    '<table class="ptbl"><tbody>' +
+      '<tr><th style="width:24%">เกณฑ์ความเข้มน้ำฝน (IDF)</th><td style="width:36%">' + esc(idfTxt) + '</td><th style="width:20%">เวลาสมาธิขั้นต่ำ Tc,min</th><td>' + s.tcMin + ' นาที</td></tr>' +
+      '<tr><th>เวลาไหลเข้าบ่อพักแรก</th><td>' + esc(inletTxt) + '</td><th>เกณฑ์ความเร็วไหล v</th><td>' + fmt(s.vMin, 2) + ' – ' + fmt(s.vMax, 2) + ' ม./วินาที</td></tr>' +
+      '<tr><th>พื้นที่รับน้ำรวม ΣA</th><td>' + fmt(res.totalArea, 1) + ' ตร.ม. (' + res.reaches.length + ' ช่วงต่อเนื่อง, ΣL = ' + fmt(res.totalLen, 1) + ' ม.)</td><th>ระยะพ้นน้ำราง FB / z0</th><td>FB = ' + fmt(s.gutterFB, 2) + ' ม. / z0 = ' + fmt(s.invertStart, 2) + ' ม.</td></tr>' +
+    '</tbody></table>' +
+
+    '<div class="print-sec-title">2. รูปตัดชลศาสตร์ช่วงวิกฤต (' + esc(crit.name) + ') และกราฟความเข้มน้ำฝน IDF</div>' +
+    '<div class="print-draw-grid">' +
+      '<div class="print-draw-cell">' +
+        '<h4>รูปตัดช่วงวิกฤต: ' + esc(crit.name) + '</h4>' +
+        buildCrossSectionSVG(crit, true) +
+        '<div class="print-draw-cap">' + esc(shapeText(crit)) + ' · R = ' + fmt(crit.R, 4) + ' ม. · Qreq/Qcap = ' + fmt(crit.ratio, 3) + '</div>' +
+      '</div>' +
+      '<div class="print-draw-cell">' +
+        '<h4>กราฟความเข้มน้ำฝน IDF กทม./มยผ.</h4>' +
+        buildIdfChartSVG(res, crit, true) +
+        '<div class="print-draw-cap">จุดทำงานวิกฤต: Tc = ' + fmt(crit.Tc, 2) + ' นาที, I = ' + fmt(crit.I, 2) + ' มม./ชม.</div>' +
+      '</div>' +
+    '</div>' +
+
+    '<div class="print-sec-title">3. ตารางคำนวณชลศาสตร์โครงข่ายท่อและรางระบายน้ำ (' + res.reaches.length + ' ช่วง)</div>' +
+    '<div class="sum-tbl-wrap">' + buildNetworkTableHTML(res, crit.idx, true) + '</div>' +
+
+    '<div class="print-sec-title">4. รายการแทนค่าสูตรโดยละเอียด — ช่วงวิกฤตที่ ' + (crit.idx + 1) + ': ' + esc(crit.name) + '</div>' +
+    CK.buildPrintSingleTableHTML(sec3Crit.concat(sec4Crit)) +
+
+    '<div class="print-sec-title">5. สรุปผลการตรวจสอบ</div>' +
+    buildVerdictBlock(res) +
+    CK.buildPrintSignHTML(meta);
+}
+
+/* ============================================================================
+   3. Interactive DOM Binding & State Synchronization
+   ============================================================================ */
+const expandedSec3 = new Set(['d3_qreq']);
+const expandedSec4 = new Set(['d4_r', 'd4_ratio']);
+
+let lastRes = null;
+
+const kit = CK.initTool({
+  toolId: 'drainage',
+  toolTitle: 'ระบบระบายน้ำฝน ท่อและรางระบายน้ำ',
+  itemLabel: 'สายท่อ',
+  defaults: defaultState,
+  helpMap: HELP_MAP,
+  buildReportHTML: buildReportHTML,
+  onResetOrImport: function(){
+    syncTopInputsFromState();
+    renderReachInputCards();
+    recalculate();
+  },
+  openDrawingSheet: function(st, openSheet, trig){
+    const res = lastRes || compute(st);
+    if (!res.ok) return;
+    const r = res.reaches[res.state.activeIdx] || res.reaches[0];
+    const html = '<div class="draw-grid">' +
+      '<div class="draw-box"><h4>หน้าตัด: ' + esc(r.name) + '</h4><div class="svgbox">' + buildCrossSectionSVG(r, false) + '</div></div>' +
+      '<div class="draw-box"><h4>กราฟ IDF กทม./มยผ.</h4><div class="chartbox">' + buildIdfChartSVG(res, r, false) + '</div></div>' +
+    '</div>';
+    openSheet('แบบหน้าตัดและกราฟน้ำฝน IDF — ' + r.name, html, trig, true);
+  },
+  openSummarySheet: function(st, openSheet, trig){
+    const res = lastRes || compute(st);
+    if (!res.ok) return;
+    let rowsHtml = '<div class="sum-row-list">';
+    res.reaches.forEach(function(r){
+      const stCls = r.rowStatus === 'fail' ? ' is-fail' : (r.rowStatus === 'warn' ? ' is-warn' : '');
+      rowsHtml += '<button type="button" class="sum-case-row' + stCls + (r.idx === res.critIdx ? ' is-crit' : '') + '" data-jump-reach="' + r.idx + '">' +
+        '<span class="sum-row-main"><span class="sum-row-code">#' + (r.idx + 1) + '</span><span class="sum-row-title">' + esc(r.name) + ' (' + esc(shapeText(r)) + ')</span>' +
+        '<span class="sum-row-meta">Qreq = ' + fmt(r.Qreq, 4) + ' / Qcap = ' + fmt(r.Qcap, 4) + ' ลบ.ม./วิ · v = ' + fmt(r.v, 2) + ' ม./วิ · R = ' + fmt(r.R, 4) + ' ม.</span></span>' +
+        '<span class="sum-row-right"><span class="sum-row-val">' + fmt(r.ratio * 100, 1) + '%</span>' + rowBadgeHTML(r) + '<span class="sum-row-chev">›</span></span>' +
+      '</button>';
+    });
+    rowsHtml += '</div>';
+    openSheet('สรุปผลการตรวจสอบโครงข่ายระบายน้ำ', buildVerdictBlock(res) + rowsHtml, trig, false);
+    const sb = document.getElementById('sheetBody');
+    if (sb){
+      sb.querySelectorAll('[data-jump-reach]').forEach(function(btn){
+        btn.addEventListener('click', function(){
+          const idx = Number(btn.dataset.jumpReach);
+          selectActiveReach(idx, true);
+          kit.closeSheet();
+        });
+      });
+    }
+  }
+});
+
+function getS(){
+  const raw = kit.getState();
+  if (!Array.isArray(raw.reaches) || !raw.reaches.length){
+    const fixed = normalizeState(raw);
+    Object.assign(raw, fixed);
+  }
+  return raw;
+}
+
+function setSegPressed(idTrue, idFalse, condTrue){
+  const elT = document.getElementById(idTrue);
+  const elF = document.getElementById(idFalse);
+  if (elT) elT.setAttribute('aria-pressed', condTrue ? 'true' : 'false');
+  if (elF) elF.setAttribute('aria-pressed', condTrue ? 'false' : 'true');
+}
+
+function toggleTopVisibility(){
+  const s = getS();
+  const isBkk = s.idfMode !== 'custom';
+  document.getElementById('row_returnPeriod').classList.toggle('is-hidden', !isBkk);
+  document.getElementById('row_customI').classList.toggle('is-hidden', isBkk);
+
+  const isKerby = s.inletMode !== 'manual';
+  document.getElementById('row_overlandL').classList.toggle('is-hidden', !isKerby);
+  document.getElementById('row_kerbyR').classList.toggle('is-hidden', !isKerby);
+  document.getElementById('row_overlandS').classList.toggle('is-hidden', !isKerby);
+  document.getElementById('row_inletManual').classList.toggle('is-hidden', isKerby);
+
+  setSegPressed('seg_idf_bkk', 'seg_idf_custom', isBkk);
+  setSegPressed('seg_tc_10', 'seg_tc_15', Number(s.tcMin) === 10);
+  setSegPressed('seg_inlet_kerby', 'seg_inlet_manual', isKerby);
+  setSegPressed('seg_cov_open', 'seg_cov_box', s.gutterCover !== 'box');
+  setSegPressed('seg_vmin_060', 'seg_vmin_075', Number(s.vMin) !== 0.75);
+}
+
+function syncTopInputsFromState(){
+  const s = normalizeState(getS());
+  Object.assign(getS(), s);
+  document.getElementById('in_returnPeriod').value = s.returnPeriod;
+  document.getElementById('in_customI').value = s.customI;
+  document.getElementById('in_overlandL').value = s.overlandL;
+  document.getElementById('in_kerbyR').value = Number(s.kerbyR).toFixed(2);
+  document.getElementById('in_overlandS').value = s.overlandS;
+  document.getElementById('in_inletManual').value = s.inletManual;
+  document.getElementById('in_nPipePreset').value = Number(s.nPipe).toFixed(3);
+  document.getElementById('in_nGutterPreset').value = Number(s.nGutter).toFixed(3);
+  document.getElementById('in_gutterFB').value = s.gutterFB;
+  document.getElementById('in_invertStart').value = s.invertStart;
+  toggleTopVisibility();
+}
+
+function renderReachInputCards(){
+  const s = getS();
+  const wrap = document.getElementById('reachInputsWrap');
+  const countEl = document.getElementById('lblReachCount');
+  const addBtn = document.getElementById('btnAddReach');
+  if (countEl) countEl.textContent = String(s.reaches.length);
+  if (addBtn) addBtn.disabled = s.reaches.length >= 12;
+
+  let html = '';
+  s.reaches.forEach(function(r, idx){
+    const isAct = idx === s.activeIdx;
+    const isPipe = r.shape !== 'gutter';
+
+    let pipeOpts = '';
+    PIPE_SIZES.forEach(function(dVal){
+      const sel = Math.abs(Number(r.D) - dVal) < 0.001 ? ' selected' : '';
+      pipeOpts += '<option value="' + dVal.toFixed(2) + '"' + sel + '>Ø ' + dVal.toFixed(2) + ' ม. (' + Math.round(dVal * 1000) + ' มม.)</option>';
+    });
+
+    let surfOpts = '<option value="">เลือกพื้นผิว (เติมค่า C)...</option>';
+    SURFACE_PRESETS.forEach(function(sp){
+      const sel = Math.abs(Number(r.c) - sp.c) < 0.005 ? ' selected' : '';
+      surfOpts += '<option value="' + sp.c.toFixed(2) + '"' + sel + '>' + esc(sp.label) + '</option>';
+    });
+
+    html += '<div class="reach-card' + (isAct ? ' is-active' : '') + '" data-card-idx="' + idx + '">' +
+      '<div class="reach-card-hdr">' +
+        '<span class="case-num">ช่วง ' + (idx + 1) + '</span>' +
+        '<input type="text" class="case-name-in" data-rfield="name" data-ridx="' + idx + '" value="' + esc(r.name) + '" aria-label="ชื่อช่วงท่อที่ ' + (idx + 1) + '">' +
+        '<button type="button" class="reach-mini-btn' + (isAct ? ' active' : '') + '" data-act="inspect" data-ridx="' + idx + '">ดูสูตร</button>' +
+        (s.reaches.length > 1 ? ('<button type="button" class="reach-mini-btn del" data-act="remove" data-ridx="' + idx + '" aria-label="ลบช่วงที่ ' + (idx + 1) + '">ลบ</button>') : '') +
+      '</div>' +
+
+      '<div class="field-row is-select" style="grid-template-columns:minmax(0,0.72fr) minmax(0,1.28fr);padding-right:10px">' +
+        '<span class="field-lbl">ชนิดพื้นผิว</span>' +
+        '<select class="field-input txt" data-rfield="surfPreset" data-ridx="' + idx + '" aria-label="เลือกชนิดพื้นผิวช่วงที่ ' + (idx + 1) + '">' + surfOpts + '</select>' +
+      '</div>' +
+
+      '<div class="reach-grid-2">' +
+        '<div class="field-row">' +
+          '<label class="field-lbl">พื้นที่ A' + (idx + 1) + '</label>' +
+          '<input class="field-input" type="number" inputmode="decimal" step="any" min="0" data-rfield="area" data-ridx="' + idx + '" value="' + r.area + '">' +
+          '<span class="field-unit">ตร.ม.</span>' +
+        '</div>' +
+        '<div class="field-row">' +
+          '<label class="field-lbl">น้ำท่า C' + (idx + 1) + '</label>' +
+          '<input class="field-input" type="number" inputmode="decimal" step="0.01" min="0.05" max="1" data-rfield="c" data-ridx="' + idx + '" value="' + r.c + '">' +
+          '<span class="field-unit">–</span>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="reach-grid-2">' +
+        '<div class="field-row">' +
+          '<label class="field-lbl">ยาว L' + (idx + 1) + '</label>' +
+          '<input class="field-input" type="number" inputmode="decimal" step="any" min="0.5" data-rfield="L" data-ridx="' + idx + '" value="' + r.L + '">' +
+          '<span class="field-unit">ม.</span>' +
+        '</div>' +
+        '<div class="field-row">' +
+          '<label class="field-lbl">ความชัน S' + (idx + 1) + '</label>' +
+          '<input class="field-input" type="number" inputmode="decimal" step="0.0005" min="0.0001" data-rfield="S" data-ridx="' + idx + '" value="' + r.S + '">' +
+          '<span class="field-unit">ม./ม.</span>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="field-row is-seg" style="grid-template-columns:minmax(0,1fr) auto;padding-right:10px;border-top:1px solid var(--line-soft)">' +
+        '<span class="field-lbl">หน้าตัดระบายน้ำ</span>' +
+        '<div class="seg-ctrl">' +
+          '<button type="button" class="seg-btn" data-act="shape" data-shape="pipe" data-ridx="' + idx + '" aria-pressed="' + (isPipe ? 'true' : 'false') + '">ท่อกลม</button>' +
+          '<button type="button" class="seg-btn" data-act="shape" data-shape="gutter" data-ridx="' + idx + '" aria-pressed="' + (!isPipe ? 'true' : 'false') + '">รางตัวยู</button>' +
+        '</div>' +
+      '</div>' +
+
+      (isPipe ? (
+        '<div class="reach-grid-2">' +
+          '<div class="field-row" style="grid-template-columns:minmax(0,0.65fr) minmax(88px,1.35fr)">' +
+            '<label class="field-lbl">ขนาด D</label>' +
+            '<select class="field-input" data-rfield="D" data-ridx="' + idx + '">' + pipeOpts + '</select>' +
+          '</div>' +
+          '<div class="field-row">' +
+            '<label class="field-lbl">ค่า n</label>' +
+            '<input class="field-input" type="number" inputmode="decimal" step="0.001" min="0.008" max="0.04" data-rfield="n" data-ridx="' + idx + '" value="' + r.n + '">' +
+            '<span class="field-unit">–</span>' +
+          '</div>' +
+        '</div>'
+      ) : (
+        '<div class="reach-grid-2">' +
+          '<div class="field-row">' +
+            '<label class="field-lbl">กว้าง B</label>' +
+            '<input class="field-input" type="number" inputmode="decimal" step="0.05" min="0.1" data-rfield="B" data-ridx="' + idx + '" value="' + r.B + '">' +
+            '<span class="field-unit">ม.</span>' +
+          '</div>' +
+          '<div class="field-row">' +
+            '<label class="field-lbl">ลึก Hch</label>' +
+            '<input class="field-input" type="number" inputmode="decimal" step="0.05" min="0.1" data-rfield="Hch" data-ridx="' + idx + '" value="' + r.Hch + '">' +
+            '<span class="field-unit">ม.</span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="field-row" style="grid-template-columns:minmax(0,1fr) 5.5rem auto;padding-right:10px;border-top:1px solid var(--line-soft)">' +
+          '<label class="field-lbl">สัมประสิทธิ์ความขรุขระ Manning n</label>' +
+          '<input class="field-input" type="number" inputmode="decimal" step="0.001" min="0.008" max="0.04" data-rfield="n" data-ridx="' + idx + '" value="' + r.n + '">' +
+          '<span class="field-unit">–</span>' +
+        '</div>'
+      )) +
+
+      '<div class="reach-foot-bar" id="reachFoot_' + idx + '"></div>' +
+    '</div>';
+  });
+
+  wrap.innerHTML = html;
+}
+
+function selectActiveReach(idx, shouldScroll){
+  const s = getS();
+  s.activeIdx = Math.max(0, Math.min(s.reaches.length - 1, idx));
+  kit.saveState();
+
+  document.querySelectorAll('#reachInputsWrap .reach-card').forEach(function(card){
+    const cIdx = Number(card.dataset.cardIdx);
+    card.classList.toggle('is-active', cIdx === s.activeIdx);
+    const btn = card.querySelector('[data-act="inspect"]');
+    if (btn) btn.classList.toggle('active', cIdx === s.activeIdx);
+  });
+
+  recalculate();
+  if (shouldScroll){
+    const el = document.getElementById('sec-2');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
+function recalculate(){
+  const s = getS();
+  const res = compute(s);
+  lastRes = res;
+
+  const errWrap = document.getElementById('errBoxWrap');
+  if (!res.ok){
+    errWrap.innerHTML = '<div class="err-box" role="alert"><h3>กรุณาตรวจสอบข้อมูลที่กรอก</h3><ul>' +
+      res.errors.map(function(e){ return '<li>' + esc(e) + '</li>'; }).join('') + '</ul></div>';
+    kit.updateHeaderStatus('bad', 'ข้อมูลไม่ถูกต้อง');
+    return;
+  }
+  errWrap.innerHTML = '';
+
+  const actIdx = Math.max(0, Math.min(res.reaches.length - 1, s.activeIdx));
+  const actR = res.reaches[actIdx];
+
+  /* Update per-card mini footer bars without re-rendering focused inputs */
+  res.reaches.forEach(function(r){
+    const fEl = document.getElementById('reachFoot_' + r.idx);
+    if (!fEl) return;
+    const slopeInv = r.S > 0 ? ('1:' + Math.round(1 / r.S)) : '–';
+    fEl.innerHTML = '<span>S ≈ ' + slopeInv + ' · R=' + fmt(r.R, 3) + ' ม. · v=' + fmt(r.v, 2) + ' ม./วิ</span>' +
+      '<span>Qreq/Qcap = <b>' + fmt(r.ratio, 2) + '</b> ' + rowBadgeHTML(r) + '</span>';
+  });
+
+  /* Reach chip picker */
+  const chipBar = document.getElementById('reachChipBar');
+  let chipsHtml = '';
+  res.reaches.forEach(function(r){
+    const isSel = r.idx === actIdx;
+    const isCrit = r.idx === res.critIdx;
+    chipsHtml += '<button type="button" class="case-chip" data-pick-reach="' + r.idx + '" aria-pressed="' + (isSel ? 'true' : 'false') + '">' +
+      '<span>#' + (r.idx + 1) + ' ' + esc(r.name) + '</span>' +
+      (isCrit ? '<span class="crit-star">★ วิกฤต</span>' : '') +
+    '</button>';
+  });
+  chipBar.innerHTML = chipsHtml;
+  chipBar.querySelectorAll('[data-pick-reach]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      selectActiveReach(Number(btn.dataset.pickReach), false);
+    });
+  });
+
+  document.getElementById('activeReachTag').textContent = 'กำลังแสดง: ช่วงที่ ' + (actIdx + 1) + ' (' + actR.name + ')';
+
+  /* KPI Strip */
+  document.getElementById('kpiStrip').innerHTML =
+    '<div class="kpi-tile"><small>อัตราไหลต้องการ Qreq</small><b>' + fmt(actR.Qreq, 4) + ' <span>ลบ.ม./วิ</span></b><span>(' + fmt(actR.Qreq * 1000, 1) + ' ลิตร/วิ)</span></div>' +
+    '<div class="kpi-tile"><small>ความจุหน้าตัด Qcap</small><b>' + fmt(actR.Qcap, 4) + ' <span>ลบ.ม./วิ</span></b><span>R = ' + fmt(actR.R, 4) + ' ม.</span></div>' +
+    '<div class="kpi-tile"><small>อัตราส่วน Qreq/Qcap</small><b>' + fmt(actR.ratio, 3) + ' <span>(' + fmt(actR.ratio * 100, 1) + '%)</span></b><span>' + (actR.capOk ? '✓ ไม่เกิน 1.00' : '✕ เกินความจุ') + '</span></div>' +
+    '<div class="kpi-tile"><small>ความเร็วการไหล v</small><b>' + fmt(actR.v, 2) + ' <span>ม./วินาที</span></b><span>' + esc(actR.velNote) + '</span></div>';
+
+  /* 2-Panel Live SVG */
+  document.getElementById('svgTitleCross').textContent = 'หน้าตัดช่วงที่ ' + (actIdx + 1) + ': ' + actR.name;
+  document.getElementById('svgCrossWrap').innerHTML = buildCrossSectionSVG(actR, false);
+  document.getElementById('svgCapCross').textContent =
+    (actR.shape === 'pipe' ? ('ท่อกลมไหลเต็ม R = D/4 = ' + fmt(actR.R, 4) + ' ม.') : ('รางระบายน้ำ R = A/P = ' + fmt(actR.R, 4) + ' ม.')) +
+    ' · Qcap = ' + fmt(actR.Qcap, 4) + ' ลบ.ม./วินาที';
+
+  document.getElementById('svgIdfWrap').innerHTML = buildIdfChartSVG(res, actR, false);
+  document.getElementById('svgCapIdf').textContent =
+    (s.idfMode === 'bkk' ? ('กราฟ กทม./มยผ. รอบปี ' + s.returnPeriod + ' ปี') : 'ความเข้มฝนกำหนดเอง') +
+    ' · จุดทำงาน Tc = ' + fmt(actR.Tc, 2) + ' นาที → I = ' + fmt(actR.I, 2) + ' มม./ชม.';
+
+  /* Sections 3 & 4 Checklists */
+  document.getElementById('subSec3').textContent = 'ช่วงที่ ' + (actIdx + 1) + ': ' + actR.name + ' (พื้นที่สะสม ΣA = ' + fmt(actR.sumA, 1) + ' ตร.ม.)';
+  CK.renderCheckList('chkSec3', 'badgeSec3', buildSec3Items(res, actR), null, expandedSec3);
+
+  document.getElementById('subSec4').textContent = 'ช่วงที่ ' + (actIdx + 1) + ': ' + shapeText(actR) + ' · ความลาดชัน S = ' + fmt(actR.S, 4) + ' · n = ' + fmt(actR.n, 3);
+  CK.renderCheckList('chkSec4', 'badgeSec4', buildSec4Items(res, actR), null, expandedSec4);
+
+  /* Section 5 Verdict + Mobile Cards + Desktop Table */
+  document.getElementById('verdictWrap').innerHTML = buildVerdictBlock(res);
+
+  let cardsHtml = '';
+  res.reaches.forEach(function(r){
+    const isCrit = r.idx === res.critIdx;
+    cardsHtml += '<button type="button" class="sum-card' + (isCrit ? ' crit' : '') + '" data-reach-idx="' + r.idx + '">' +
+      '<div class="sum-card-top">' +
+        '<span class="sum-card-name">#' + (r.idx + 1) + ' ' + esc(r.name) + (isCrit ? ' ★' : '') + '</span>' +
+        rowBadgeHTML(r) +
+      '</div>' +
+      '<div class="sum-card-grid">' +
+        '<div class="sum-kv"><span class="k">หน้าตัด</span><span class="v">' + esc(shapeText(r)) + '</span></div>' +
+        '<div class="sum-kv"><span class="k">ΣA / Ceq</span><span class="v">' + fmt(r.sumA, 0) + ' / ' + fmt(r.Ceq, 2) + '</span></div>' +
+        '<div class="sum-kv"><span class="k">Tc / I</span><span class="v">' + fmt(r.Tc, 1) + 'น. / ' + fmt(r.I, 0) + '</span></div>' +
+        '<div class="sum-kv"><span class="k">รัศมี R</span><span class="v">' + fmt(r.R, 4) + ' ม.</span></div>' +
+        '<div class="sum-kv"><span class="k">Qreq / Qcap</span><span class="v">' + fmt(r.Qreq, 3) + ' / ' + fmt(r.Qcap, 3) + '</span></div>' +
+        '<div class="sum-kv"><span class="k">ความเร็ว v</span><span class="v">' + fmt(r.v, 2) + ' ม./วิ</span></div>' +
+      '</div>' +
+      '<div class="sum-card-foot">' +
+        '<span>อัตราส่วน Qreq/Qcap = <b>' + fmt(r.ratio, 3) + '</b> · ท้องท่อ ' + fmt(r.zUp, 2) + '→' + fmt(r.zDn, 2) + ' ม.</span>' +
+        '<span class="tap-hint">ดูสูตร ›</span>' +
+      '</div>' +
+    '</button>';
+  });
+  const cardsWrap = document.getElementById('sumCardsWrap');
+  cardsWrap.innerHTML = cardsHtml;
+
+  const tblWrap = document.getElementById('sumTableWrap');
+  tblWrap.innerHTML = buildNetworkTableHTML(res, actIdx, false);
+
+  document.querySelectorAll('#sumCardsWrap [data-reach-idx], #sumTableWrap tr[data-reach-idx]').forEach(function(el){
+    el.addEventListener('click', function(){
+      selectActiveReach(Number(el.dataset.reachIdx), true);
+    });
+  });
+
+  kit.updateHeaderStatus(res.overallStatus, 'สถานะโครงข่ายระบายน้ำ');
+}
+
+/* Bind top-level inputs */
+function bindTopControls(){
+  document.getElementById('seg_idf_bkk').addEventListener('click', function(){
+    getS().idfMode = 'bkk'; kit.saveState(); toggleTopVisibility(); recalculate();
+  });
+  document.getElementById('seg_idf_custom').addEventListener('click', function(){
+    getS().idfMode = 'custom'; kit.saveState(); toggleTopVisibility(); recalculate();
+  });
+  document.getElementById('seg_tc_10').addEventListener('click', function(){
+    getS().tcMin = 10; kit.saveState(); toggleTopVisibility(); recalculate();
+  });
+  document.getElementById('seg_tc_15').addEventListener('click', function(){
+    getS().tcMin = 15; kit.saveState(); toggleTopVisibility(); recalculate();
+  });
+  document.getElementById('seg_inlet_kerby').addEventListener('click', function(){
+    getS().inletMode = 'kerby'; kit.saveState(); toggleTopVisibility(); recalculate();
+  });
+  document.getElementById('seg_inlet_manual').addEventListener('click', function(){
+    getS().inletMode = 'manual'; kit.saveState(); toggleTopVisibility(); recalculate();
+  });
+  document.getElementById('seg_cov_open').addEventListener('click', function(){
+    getS().gutterCover = 'open'; kit.saveState(); toggleTopVisibility(); recalculate();
+  });
+  document.getElementById('seg_cov_box').addEventListener('click', function(){
+    getS().gutterCover = 'box'; kit.saveState(); toggleTopVisibility(); recalculate();
+  });
+  document.getElementById('seg_vmin_060').addEventListener('click', function(){
+    getS().vMin = 0.60; kit.saveState(); toggleTopVisibility(); recalculate();
+  });
+  document.getElementById('seg_vmin_075').addEventListener('click', function(){
+    getS().vMin = 0.75; kit.saveState(); toggleTopVisibility(); recalculate();
+  });
+
+  const numMap = [
+    ['in_customI', 'customI'],
+    ['in_overlandL', 'overlandL'],
+    ['in_overlandS', 'overlandS'],
+    ['in_inletManual', 'inletManual'],
+    ['in_gutterFB', 'gutterFB'],
+    ['in_invertStart', 'invertStart']
+  ];
+  numMap.forEach(function(pair){
+    const el = document.getElementById(pair[0]);
+    const key = pair[1];
+    el.addEventListener('input', function(){
+      const v = parseFloat(el.value);
+      if (Number.isFinite(v)){
+        getS()[key] = v;
+        kit.saveState();
+        recalculate();
+      }
+    });
+  });
+
+  document.getElementById('in_returnPeriod').addEventListener('change', function(e){
+    getS().returnPeriod = e.target.value;
+    kit.saveState();
+    recalculate();
+  });
+
+  document.getElementById('in_kerbyR').addEventListener('change', function(e){
+    getS().kerbyR = parseFloat(e.target.value) || 0.20;
+    kit.saveState();
+    recalculate();
+  });
+
+  document.getElementById('in_nPipePreset').addEventListener('change', function(e){
+    const nv = parseFloat(e.target.value) || 0.013;
+    const s = getS();
+    s.nPipe = nv;
+    s.reaches.forEach(function(r){ if (r.shape === 'pipe') r.n = nv; });
+    kit.saveState();
+    renderReachInputCards();
+    recalculate();
+  });
+
+  document.getElementById('in_nGutterPreset').addEventListener('change', function(e){
+    const nv = parseFloat(e.target.value) || 0.014;
+    const s = getS();
+    s.nGutter = nv;
+    s.reaches.forEach(function(r){ if (r.shape === 'gutter') r.n = nv; });
+    kit.saveState();
+    renderReachInputCards();
+    recalculate();
+  });
+
+  /* Delegated events on reach cards */
+  const reachWrap = document.getElementById('reachInputsWrap');
+  reachWrap.addEventListener('input', function(e){
+    const t = e.target;
+    const field = t.dataset.rfield;
+    if (!field || field === 'surfPreset') return;
+    const idx = Number(t.dataset.ridx);
+    const s = getS();
+    const r = s.reaches[idx];
+    if (!r) return;
+    if (field === 'name'){
+      r.name = t.value;
+      kit.saveState();
+      recalculate();
+    } else {
+      const val = parseFloat(t.value);
+      if (Number.isFinite(val)){
+        r[field] = val;
+        kit.saveState();
+        recalculate();
+      }
+    }
+  });
+
+  reachWrap.addEventListener('change', function(e){
+    const t = e.target;
+    const field = t.dataset.rfield;
+    const idx = Number(t.dataset.ridx);
+    const s = getS();
+    const r = s.reaches[idx];
+    if (!r || !field) return;
+    if (field === 'surfPreset'){
+      const cv = parseFloat(t.value);
+      if (Number.isFinite(cv)){
+        r.c = cv;
+        const cInp = reachWrap.querySelector('input[data-rfield="c"][data-ridx="' + idx + '"]');
+        if (cInp) cInp.value = cv;
+        kit.saveState();
+        recalculate();
+      }
+    } else if (field === 'D'){
+      r.D = parseFloat(t.value) || 0.40;
+      kit.saveState();
+      recalculate();
+    }
+  });
+
+  reachWrap.addEventListener('click', function(e){
+    const btn = e.target.closest('button[data-act]');
+    if (!btn) return;
+    const act = btn.dataset.act;
+    const idx = Number(btn.dataset.ridx);
+    const s = getS();
+    if (act === 'inspect'){
+      selectActiveReach(idx, false);
+    } else if (act === 'remove'){
+      if (s.reaches.length <= 1) return;
+      s.reaches.splice(idx, 1);
+      if (s.activeIdx >= s.reaches.length) s.activeIdx = s.reaches.length - 1;
+      kit.saveState();
+      renderReachInputCards();
+      recalculate();
+    } else if (act === 'shape'){
+      const nextShape = btn.dataset.shape === 'gutter' ? 'gutter' : 'pipe';
+      const r = s.reaches[idx];
+      if (!r || r.shape === nextShape) return;
+      r.shape = nextShape;
+      r.n = nextShape === 'gutter' ? s.nGutter : s.nPipe;
+      s.activeIdx = idx;
+      kit.saveState();
+      renderReachInputCards();
+      recalculate();
+    }
+  });
+
+  document.getElementById('btnAddReach').addEventListener('click', function(){
+    const s = getS();
+    if (s.reaches.length >= 12) return;
+    const last = s.reaches[s.reaches.length - 1];
+    const nextNo = s.reaches.length + 1;
+    s.reaches.push({
+      name: 'MH-' + nextNo + ' → MH-' + (nextNo + 1),
+      area: 500,
+      c: last ? last.c : 0.85,
+      L: 25.0,
+      S: last ? last.S : 0.0025,
+      shape: last ? last.shape : 'pipe',
+      D: last ? last.D : 0.50,
+      B: last ? last.B : 0.40,
+      Hch: last ? last.Hch : 0.50,
+      n: (last && last.shape === 'gutter') ? s.nGutter : s.nPipe
+    });
+    s.activeIdx = s.reaches.length - 1;
+    kit.saveState();
+    renderReachInputCards();
+    recalculate();
+  });
+
+  document.getElementById('btnResetAll').addEventListener('click', function(){
+    kit.resetAll();
+  });
+}
+
+syncTopInputsFromState();
+renderReachInputCards();
+bindTopControls();
+recalculate();
+
+})();
+</script>
+</body>
+</html>

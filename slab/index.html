@@ -1,0 +1,1170 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>รายการคำนวณพื้น คสล. และตารางเทียบเหล็กตะแกรง Wiremesh ตาม ACI 318-25</title>
+<meta name="description" content="รายการคำนวณออกแบบพื้นคอนกรีตเสริมเหล็กทางเดียวและสองทาง (One-Way & Two-Way RC Slab) พร้อมตารางเทียบเหล็กตะแกรงสำเร็จรูป Wiremesh ตามมาตรฐาน ACI 318-25 และ มอก. 737/747">
+<link rel="stylesheet" href="../shared/calc-kit.css">
+<style>
+.svg-wrap svg{width:100%;height:auto;display:block;margin:0 auto}
+.wm-tbl-wrap{overflow-x:auto;margin-top:8px}
+table.wmtbl{width:100%;border-collapse:collapse;font-size:0.84rem;font-variant-numeric:tabular-nums}
+table.wmtbl th,table.wmtbl td{padding:7px 8px;border-bottom:1px solid var(--line-soft);text-align:right}
+table.wmtbl th:first-child,table.wmtbl td:first-child{text-align:left}
+table.wmtbl thead th{font-size:0.76rem;color:var(--mute);background:var(--card-sub);font-weight:700}
+table.wmtbl tr.rec td{background:var(--crit-bg);font-weight:700}
+.a4-sheet table.wmtbl{font-size:9.5px}
+.a4-sheet table.wmtbl th,.a4-sheet table.wmtbl td{padding:3px 5px;border:1px solid #cbd5e1;background:#ffffff}
+.a4-sheet table.wmtbl tr.rec td{font-weight:700}
+</style>
+</head>
+<body>
+
+<header class="app-header noprint" id="appHeader">
+  <div class="hdr-inner">
+    <div class="hdr-top">
+      <a class="hdr-back" href="../" aria-label="กลับไปหน้ารายการคำนวณทั้งหมด">
+        <span class="chev" aria-hidden="true">‹</span><span>กลับ</span>
+      </a>
+      <h1 class="hdr-title">พื้น คสล. &amp; Wiremesh <span class="sub-std">ACI 318-25</span>
+        <button type="button" class="col-chip" id="btnItem" aria-haspopup="dialog" aria-label="ตั้งชื่อแผ่นพื้นและสลับแผ่นพื้นอื่น"><span class="col-chip-ic" aria-hidden="true">🏷</span><span id="itemChipTxt">ตั้งชื่อพื้น</span><span class="col-chip-ar" aria-hidden="true">▾</span></button>
+      </h1>
+      <div class="hdr-actions">
+        <button type="button" class="hdr-btn" id="btnDraw" aria-haspopup="dialog" aria-label="ดูแบบหน้าตัดพื้นและผังพื้น">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/>
+          </svg>
+          <span><span class="lbl-extra">ดู</span>แบบ</span>
+        </button>
+        <button type="button" class="hdr-btn hdr-btn-status ok" id="btnSummary" aria-haspopup="dialog" aria-label="ผลรวมการตรวจสอบทั้งหมด">
+          <span aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/><path d="M8.5 12.5l2.5 2.5 4.8-5.2"/>
+            </svg>
+          </span>
+          <span>ผลรวม</span>
+        </button>
+        <button type="button" class="hdr-btn" id="btnReport" aria-haspopup="dialog" aria-label="รายการคำนวณ A4 ดูตัวอย่างและพิมพ์ PDF">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/>
+          </svg>
+          <span>รายการ<span class="lbl-extra">คำนวณ</span></span>
+        </button>
+      </div>
+    </div>
+
+    <nav class="nav-rail" id="navRail" aria-label="นำทางตามหัวข้อการคำนวณ">
+      <a class="nav-chip active" href="#sec-1" data-sec="sec-1"><span class="nav-chip-pill">1 ข้อมูล</span></a>
+      <a class="nav-chip" href="#sec-2" data-sec="sec-2"><span class="nav-chip-pill">2 ความหนา &amp; น้ำหนัก</span></a>
+      <a class="nav-chip" href="#sec-3" data-sec="sec-3"><span class="nav-chip-pill">3 เหล็กเสริม &amp; เฉือน</span></a>
+      <a class="nav-chip" href="#sec-4" data-sec="sec-4"><span class="nav-chip-pill">4 เทียบ Wiremesh</span></a>
+      <a class="nav-chip" href="#sec-5" data-sec="sec-5"><span class="nav-chip-pill">5 สรุปผล</span></a>
+      <a class="nav-chip" href="#sec-6" data-sec="sec-6"><span class="nav-chip-pill">6 ข้อมูลรายงาน</span></a>
+    </nav>
+  </div>
+</header>
+
+<div class="page-shell">
+  <main class="main-layout">
+    <!-- คอลัมน์ซ้าย: ข้อมูลนำเข้า -->
+    <section class="app-sec input-col noprint" id="sec-1" aria-labelledby="h-sec-1">
+      <div class="warn-callout" role="note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+        <div><b>ข้อควรระวัง:</b> คำนวณแถบพื้นกว้าง 1.00 ม. ตาม ACI 318-25 และเทียบกำลัง Wiremesh ตาม มอก. 737/747 ต้องให้วิศวกรผู้ได้รับใบอนุญาตตรวจสอบก่อนใช้งานจริง</div>
+      </div>
+
+      <div class="sec-hdr">
+        <div>
+          <h2 id="h-sec-1">1. ข้อมูลแผ่นพื้นและวัสดุ</h2>
+          <p class="sec-sub">รองรับพื้นทางเดียว พื้นสองทาง และเทียบเหล็กตะแกรง Wiremesh</p>
+        </div>
+        <div class="unit-pill-bar" role="group" aria-label="ระบบหน่วย">
+          <button type="button" class="unit-pill-btn" id="unitBtnTH" aria-pressed="true">ไทย (ksc, กก.)</button>
+          <button type="button" class="unit-pill-btn" id="unitBtnSI" aria-pressed="false">SI (MPa, kN)</button>
+        </div>
+      </div>
+
+      <!-- 1.1 ระบบพื้นและมิติ -->
+      <div class="grp-block">
+        <div class="grp-head">
+          <h3 class="grp-title">1.1 ประเภทแผ่นพื้นและมิติ</h3>
+          <span class="use-tag">แถบกว้าง 1.00 ม.</span>
+        </div>
+        <div class="ios-card field-list">
+          <div class="seg-row">
+            <div class="seg-head">
+              <span class="field-lbl">พฤติกรรมการถ่ายแรงของพื้น</span>
+              <button type="button" class="info-btn" data-help="slabMode" aria-label="คำอธิบายประเภทพื้น"></button>
+            </div>
+            <div class="seg-ctrl" role="group" aria-label="ประเภทพื้น">
+              <button type="button" class="seg-btn" data-seg="slabMode" data-val="twoway" aria-pressed="true">พื้นสองทาง (บนคาน 4 ด้าน)</button>
+              <button type="button" class="seg-btn" data-seg="slabMode" data-val="oneway" aria-pressed="false">พื้นทางเดียว / กันสาด</button>
+            </div>
+          </div>
+          <div class="field-row">
+            <label class="field-lbl" for="in_Lx">ช่วงด้านสั้น Lx</label>
+            <input class="field-input" id="in_Lx" type="number" inputmode="decimal" step="any" min="0.4">
+            <span class="field-unit">ม.</span>
+            <button type="button" class="info-btn" data-help="Lx" aria-label="คำอธิบายช่วงสั้น Lx"></button>
+          </div>
+          <div class="field-row" id="row_Ly">
+            <label class="field-lbl" for="in_Ly">ช่วงด้านยาว Ly</label>
+            <input class="field-input" id="in_Ly" type="number" inputmode="decimal" step="any" min="0.4">
+            <span class="field-unit">ม.</span>
+            <button type="button" class="info-btn" data-help="Ly" aria-label="คำอธิบายช่วงยาว Ly"></button>
+          </div>
+          <div class="field-row is-select" id="row_case2">
+            <label class="field-lbl" for="in_case2">สภาพความต่อเนื่องขอบพื้น</label>
+            <select class="field-input" id="in_case2">
+              <option value="1">Case 1: วางอิสระไม่ต่อเนื่องทั้ง 4 ด้าน</option>
+              <option value="2">Case 2: ต่อเนื่องทั้ง 4 ด้าน (แผ่นใน)</option>
+              <option value="3">Case 3: ต่อเนื่องด้านสั้น 2 ด้าน</option>
+              <option value="4">Case 4: ต่อเนื่องด้านสั้น 1 และด้านยาว 1 (แผ่นมุม)</option>
+              <option value="5">Case 5: ต่อเนื่องด้านยาว 2 ด้าน</option>
+              <option value="6">Case 6: ต่อเนื่องด้านยาว 1 ด้าน</option>
+              <option value="7">Case 7: ต่อเนื่องด้านสั้น 1 ด้าน</option>
+              <option value="8">Case 8: ไม่ต่อเนื่องด้านยาว 1 ด้าน (ต่อเนื่อง 3 ด้าน)</option>
+              <option value="9">Case 9: ไม่ต่อเนื่องด้านสั้น 1 ด้าน (ต่อเนื่อง 3 ด้าน)</option>
+            </select>
+            <button type="button" class="info-btn" data-help="case2" aria-label="คำอธิบายสภาพขอบพื้นสองทาง"></button>
+          </div>
+          <div class="field-row is-select" id="row_sup1" style="display:none">
+            <label class="field-lbl" for="in_sup1">สภาพจุดรองรับพื้นทางเดียว</label>
+            <select class="field-input" id="in_sup1">
+              <option value="simple">ช่วงเดี่ยว (Mu = wu·L²/8, h ≥ L/20)</option>
+              <option value="ext">ช่วงริมต่อเนื่อง (Mu = wu·L²/10, h ≥ L/24)</option>
+              <option value="int">ช่วงในต่อเนื่อง (Mu = wu·L²/11, h ≥ L/28)</option>
+              <option value="cantilever">พื้นยื่นกันสาด (Mu = wu·L²/2, h ≥ L/10)</option>
+            </select>
+            <button type="button" class="info-btn" data-help="sup1" aria-label="คำอธิบายจุดรองรับพื้นทางเดียว"></button>
+          </div>
+          <div class="field-row">
+            <label class="field-lbl" for="in_h">ความหนาพื้น h</label>
+            <input class="field-input" id="in_h" type="number" inputmode="decimal" step="any" min="5">
+            <span class="field-unit" data-u="len">ซม.</span>
+            <button type="button" class="info-btn" data-help="h" aria-label="คำอธิบายความหนาพื้น"></button>
+          </div>
+          <div class="field-row">
+            <label class="field-lbl" for="in_cov">ระยะหุ้มคอนกรีตสุทธิ</label>
+            <input class="field-input" id="in_cov" type="number" inputmode="decimal" step="any" min="1">
+            <span class="field-unit" data-u="len">ซม.</span>
+            <button type="button" class="info-btn" data-help="cov" aria-label="คำอธิบายระยะหุ้มพื้น"></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1.2 วัสดุและน้ำหนักบรรทุก -->
+      <div class="grp-block">
+        <div class="grp-head">
+          <h3 class="grp-title">1.2 วัสดุและน้ำหนักบรรทุกบนพื้น</h3>
+          <span class="use-tag">รวมน้ำหนักพื้นอัตโนมัติ</span>
+        </div>
+        <div class="ios-card field-list">
+          <div class="field-row">
+            <label class="field-lbl" for="in_fc">กำลังอัดคอนกรีต f'c</label>
+            <input class="field-input" id="in_fc" type="number" inputmode="decimal" step="any" min="1">
+            <span class="field-unit" data-u="stress">ksc</span>
+            <button type="button" class="info-btn" data-help="fc" aria-label="คำอธิบาย f'c"></button>
+          </div>
+          <div class="field-row">
+            <label class="field-lbl" for="in_fy">กำลังครากเหล็กเส้น fy</label>
+            <input class="field-input" id="in_fy" type="number" inputmode="decimal" step="any" min="1">
+            <span class="field-unit" data-u="stress">ksc</span>
+            <button type="button" class="info-btn" data-help="fy" aria-label="คำอธิบาย fy"></button>
+          </div>
+          <div class="field-row">
+            <label class="field-lbl" for="in_sdl">น้ำหนักบรรทุกคงที่เพิ่มเติม SDL</label>
+            <input class="field-input" id="in_sdl" type="number" inputmode="decimal" step="any" min="0">
+            <span class="field-unit" data-u="areaload">กก./ตร.ม.</span>
+            <button type="button" class="info-btn" data-help="sdl" aria-label="คำอธิบาย SDL"></button>
+          </div>
+          <div class="field-row">
+            <label class="field-lbl" for="in_ll">น้ำหนักบรรทุกจร LL</label>
+            <input class="field-input" id="in_ll" type="number" inputmode="decimal" step="any" min="0">
+            <span class="field-unit" data-u="areaload">กก./ตร.ม.</span>
+            <button type="button" class="info-btn" data-help="ll" aria-label="คำอธิบาย LL"></button>
+          </div>
+          <div class="seg-row">
+            <div class="seg-head">
+              <span class="field-lbl">ตัวคูณน้ำหนักบรรทุกประลัย</span>
+              <button type="button" class="info-btn" data-help="lf" aria-label="คำอธิบายตัวคูณประลัย"></button>
+            </div>
+            <div class="seg-ctrl" role="group" aria-label="ตัวคูณน้ำหนักประลัย">
+              <button type="button" class="seg-btn" data-seg="lf" data-val="ACI" aria-pressed="true">ACI (1.2DL + 1.6LL)</button>
+              <button type="button" class="seg-btn" data-seg="lf" data-val="EIT" aria-pressed="false">วสท. เดิม (1.4DL + 1.7LL)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1.3 เหล็กเส้นและเทียบ Wiremesh -->
+      <div class="grp-block">
+        <div class="grp-head">
+          <h3 class="grp-title">1.3 เหล็กเสริมหลักและตั้งค่า Wiremesh</h3>
+          <span class="use-tag">มอก. 20/24 &amp; มอก. 737</span>
+        </div>
+        <div class="ios-card field-list">
+          <div class="field-row is-select">
+            <label class="field-lbl" for="in_barS">ขนาดเหล็กเสริมด้านสั้น (หลัก)</label>
+            <select class="field-input" id="in_barS">
+              <option value="RB9">RB9 (0.636 ซม.²)</option>
+              <option value="DB10">DB10 (0.785 ซม.²)</option>
+              <option value="DB12">DB12 (1.131 ซม.²)</option>
+              <option value="DB16">DB16 (2.011 ซม.²)</option>
+            </select>
+            <button type="button" class="info-btn" data-help="barS" aria-label="คำอธิบายเหล็กด้านสั้น"></button>
+          </div>
+          <div class="field-row">
+            <label class="field-lbl" for="in_spS">ระยะเรียงเหล็กหลัก @ s</label>
+            <input class="field-input" id="in_spS" type="number" inputmode="decimal" step="any" min="5">
+            <span class="field-unit" data-u="len">ซม.</span>
+            <button type="button" class="info-btn" data-help="spS" aria-label="คำอธิบายระยะเรียงเหล็กหลัก"></button>
+          </div>
+          <div class="field-row is-select">
+            <label class="field-lbl" for="in_barL">ขนาดเหล็กด้านยาว / กันร้าว</label>
+            <select class="field-input" id="in_barL">
+              <option value="RB6">RB6 (0.283 ซม.²)</option>
+              <option value="RB9">RB9 (0.636 ซม.²)</option>
+              <option value="DB10">DB10 (0.785 ซม.²)</option>
+              <option value="DB12">DB12 (1.131 ซม.²)</option>
+            </select>
+            <button type="button" class="info-btn" data-help="barL" aria-label="คำอธิบายเหล็กด้านยาว"></button>
+          </div>
+          <div class="field-row">
+            <label class="field-lbl" for="in_spL">ระยะเรียงเหล็กด้านยาว @ s</label>
+            <input class="field-input" id="in_spL" type="number" inputmode="decimal" step="any" min="5">
+            <span class="field-unit" data-u="len">ซม.</span>
+            <button type="button" class="info-btn" data-help="spL" aria-label="คำอธิบายระยะเรียงด้านยาว"></button>
+          </div>
+          <div class="field-row">
+            <label class="field-lbl" for="in_fyWm">กำลังคราก Wiremesh fy,wm</label>
+            <input class="field-input" id="in_fyWm" type="number" inputmode="decimal" step="any" min="1">
+            <span class="field-unit" data-u="stress">ksc</span>
+            <button type="button" class="info-btn" data-help="fyWm" aria-label="คำอธิบาย fy Wiremesh"></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="reset-wrap">
+        <button type="button" class="btn-ios tinted" id="btnReset">รีเซ็ตเป็นค่าเริ่มต้น</button>
+      </div>
+    </section>
+
+    <!-- คอลัมน์ขวา: รูปหน้าตัดสด + ผลการคำนวณ -->
+    <div class="results-col">
+      <div class="live-draw-card noprint">
+        <div class="live-draw-hdr">
+          <h3>แบบหน้าตัดแผ่นพื้น 1.00 ม. และผังการถ่ายแรง</h3>
+          <span class="badge info" id="liveSlabLabel">หนา 12 ซม.</span>
+        </div>
+        <div class="draw-grid">
+          <div class="draw-box svg-wrap" id="svgPlanBox"></div>
+          <div class="draw-box svg-wrap" id="svgSectionBox"></div>
+        </div>
+      </div>
+
+      <!-- 2. ความหนาขั้นต่ำและน้ำหนักบรรทุกประลัย -->
+      <section class="app-sec" id="sec-2" aria-labelledby="h-sec-2">
+        <div class="sec-hdr">
+          <div>
+            <h2 id="h-sec-2">2. ความหนาขั้นต่ำ น้ำหนักบรรทุก และโมเมนต์ประลัย</h2>
+            <p class="sec-sub">ACI 318-25 ตาราง 7.3.1.1 / 8.3.1.2 และสัมประสิทธิ์โมเมนต์แผ่นพื้น</p>
+          </div>
+          <div id="badgeSec2"></div>
+        </div>
+        <div class="ios-card" id="chkSec2"></div>
+      </section>
+
+      <!-- 3. เหล็กเสริมรับโมเมนต์ กันร้าว และแรงเฉือน -->
+      <section class="app-sec" id="sec-3" aria-labelledby="h-sec-3">
+        <div class="sec-hdr">
+          <div>
+            <h2 id="h-sec-3">3. ตรวจสอบเหล็กเสริมรับโมเมนต์ เหล็กกันร้าว และแรงเฉือน</h2>
+            <p class="sec-sub">ACI 318-25 ข้อ 7.6.1.1 / 24.4.3.2 (ใช้ ρ_min ของแผ่นพื้นเทียบหน้าตัดรวม b·h)</p>
+          </div>
+          <div id="badgeSec3"></div>
+        </div>
+        <div class="ios-card" id="chkSec3"></div>
+      </section>
+
+      <!-- 4. ตารางเทียบเหล็กตะแกรงสำเร็จรูป Wiremesh -->
+      <section class="app-sec" id="sec-4" aria-labelledby="h-sec-4">
+        <div class="sec-hdr">
+          <div>
+            <h2 id="h-sec-4">4. ตารางเทียบเหล็กตะแกรงสำเร็จรูป Wiremesh (มอก. 737 / 747)</h2>
+            <p class="sec-sub">เทียบทั้งกำลังรับแรงดึงเท่ากับเหล็กเส้น (As·fy = As,wm·fy,wm), โมเมนต์ประลัย Mu และเกณฑ์เหล็กกันร้าวขั้นต่ำ</p>
+          </div>
+          <div id="badgeSec4"></div>
+        </div>
+        <div class="ios-card ios-pad" id="wiremeshCard"></div>
+      </section>
+
+      <!-- 5. สรุปผลการตรวจสอบ -->
+      <section class="app-sec" id="sec-5" aria-labelledby="h-sec-5">
+        <div class="sec-hdr">
+          <div>
+            <h2 id="h-sec-5">5. สรุปผลการตรวจสอบแผ่นพื้น</h2>
+            <p class="sec-sub">สรุปอัตราส่วนกำลังและเบอร์ Wiremesh ขั้นต่ำที่ใช้แทนได้</p>
+          </div>
+        </div>
+        <div id="verdictBox"></div>
+        <div class="ios-card ios-pad" id="summaryCard"></div>
+      </section>
+
+      <!-- 6. ข้อมูลรายงาน -->
+      <section class="app-sec noprint" id="sec-6" aria-labelledby="h-sec-6">
+        <div class="sec-hdr">
+          <div>
+            <h2 id="h-sec-6">6. ข้อมูลหัวกระดาษรายงาน A4</h2>
+            <p class="sec-sub">กรอกชื่อโครงการและผู้คำนวณเพื่อพิมพ์ลงในรายงาน PDF (ไม่บังคับ)</p>
+          </div>
+        </div>
+        <div class="ios-card field-list">
+          <div class="field-row no-unit">
+            <label class="field-lbl" for="pj_proj">ชื่อโครงการ</label>
+            <input class="field-input txt" id="pj_proj" type="text" placeholder="ระบุชื่อโครงการ">
+            <button type="button" class="info-btn" data-help="proj" aria-label="คำอธิบายชื่อโครงการ"></button>
+          </div>
+          <div class="field-row no-unit">
+            <label class="field-lbl" for="pj_by">วิศวกรผู้คำนวณ</label>
+            <input class="field-input txt" id="pj_by" type="text" placeholder="ชื่อ-สกุล ผู้คำนวณ">
+            <button type="button" class="info-btn" data-help="by" aria-label="คำอธิบายผู้คำนวณ"></button>
+          </div>
+          <div class="field-row no-unit">
+            <label class="field-lbl" for="pj_lic">เลขทะเบียนใบอนุญาต</label>
+            <input class="field-input txt" id="pj_lic" type="text" placeholder="เช่น ภย.XXXXX / วย.XXXX">
+            <button type="button" class="info-btn" data-help="lic" aria-label="คำอธิบายเลขใบอนุญาต"></button>
+          </div>
+          <div class="field-row no-unit">
+            <label class="field-lbl" for="pj_date">วันที่คำนวณ</label>
+            <input class="field-input txt" id="pj_date" type="date">
+            <button type="button" class="info-btn" data-help="date" aria-label="คำอธิบายวันที่"></button>
+          </div>
+        </div>
+        <div style="margin-top:12px">
+          <button type="button" class="btn-ios primary" id="btnOpenReportBottom">📄 เปิดตัวอย่างรายงาน A4 และพิมพ์ PDF</button>
+        </div>
+      </section>
+
+      <div id="ckFooterContainer"></div>
+    </div>
+  </main>
+</div>
+
+<!-- Bottom Sheet -->
+<div class="sheet-backdrop noprint" id="sheetBackdrop" aria-hidden="true">
+  <div class="sheet-panel" id="sheetPanel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-handle-zone" aria-hidden="true"><div class="sheet-handle"></div></div>
+    <div class="sheet-hdr">
+      <h3 class="sheet-title" id="sheetTitle">รายละเอียด</h3>
+      <button type="button" class="sheet-close" id="sheetCloseBtn">ปิด</button>
+    </div>
+    <div class="sheet-body" id="sheetBody"></div>
+  </div>
+</div>
+
+<!-- A4 Report Preview Overlay -->
+<div class="report-overlay noprint" id="reportOverlay" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="reportTitle">
+  <div class="report-topbar">
+    <h3 class="report-title" id="reportTitle">รายการคำนวณพื้น คสล. &amp; Wiremesh (A4)</h3>
+    <div class="report-actions">
+      <button type="button" class="report-print-btn" id="btnReportPrint">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        <span>พิมพ์ PDF (ฟรี มีลายน้ำ)</span>
+      </button>
+      <button type="button" class="sheet-close" id="btnReportClose">ปิด</button>
+    </div>
+  </div>
+  <div class="report-viewport" id="reportViewport">
+    <div class="a4-scale-outer" id="a4ScaleOuter">
+      <div class="a4-sheet" id="a4Sheet"></div>
+    </div>
+  </div>
+</div>
+
+<script src="../shared/config.js"></script>
+<script src="../shared/calc-kit.js"></script>
+<script>
+(function(){
+'use strict';
+
+const CK = window.CalcKit;
+
+const REBAR_DB = {
+  RB6:  { d_mm: 6,  area_mm2: Math.PI * 36 / 4 },
+  RB9:  { d_mm: 9,  area_mm2: Math.PI * 81 / 4 },
+  DB10: { d_mm: 10, area_mm2: Math.PI * 100 / 4 },
+  DB12: { d_mm: 12, area_mm2: Math.PI * 144 / 4 },
+  DB16: { d_mm: 16, area_mm2: Math.PI * 256 / 4 }
+};
+
+/* ตารางตะแกรงเหล็กกล้าเชื่อมติดเสริมคอนกรีตมาตรฐานไทย (มอก. 737 / มอก. 747) */
+const WIREMESH_CATALOG = [
+  { id: 'WF 4.0@200', d_mm: 4.0, sp_mm: 200 },
+  { id: 'WF 4.0@150', d_mm: 4.0, sp_mm: 150 },
+  { id: 'WF 4.0@100', d_mm: 4.0, sp_mm: 100 },
+  { id: 'WF 6.0@200', d_mm: 6.0, sp_mm: 200 },
+  { id: 'WF 6.0@150', d_mm: 6.0, sp_mm: 150 },
+  { id: 'WF 6.0@100', d_mm: 6.0, sp_mm: 100 },
+  { id: 'WF 7.0@200', d_mm: 7.0, sp_mm: 200 },
+  { id: 'WF 7.0@150', d_mm: 7.0, sp_mm: 150 },
+  { id: 'WF 8.0@200', d_mm: 8.0, sp_mm: 200 },
+  { id: 'WF 8.0@150', d_mm: 8.0, sp_mm: 150 },
+  { id: 'WF 9.0@200', d_mm: 9.0, sp_mm: 200 },
+  { id: 'WF 9.0@150', d_mm: 9.0, sp_mm: 150 },
+  { id: 'WF 9.0@100', d_mm: 9.0, sp_mm: 100 }
+].map(function(w){
+  const a1_mm2 = Math.PI * w.d_mm * w.d_mm / 4;
+  const as_mm2_m = a1_mm2 * (1000 / w.sp_mm);
+  const as_cm2_m = as_mm2_m / 100;
+  // Weight of square mesh (both directions) in kg/m²: 2 * (as_mm2_m / 1e6) * 7850
+  const wt_kg_m2 = 2 * as_mm2_m * 0.00785;
+  return Object.assign({}, w, { as_mm2_m: as_mm2_m, as_cm2_m: as_cm2_m, wt_kg_m2: wt_kg_m2 });
+});
+
+/* สัมประสิทธิ์โมเมนต์พื้นสองทาง ACI Method 3 / วสท. สำหรับ m = Lx/Ly ในช่วง [0.50, 1.00]
+   แต่ละ Case 1..9 เก็บค่าที่ m = [1.0, 0.9, 0.8, 0.7, 0.6, 0.5] สำหรับ:
+   ca_neg, cb_neg, ca_dl, cb_dl, ca_ll, cb_ll
+   และสัญลักษณ์ขอบต่อเนื่อง [top(Lx), bottom(Lx), left(Ly), right(Ly)] */
+const M3_M = [1.0, 0.9, 0.8, 0.7, 0.6, 0.5];
+const METHOD3_CASES = {
+  '1': {
+    name: 'Case 1: วางอิสระทั้ง 4 ด้าน', edges: [0,0,0,0],
+    ca_neg: [0,0,0,0,0,0], cb_neg: [0,0,0,0,0,0],
+    ca_dl: [0.036,0.044,0.052,0.060,0.068,0.077], cb_dl: [0.036,0.029,0.022,0.017,0.012,0.008],
+    ca_ll: [0.036,0.044,0.052,0.060,0.068,0.077], cb_ll: [0.036,0.029,0.022,0.017,0.012,0.008]
+  },
+  '2': {
+    name: 'Case 2: ต่อเนื่องทั้ง 4 ด้าน (แผ่นใน)', edges: [1,1,1,1],
+    ca_neg: [0.045,0.050,0.056,0.061,0.068,0.074], cb_neg: [0.045,0.040,0.034,0.028,0.022,0.017],
+    ca_dl: [0.018,0.022,0.026,0.030,0.035,0.040], cb_dl: [0.018,0.014,0.011,0.009,0.006,0.005],
+    ca_ll: [0.027,0.032,0.038,0.045,0.052,0.059], cb_ll: [0.027,0.022,0.017,0.013,0.010,0.007]
+  },
+  '3': {
+    name: 'Case 3: ต่อเนื่องด้านสั้น 2 ด้าน', edges: [1,1,0,0],
+    ca_neg: [0,0,0,0,0,0], cb_neg: [0.076,0.068,0.061,0.053,0.045,0.038],
+    ca_dl: [0.020,0.025,0.032,0.041,0.052,0.064], cb_dl: [0.027,0.024,0.020,0.016,0.011,0.007],
+    ca_ll: [0.028,0.035,0.043,0.052,0.061,0.071], cb_ll: [0.032,0.027,0.021,0.016,0.012,0.008]
+  },
+  '4': {
+    name: 'Case 4: ต่อเนื่องด้านสั้น 1 ด้าน และด้านยาว 1 ด้าน (แผ่นมุม)', edges: [1,0,1,0],
+    ca_neg: [0.050,0.057,0.064,0.071,0.078,0.084], cb_neg: [0.050,0.043,0.037,0.030,0.023,0.017],
+    ca_dl: [0.027,0.032,0.038,0.045,0.052,0.059], cb_dl: [0.027,0.021,0.017,0.012,0.009,0.006],
+    ca_ll: [0.032,0.039,0.046,0.053,0.061,0.068], cb_ll: [0.032,0.025,0.019,0.014,0.010,0.007]
+  },
+  '5': {
+    name: 'Case 5: ต่อเนื่องด้านยาว 2 ด้าน', edges: [0,0,1,1],
+    ca_neg: [0.076,0.080,0.083,0.086,0.089,0.092], cb_neg: [0,0,0,0,0,0],
+    ca_dl: [0.027,0.031,0.035,0.038,0.040,0.042], cb_dl: [0.020,0.015,0.011,0.008,0.005,0.004],
+    ca_ll: [0.032,0.038,0.044,0.050,0.056,0.061], cb_ll: [0.028,0.022,0.017,0.012,0.009,0.006]
+  },
+  '6': {
+    name: 'Case 6: ต่อเนื่องด้านยาว 1 ด้าน', edges: [0,0,1,0],
+    ca_neg: [0.057,0.064,0.071,0.078,0.084,0.089], cb_neg: [0,0,0,0,0,0],
+    ca_dl: [0.031,0.038,0.044,0.050,0.056,0.061], cb_dl: [0.028,0.022,0.017,0.013,0.009,0.006],
+    ca_ll: [0.034,0.041,0.048,0.055,0.062,0.069], cb_ll: [0.032,0.025,0.019,0.015,0.010,0.007]
+  },
+  '7': {
+    name: 'Case 7: ต่อเนื่องด้านสั้น 1 ด้าน', edges: [1,0,0,0],
+    ca_neg: [0,0,0,0,0,0], cb_neg: [0.057,0.050,0.043,0.037,0.030,0.023],
+    ca_dl: [0.028,0.035,0.043,0.051,0.060,0.070], cb_dl: [0.031,0.026,0.021,0.016,0.011,0.007],
+    ca_ll: [0.032,0.040,0.048,0.056,0.064,0.073], cb_ll: [0.034,0.028,0.022,0.017,0.012,0.008]
+  },
+  '8': {
+    name: 'Case 8: ต่อเนื่อง 3 ด้าน (ไม่ต่อเนื่องด้านยาว 1 ด้าน)', edges: [1,1,1,0],
+    ca_neg: [0.041,0.048,0.055,0.062,0.069,0.076], cb_neg: [0.053,0.047,0.040,0.033,0.027,0.020],
+    ca_dl: [0.021,0.026,0.031,0.037,0.044,0.051], cb_dl: [0.023,0.019,0.015,0.011,0.008,0.006],
+    ca_ll: [0.028,0.035,0.042,0.049,0.056,0.064], cb_ll: [0.030,0.024,0.019,0.014,0.010,0.007]
+  },
+  '9': {
+    name: 'Case 9: ต่อเนื่อง 3 ด้าน (ไม่ต่อเนื่องด้านสั้น 1 ด้าน)', edges: [1,0,1,1],
+    ca_neg: [0.053,0.059,0.065,0.071,0.077,0.083], cb_neg: [0.041,0.035,0.029,0.023,0.018,0.013],
+    ca_dl: [0.023,0.027,0.031,0.035,0.038,0.041], cb_dl: [0.021,0.016,0.012,0.009,0.006,0.004],
+    ca_ll: [0.030,0.036,0.042,0.048,0.054,0.060], cb_ll: [0.028,0.022,0.017,0.013,0.009,0.006]
+  }
+};
+
+function interpM3(arr, m){
+  if (m >= 1.0) return arr[0];
+  if (m <= 0.5) return arr[5];
+  for (let i = 0; i < 5; i++){
+    const mHi = M3_M[i], mLo = M3_M[i + 1];
+    if (m <= mHi && m >= mLo){
+      const t = (mHi - m) / (mHi - mLo);
+      return arr[i] + t * (arr[i + 1] - arr[i]);
+    }
+  }
+  return arr[5];
+}
+
+function defaultState(){
+  return {
+    unit: 'TH',          // 'TH' | 'SI'
+    slabMode: 'twoway',  // 'twoway' | 'oneway'
+    Lx: 4.0,             // ม.
+    Ly: 5.0,             // ม.
+    case2: '2',          // Case 1..9
+    sup1: 'ext',         // simple | ext | int | cantilever
+    h: 12,               // ซม. (120 มม. ใน SI)
+    cov: 2.0,            // ซม. (20 มม. ใน SI)
+    fc: 240,             // ksc
+    fy: 4000,            // ksc
+    sdl: 120,            // กก./ตร.ม.
+    ll: 200,             // กก./ตร.ม.
+    lf: 'ACI',           // 'ACI' (1.2D+1.6L) | 'EIT' (1.4D+1.7L)
+    barS: 'DB10',
+    spS: 20,             // ซม.
+    barL: 'DB10',
+    spL: 25,             // ซม.
+    fyWm: 5500           // ksc (Cold-drawn wiremesh มอก. 737/747)
+  };
+}
+
+function convertStateUnits(st, targetUnit){
+  if (st.unit === targetUnit) return st;
+  const KSC_PER_MPA = 10.19716213;
+  const KG_PER_KN   = 101.9716213;
+  const next = Object.assign({}, st, { unit: targetUnit });
+  const r2 = function(v, dec){ return Number(Number(v).toFixed(dec)); };
+  if (targetUnit === 'SI'){
+    next.fc   = r2(st.fc / KSC_PER_MPA, 1);
+    next.fy   = r2(st.fy / KSC_PER_MPA, 0);
+    next.fyWm = r2(st.fyWm / KSC_PER_MPA, 0);
+    next.h    = r2(st.h * 10, 0);
+    next.cov  = r2(st.cov * 10, 0);
+    next.spS  = r2(st.spS * 10, 0);
+    next.spL  = r2(st.spL * 10, 0);
+    next.sdl  = r2(st.sdl / KG_PER_KN, 2);
+    next.ll   = r2(st.ll / KG_PER_KN, 2);
+  } else {
+    next.fc   = r2(st.fc * KSC_PER_MPA, 0);
+    next.fy   = r2(st.fy * KSC_PER_MPA, 0);
+    next.fyWm = r2(st.fyWm * KSC_PER_MPA, 0);
+    next.h    = r2(st.h / 10, 1);
+    next.cov  = r2(st.cov / 10, 2);
+    next.spS  = r2(st.spS / 10, 1);
+    next.spL  = r2(st.spL / 10, 1);
+    next.sdl  = r2(st.sdl * KG_PER_KN, 0);
+    next.ll   = r2(st.ll * KG_PER_KN, 0);
+  }
+  return next;
+}
+
+/* Shrinkage & Temperature minimum ratio per ACI 318-25 Table 7.6.1.1 / §24.4.3.2 */
+function calcSlabRhoMin(fyVal, isSI){
+  const fyMpa = isSI ? fyVal : (fyVal / 10.19716213);
+  if (fyMpa < 385) return 0.0020;                // SR24 / SD30
+  if (fyMpa <= 425) return 0.0018;               // SD40 (4000-4200 ksc)
+  return Math.max((0.0018 * 420) / fyMpa, 0.0014); // SD50 / Wiremesh 5000-5500 ksc
+}
+
+function stripPhiMn(As_unit, fyVal, fcVal, bStrip, dEff, isSI){
+  // Returns φMn in ton-m/m (TH) or kN-m/m (SI)
+  if (As_unit <= 0 || dEff <= 0) return { a: 0, phiMn: 0 };
+  const a = (As_unit * fyVal) / (0.85 * fcVal * bStrip);
+  if (a >= dEff * 1.3) return { a: a, phiMn: 0 };
+  const force = (As_unit * fyVal) / 1000; // ton (TH) or kN (SI)
+  const arm_m = isSI ? ((dEff - a / 2) / 1000) : ((dEff - a / 2) / 100);
+  return { a: a, phiMn: 0.90 * force * arm_m };
+}
+
+function compute(raw){
+  const isSI = raw.unit === 'SI';
+  const u = isSI
+    ? { stress: 'MPa', len: 'มม.', area: 'มม.²/ม.', areaload: 'kN/m²', force: 'kN/ม.', mom: 'kN-m/ม.' }
+    : { stress: 'ksc', len: 'ซม.', area: 'ซม.²/ม.', areaload: 'กก./ตร.ม.', force: 'ตัน/ม.', mom: 'ตัน-ม./ม.' };
+
+  const Lx = Math.max(0.3, Number(raw.Lx) || 1);
+  const Ly = Math.max(Lx, Number(raw.Ly) || Lx);
+  const isTwoWay = raw.slabMode === 'twoway' && (Ly / Lx <= 2.0);
+  const autoForcedOneWay = raw.slabMode === 'twoway' && (Ly / Lx > 2.0);
+
+  const h   = Math.max(1, Number(raw.h) || 10);
+  const cov = Math.max(0.5, Number(raw.cov) || 2);
+  const fc  = Math.max(1, Number(raw.fc) || 240);
+  const fy  = Math.max(1, Number(raw.fy) || 4000);
+  const fyWmRaw = Math.max(1, Number(raw.fyWm) || (isSI ? 540 : 5500));
+  const fyWm = Math.min(fyWmRaw, isSI ? 550 : 5600); // ACI 318-25 Table 20.2.2.4(a) flexure limit
+
+  const sdl = Math.max(0, Number(raw.sdl) || 0);
+  const ll  = Math.max(0, Number(raw.ll) || 0);
+  const lfDL = raw.lf === 'EIT' ? 1.4 : 1.2;
+  const lfLL = raw.lf === 'EIT' ? 1.7 : 1.6;
+
+  // 1-meter strip width in active length unit
+  const bStrip = isSI ? 1000 : 100;
+  const h_m = isSI ? (h / 1000) : (h / 100);
+
+  // Self-weight: 2400 kg/m³ (TH) or 23.54 kN/m³ (SI -> standard 24 kN/m³ in SI textbook practice; use 2400*9.80665/1000 = 23.536 or 24.0; let's use exact 23.54 in SI so TH<->SI match 100%, or 24.0? Let's use 2400 kg/m³ -> 23.54 kN/m³ so unit toggle ratios match to <0.05%!)
+  const sw = isSI ? (23.536 * h_m) : (2400 * h_m);
+  const dlTotal = sw + sdl;
+  const wud = lfDL * dlTotal;
+  const wul = lfLL * ll;
+  const wu  = wud + wul; // kg/m² (TH) or kN/m² (SI)
+
+  // Convert areaload wu to force/m in ton/m (TH: /1000) or kN/m (SI: *1)
+  const wu_line = isSI ? wu : (wu / 1000);
+  const wud_line = isSI ? wud : (wud / 1000);
+  const wul_line = isSI ? wul : (wul / 1000);
+
+  // 2.1 Minimum Slab Thickness h_min
+  let hMin = 0, hMinFormula = '', hMinRef = '';
+  if (!isTwoWay){
+    const divMap = { simple: 20, ext: 24, int: 28, cantilever: 10 };
+    const div = divMap[raw.sup1] || 24;
+    const fyMod = isSI ? (0.4 + fy / 700) : (0.4 + fy / 7000);
+    const L_len = isSI ? (Lx * 1000) : (Lx * 100);
+    hMin = (L_len / div) * fyMod;
+    hMinFormula = isSI ? 'h_min = (Lx / ' + div + ') · (0.4 + fy / 700)' : 'h_min = (Lx / ' + div + ') · (0.4 + fy / 7000)';
+    hMinRef = 'ACI 318-25 Table 7.3.1.1';
+  } else {
+    // Two-way slab supported on stiff beams (αfm ≥ 2.0): ACI 318-25 Table 8.3.1.2
+    const betaRatio = Ly / Lx;
+    const Ln_len = isSI ? (Ly * 1000) : (Ly * 100);
+    const fyTerm = isSI ? (0.8 + fy / 1400) : (0.8 + fy / 14000);
+    const absMin = isSI ? 90 : 9.0;
+    hMin = Math.max((Ln_len * fyTerm) / (36 + 9 * betaRatio), absMin);
+    hMinFormula = isSI
+      ? 'h_min = max( Ly·(0.8 + fy/1400) / (36 + 9·(Ly/Lx)), 90 มม. )'
+      : 'h_min = max( Ly·(0.8 + fy/14000) / (36 + 9·(Ly/Lx)), 9.0 ซม. )';
+    hMinRef = 'ACI 318-25 Table 8.3.1.2';
+  }
+  const okHMin = h >= hMin - 1e-6;
+
+  // 2.2 Moments & Shears
+  let Mu_short_pos = 0, Mu_short_neg = 0, Mu_long_pos = 0, Mu_long_neg = 0;
+  let Mu_short_gov = 0, Mu_long_gov = 0, Vu_gov = 0;
+  let mRatio = Lx / Ly;
+  let cInfo = METHOD3_CASES[raw.case2] || METHOD3_CASES['2'];
+  let coeffSummary = '';
+
+  if (!isTwoWay){
+    const sup = raw.sup1 || 'ext';
+    if (sup === 'simple'){
+      Mu_short_pos = wu_line * Lx * Lx / 8;
+      Vu_gov = wu_line * Lx / 2;
+      coeffSummary = 'Mu+ = wu·Lx²/8, Vu = wu·Lx/2';
+    } else if (sup === 'ext'){
+      Mu_short_pos = wu_line * Lx * Lx / 11;
+      Mu_short_neg = wu_line * Lx * Lx / 10;
+      Vu_gov = 1.15 * wu_line * Lx / 2;
+      coeffSummary = 'Mu− = wu·Lx²/10, Mu+ = wu·Lx²/11, Vu = 1.15·wu·Lx/2';
+    } else if (sup === 'int'){
+      Mu_short_pos = wu_line * Lx * Lx / 16;
+      Mu_short_neg = wu_line * Lx * Lx / 11;
+      Vu_gov = wu_line * Lx / 2;
+      coeffSummary = 'Mu− = wu·Lx²/11, Mu+ = wu·Lx²/16, Vu = wu·Lx/2';
+    } else {
+      Mu_short_neg = wu_line * Lx * Lx / 2;
+      Vu_gov = wu_line * Lx;
+      coeffSummary = 'พื้นยื่น Mu− = wu·Lx²/2, Vu = wu·Lx';
+    }
+    Mu_short_gov = Math.max(Mu_short_pos, Mu_short_neg);
+    Mu_long_gov  = 0; // Secondary direction governed by shrinkage & temperature steel
+  } else {
+    const caNeg = interpM3(cInfo.ca_neg, mRatio);
+    const cbNeg = interpM3(cInfo.cb_neg, mRatio);
+    const caDl  = interpM3(cInfo.ca_dl,  mRatio);
+    const cbDl  = interpM3(cInfo.cb_dl,  mRatio);
+    const caLl  = interpM3(cInfo.ca_ll,  mRatio);
+    const cbLl  = interpM3(cInfo.cb_ll,  mRatio);
+
+    Mu_short_neg = caNeg * wu_line * Lx * Lx;
+    Mu_long_neg  = cbNeg * wu_line * Ly * Ly;
+    Mu_short_pos = (caDl * wud_line + caLl * wul_line) * Lx * Lx;
+    Mu_long_pos  = (cbDl * wud_line + cbLl * wul_line) * Ly * Ly;
+
+    Mu_short_gov = Math.max(Mu_short_pos, Mu_short_neg);
+    Mu_long_gov  = Math.max(Mu_long_pos, Mu_long_neg);
+    // Short-span shear tributary triangle height Lx/2 -> max strip load ~ wu * Lx / 2 (with two-way factor m⁴/(1+m⁴) conservative 0.5*wu*Lx*(1 - 0.5*m²))
+    Vu_gov = 0.5 * wu_line * Lx;
+    coeffSummary = 'm = Lx/Ly = ' + CK.fmt(mRatio, 2) + ' (' + cInfo.name + ') · Ca−=' + CK.fmt(caNeg, 3) + ', Ca+=' + CK.fmt(caLl, 3) + ', Cb−=' + CK.fmt(cbNeg, 3) + ', Cb+=' + CK.fmt(cbLl, 3);
+  }
+
+  // 3. Reinforcement & Shear Checks
+  const bs = REBAR_DB[raw.barS] || REBAR_DB.DB10;
+  const bl = REBAR_DB[raw.barL] || REBAR_DB.DB10;
+  const dbS = isSI ? bs.d_mm : (bs.d_mm / 10);
+  const dbL = isSI ? bl.d_mm : (bl.d_mm / 10);
+  const AbS = isSI ? bs.area_mm2 : (bs.area_mm2 / 100);
+  const AbL = isSI ? bl.area_mm2 : (bl.area_mm2 / 100);
+
+  const spS = Math.max(2, Number(raw.spS) || (isSI ? 200 : 20));
+  const spL = Math.max(2, Number(raw.spL) || (isSI ? 250 : 25));
+
+  const dS = Math.max(dbS, h - cov - dbS / 2);
+  const dL = Math.max(dbL, dS - dbS / 2 - dbL / 2);
+
+  const rhoMin = calcSlabRhoMin(fy, isSI);
+  const AsMinGross = rhoMin * bStrip * h; // Correct ACI 318-25 §7.6.1.1 / §24.4.3.2 on gross b·h!
+
+  const AsProvS = AbS * (bStrip / spS);
+  const AsProvL = AbL * (bStrip / spL);
+
+  const capS = stripPhiMn(AsProvS, fy, fc, bStrip, dS, isSI);
+  const capL = stripPhiMn(AsProvL, fy, fc, bStrip, dL, isSI);
+
+  // Required As for short-span governing moment Mu_short_gov
+  let AsReqFlexS = 0;
+  if (Mu_short_gov > 0){
+    // Exact quadratic: 0.90 * As * fy * (dS - As*fy/(1.7*fc*bStrip)) = Mu_force_len
+    const Mu_F_len = Mu_short_gov * 1000 * (isSI ? 1000 : 100); // N-mm (SI) or kg-cm (TH)
+    const Rn = Mu_F_len / (0.90 * bStrip * dS * dS);
+    const disc = 1 - (2 * Rn) / (0.85 * fc);
+    AsReqFlexS = disc > 0 ? ((0.85 * fc / fy) * (1 - Math.sqrt(disc)) * bStrip * dS) : (999 * AsMinGross);
+  }
+  const AsReqS = Math.max(AsReqFlexS, AsMinGross);
+
+  const spMaxFlex = Math.min(3 * h, isSI ? 450 : 45);
+  const spMaxTemp = Math.min(5 * h, isSI ? 450 : 45);
+  const spLimitL  = isTwoWay ? spMaxFlex : spMaxTemp;
+
+  const okAsS   = AsProvS >= AsMinGross - 1e-6 && capS.phiMn >= Mu_short_gov - 1e-6;
+  const okAsL   = AsProvL >= AsMinGross - 1e-6 && (!isTwoWay || capL.phiMn >= Mu_long_gov - 1e-6);
+  const okSpS   = spS <= spMaxFlex + 1e-6;
+  const okSpL   = spL <= spLimitL + 1e-6;
+
+  // One-way slab shear φVc (ACI 318-25 §22.5.5.1)
+  const phiVc = isSI
+    ? (0.75 * 0.17 * Math.sqrt(fc) * bStrip * dS) / 1000
+    : (0.75 * 0.53 * Math.sqrt(fc) * bStrip * dS) / 1000;
+  const okShear = phiVc >= Vu_gov - 1e-6;
+
+  // 4. Wiremesh Equivalence Evaluation
+  const rhoMinWm = calcSlabRhoMin(fyWm, isSI);
+  const AsMinWm  = rhoMinWm * bStrip * h;
+  const AsEqFromRebarS = AsProvS * (fy / fyWm);
+  const spMaxWm_mm = Math.min(3 * (isSI ? h : h * 10), 450);
+
+  let recommendedWm = null;
+  const wmRows = WIREMESH_CATALOG.map(function(w){
+    const AsWm = isSI ? w.as_mm2_m : w.as_cm2_m;
+    const dWm  = Math.max(1, h - cov - (isSI ? w.d_mm : w.d_mm / 10) / 2);
+    const capW = stripPhiMn(AsWm, fyWm, fc, bStrip, dWm, isSI);
+    const okStrengthMu = capW.phiMn >= Mu_short_gov - 1e-6 && (!isTwoWay || capW.phiMn >= Mu_long_gov - 1e-6);
+    const okMinTemp    = AsWm >= AsMinWm - 1e-6;
+    const okEqRebar    = AsWm >= AsEqFromRebarS - 1e-6;
+    const okSpacing    = w.sp_mm <= spMaxWm_mm + 1e-6;
+    const okDesignMu   = okStrengthMu && okMinTemp && okSpacing;
+    const okReplaceBar = okDesignMu && okEqRebar;
+    if (okReplaceBar && !recommendedWm) recommendedWm = w.id;
+    return {
+      id: w.id,
+      sp_mm: w.sp_mm,
+      AsWm: AsWm,
+      wt: w.wt_kg_m2,
+      phiMn: capW.phiMn,
+      okDesignMu: okDesignMu,
+      okReplaceBar: okReplaceBar
+    };
+  });
+  const firstDesignWm = (wmRows.find(function(x){ return x.okDesignMu; }) || {}).id || 'ต้องใช้เหล็กข้ออ้อย';
+
+  // Checklist Items
+  const F = CK.fmt;
+  const dLen = isSI ? 0 : 1;
+  const dArea = isSI ? 0 : 2;
+
+  const items2 = [
+    CK.makeCheckItem('2.1', 'ความหนาพื้นขั้นต่ำ h_min (ควบคุมการแอ่นตัว)', F(h, dLen) + ' / ≥ ' + F(hMin, isSI ? 0 : 2), u.len,
+      okHMin ? 'pass' : 'warn', okHMin ? '✓ ผ่าน' : '⚠ บางกว่าเกณฑ์แนะนำ',
+      hMinFormula,
+      'h ที่ใช้ = ' + F(h, dLen) + ' ' + u.len + ', h_min = ' + F(hMin, isSI ? 0 : 2) + ' ' + u.len + (autoForcedOneWay ? ' (Ly/Lx > 2 คิดเป็นพื้นทางเดียว)' : ''),
+      hMinRef),
+    CK.makeCheckItem('2.2', 'น้ำหนักบรรทุกประลัยบนพื้น wu', F(wu, isSI ? 2 : 0), u.areaload,
+      'info', 'SW = ' + F(sw, isSI ? 2 : 0),
+      'wu = ' + lfDL + '·(SW + SDL) + ' + lfLL + '·LL',
+      lfDL + '×(' + F(sw, isSI ? 2 : 0) + ' + ' + F(sdl, isSI ? 2 : 0) + ') + ' + lfLL + '×' + F(ll, isSI ? 2 : 0),
+      raw.lf === 'EIT' ? 'มาตรฐาน วสท. (1.4DL+1.7LL)' : 'ACI 318-25 Table 5.3.1'),
+    CK.makeCheckItem('2.3', 'โมเมนต์ดัดประลัยสูงสุดด้านสั้น Mu,x' + (isTwoWay ? ' และด้านยาว Mu,y' : ''),
+      isTwoWay ? ('สั้น ' + F(Mu_short_gov, 3) + ' / ยาว ' + F(Mu_long_gov, 3)) : F(Mu_short_gov, 3), u.mom,
+      'info', isTwoWay ? ('Lx/Ly=' + F(mRatio, 2)) : 'ทางเดียว',
+      coeffSummary,
+      isTwoWay
+        ? ('ด้านสั้น: Mu−=' + F(Mu_short_neg, 3) + ', Mu+=' + F(Mu_short_pos, 3) + ' · ด้านยาว: Mu−=' + F(Mu_long_neg, 3) + ', Mu+=' + F(Mu_long_pos, 3))
+        : ('Mu+ = ' + F(Mu_short_pos, 3) + ', Mu− = ' + F(Mu_short_neg, 3) + ' ' + u.mom),
+      isTwoWay ? 'ACI Method 3 / วสท.' : 'ACI 318-25 Table 6.5.2')
+  ];
+
+  const items3 = [
+    CK.makeCheckItem('3.1', 'เหล็กกันร้าวและอุณหภูมิขั้นต่ำของแผ่นพื้น As,min', F(AsMinGross, dArea) + ' (ρ=' + F(rhoMin * 100, 2) + '%)', u.area,
+      (AsProvS >= AsMinGross - 1e-6 && AsProvL >= AsMinGross - 1e-6) ? 'pass' : 'fail',
+      (AsProvS >= AsMinGross - 1e-6 && AsProvL >= AsMinGross - 1e-6) ? '✓ ผ่านทั้ง 2 ทาง' : '✕ น้อยกว่า As,min',
+      'As,min = ρ_min · b · h (คิดหน้าตัดรวม b·h ของแผ่นพื้น ไม่ใช้สูตรคาน 14/fy)',
+      F(rhoMin, 4) + ' × ' + bStrip + ' × ' + F(h, dLen) + ' = ' + F(AsMinGross, dArea) + ' ' + u.area,
+      'ACI 318-25 Table 7.6.1.1 & §24.4.3.2'),
+    CK.makeCheckItem('3.2', 'กำลังรับโมเมนต์ด้านสั้น (' + raw.barS + ' @ ' + F(spS, dLen) + ' ' + u.len + ')',
+      'φMn = ' + F(capS.phiMn, 3) + ' / Mu ' + F(Mu_short_gov, 3), u.mom,
+      (okAsS && okSpS) ? 'pass' : 'fail',
+      (okAsS && okSpS) ? '✓ ผ่าน' : (!okSpS ? '✕ ระยะห่างเกิน 3h/45ซม.' : '✕ กำลังไม่พอ'),
+      'As = Ab·(1m/s) ; φMn = 0.90·As·fy·(d − a/2) ≥ Mu,x และ s ≤ min(3h, 45 ซม.)',
+      'As = ' + F(AsProvS, dArea) + ' (ต้องการ ≥ ' + F(AsReqS, dArea) + ') ' + u.area + ', d = ' + F(dS, 2) + ', s_max = ' + F(spMaxFlex, dLen) + ' ' + u.len,
+      'ACI 318-25 §7.7.2.3 & §22.2'),
+    CK.makeCheckItem('3.3', isTwoWay ? ('กำลังรับโมเมนต์ด้านยาว (' + raw.barL + ' @ ' + F(spL, dLen) + ' ' + u.len + ')') : ('เหล็กเสริมกันร้าวด้านรอง (' + raw.barL + ' @ ' + F(spL, dLen) + ' ' + u.len + ')'),
+      isTwoWay ? ('φMn = ' + F(capL.phiMn, 3) + ' / Mu ' + F(Mu_long_gov, 3)) : ('As = ' + F(AsProvL, dArea)),
+      isTwoWay ? u.mom : u.area,
+      (okAsL && okSpL) ? 'pass' : 'fail',
+      (okAsL && okSpL) ? '✓ ผ่าน' : (!okSpL ? '✕ ระยะเรียงห่างเกินเกณฑ์' : '✕ เหล็กไม่พอ'),
+      isTwoWay ? 'φMn,y = 0.90·As,y·fy·(dy − ay/2) ≥ Mu,y และ s ≤ min(3h, 45 ซม.)' : 'As,temp ≥ As,min และ s ≤ min(5h, 45 ซม.)',
+      'As,y = ' + F(AsProvL, dArea) + ' ' + u.area + ', s_max = ' + F(spLimitL, dLen) + ' ' + u.len,
+      isTwoWay ? 'ACI 318-25 §8.7.2.2' : 'ACI 318-25 §24.4.3.3'),
+    CK.makeCheckItem('3.4', 'กำลังรับแรงเฉือนของแผ่นพื้น φVc เทียบกับ Vu', F(phiVc, 2) + ' / Vu ' + F(Vu_gov, 2), u.force,
+      okShear ? 'pass' : 'fail', okShear ? '✓ ผ่าน' : '✕ ต้องเพิ่มความหนาพื้น',
+      isSI ? 'φVc = 0.75 · 0.17 · √f\'c · b · d / 1000 ≥ Vu' : 'φVc = 0.75 · 0.53 · √f\'c · b · d / 1000 ≥ Vu',
+      'd = ' + F(dS, 2) + ' ' + u.len + ' → φVc = ' + F(phiVc, 2) + ' ' + u.force,
+      'ACI 318-25 §7.5.3.1 & §22.5.5.1')
+  ];
+
+  const allItems = items2.concat(items3);
+  const sumAll = CK.summarizeCheckItems(allItems);
+
+  return {
+    isSI: isSI, u: u,
+    isTwoWay: isTwoWay, autoForcedOneWay: autoForcedOneWay,
+    Lx: Lx, Ly: Ly, mRatio: mRatio, cInfo: cInfo, sup1: raw.sup1,
+    h: h, cov: cov, fc: fc, fy: fy, fyWm: fyWm,
+    sw: sw, sdl: sdl, ll: ll, wu: wu,
+    hMin: hMin, okHMin: okHMin,
+    Mu_short_pos: Mu_short_pos, Mu_short_neg: Mu_short_neg, Mu_short_gov: Mu_short_gov,
+    Mu_long_pos: Mu_long_pos, Mu_long_neg: Mu_long_neg, Mu_long_gov: Mu_long_gov,
+    Vu_gov: Vu_gov, phiVc: phiVc,
+    barS: raw.barS, spS: spS, barL: raw.barL, spL: spL,
+    dS: dS, dL: dL, AsMinGross: AsMinGross, AsReqS: AsReqS, AsProvS: AsProvS, AsProvL: AsProvL,
+    capS: capS, capL: capL,
+    rhoMinWm: rhoMinWm, AsMinWm: AsMinWm, AsEqFromRebarS: AsEqFromRebarS,
+    wmRows: wmRows, recommendedWm: recommendedWm, firstDesignWm: firstDesignWm,
+    items2: items2, items3: items3, allItems: allItems, sumAll: sumAll
+  };
+}
+
+function buildSlabPlanSVG(r){
+  const W = 310, H = 240;
+  const ratio = r.isTwoWay ? Math.min(1.6, Math.max(1.0, r.Ly / r.Lx)) : 1.55;
+  const pw = Math.round(115 * ratio);
+  const ph = 115;
+  const x0 = Math.round((W - pw) / 2);
+  const y0 = Math.round((H - ph) / 2) - 4;
+  const edges = r.isTwoWay ? r.cInfo.edges : [0,0,1,1]; // [top, bot, left, right]
+
+  let hatch = '';
+  if (edges[0]) hatch += '<line x1="' + x0 + '" y1="' + (y0 - 5) + '" x2="' + (x0 + pw) + '" y2="' + (y0 - 5) + '" stroke="#1d4ed8" stroke-width="3.5"/>';
+  if (edges[1]) hatch += '<line x1="' + x0 + '" y1="' + (y0 + ph + 5) + '" x2="' + (x0 + pw) + '" y2="' + (y0 + ph + 5) + '" stroke="#1d4ed8" stroke-width="3.5"/>';
+  if (edges[2]) hatch += '<line x1="' + (x0 - 5) + '" y1="' + y0 + '" x2="' + (x0 - 5) + '" y2="' + (y0 + ph) + '" stroke="#1d4ed8" stroke-width="3.5"/>';
+  if (edges[3]) hatch += '<line x1="' + (x0 + pw + 5) + '" y1="' + y0 + '" x2="' + (x0 + pw + 5) + '" y2="' + (y0 + ph) + '" stroke="#1d4ed8" stroke-width="3.5"/>';
+
+  return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="ผังแผ่นพื้นและทิศทางการถ่ายแรง">' +
+    '<text x="' + (W / 2) + '" y="18" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">' +
+      (r.isTwoWay ? ('ผังพื้นสองทาง (' + r.cInfo.name.split(':')[0] + ')') : 'ผังพื้นทางเดียว (ถ่ายแรงตามช่วงสั้น Lx)') +
+    '</text>' +
+    '<rect x="' + x0 + '" y="' + y0 + '" width="' + pw + '" height="' + ph + '" fill="#f8fafc" stroke="#1e293b" stroke-width="2"/>' +
+    hatch +
+    // Short-span arrow (vertical)
+    '<line x1="' + (x0 + pw / 2) + '" y1="' + (y0 + 18) + '" x2="' + (x0 + pw / 2) + '" y2="' + (y0 + ph - 18) + '" stroke="#b91c1c" stroke-width="2"/>' +
+    '<polygon points="' + (x0 + pw / 2) + ',' + (y0 + 14) + ' ' + (x0 + pw / 2 - 4) + ',' + (y0 + 22) + ' ' + (x0 + pw / 2 + 4) + ',' + (y0 + 22) + '" fill="#b91c1c"/>' +
+    '<polygon points="' + (x0 + pw / 2) + ',' + (y0 + ph - 14) + ' ' + (x0 + pw / 2 - 4) + ',' + (y0 + ph - 22) + ' ' + (x0 + pw / 2 + 4) + ',' + (y0 + ph - 22) + '" fill="#b91c1c"/>' +
+    (r.isTwoWay
+      ? ('<line x1="' + (x0 + 20) + '" y1="' + (y0 + ph / 2) + '" x2="' + (x0 + pw - 20) + '" y2="' + (y0 + ph / 2) + '" stroke="#1d4ed8" stroke-width="1.8"/>' +
+         '<polygon points="' + (x0 + 16) + ',' + (y0 + ph / 2) + ' ' + (x0 + 24) + ',' + (y0 + ph / 2 - 3.5) + ' ' + (x0 + 24) + ',' + (y0 + ph / 2 + 3.5) + '" fill="#1d4ed8"/>' +
+         '<polygon points="' + (x0 + pw - 16) + ',' + (y0 + ph / 2) + ' ' + (x0 + pw - 24) + ',' + (y0 + ph / 2 - 3.5) + ' ' + (x0 + pw - 24) + ',' + (y0 + ph / 2 + 3.5) + '" fill="#1d4ed8"/>')
+      : '') +
+    '<text x="' + (x0 + pw / 2) + '" y="' + (y0 + ph + 24) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">' +
+      (r.isTwoWay ? ('ด้านยาว Ly = ' + CK.fmt(r.Ly, 2) + ' ม.') : ('แถบพิจารณา b = 1.00 ม.')) +
+    '</text>' +
+    '<text x="' + (x0 + pw + 14) + '" y="' + (y0 + ph / 2 + 4) + '" font-size="11" font-weight="700" fill="#b91c1c">Lx=' + CK.fmt(r.Lx, 2) + ' ม.</text>' +
+    '<text x="' + (W / 2) + '" y="226" text-anchor="middle" font-size="10" fill="#475569">แถบสีน้ำเงินเข้ม = ขอบต่อเนื่อง</text>' +
+  '</svg>';
+}
+
+function buildSlabSectionSVG(r){
+  const W = 320, H = 240;
+  const x0 = 20, sw = 216, y0 = 66, sh = 82;
+  const yBotBar = y0 + sh - 15;
+  const ySecBar = yBotBar - 9;
+  const dLen = r.isSI ? 0 : 1;
+
+  let dots = '';
+  for (let i = 0; i < 6; i++){
+    const cx = x0 + 20 + i * ((sw - 40) / 5);
+    dots += '<circle cx="' + cx.toFixed(1) + '" cy="' + yBotBar + '" r="4.5" fill="#b91c1c"/>';
+  }
+
+  return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="รูปตัดแผ่นพื้นกว้าง 1.00 เมตร">' +
+    '<text x="' + (W / 2) + '" y="18" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">รูปตัดแถบแผ่นพื้นกว้าง 1.00 ม.</text>' +
+    '<rect x="' + x0 + '" y="' + y0 + '" width="' + sw + '" height="' + sh + '" fill="#f8fafc" stroke="#1e293b" stroke-width="2"/>' +
+    '<line x1="' + (x0 + 10) + '" y1="' + ySecBar + '" x2="' + (x0 + sw - 10) + '" y2="' + ySecBar + '" stroke="#1d4ed8" stroke-width="3"/>' +
+    dots +
+    // Thickness dimension h
+    '<line x1="' + (x0 + sw + 14) + '" y1="' + y0 + '" x2="' + (x0 + sw + 14) + '" y2="' + (y0 + sh) + '" stroke="#475569" stroke-width="1.2"/>' +
+    '<text x="' + (x0 + sw + 19) + '" y="' + (y0 + sh / 2 + 4) + '" font-size="11" font-weight="700" fill="#1e293b">h=' + CK.fmt(r.h, dLen) + '</text>' +
+    '<text x="' + (W / 2) + '" y="' + (y0 + sh + 24) + '" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b91c1c">เหล็กหลัก: ' + r.barS + ' @ ' + CK.fmt(r.spS, dLen) + ' ' + r.u.len + ' (As=' + CK.fmt(r.AsProvS, r.isSI ? 0 : 2) + ')</text>' +
+    '<text x="' + (W / 2) + '" y="' + (y0 + sh + 42) + '" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d4ed8">เหล็กรอง/ด้านยาว: ' + r.barL + ' @ ' + CK.fmt(r.spL, dLen) + ' ' + r.u.len + ' (As=' + CK.fmt(r.AsProvL, r.isSI ? 0 : 2) + ')</text>' +
+    '<text x="' + (W / 2) + '" y="226" text-anchor="middle" font-size="10" fill="#0a6b36" font-weight="700">เทียบ Wiremesh แทนเหล็กเส้น: ' + CK.esc(r.recommendedWm || 'ต้องใช้เหล็กข้ออ้อย') + '</text>' +
+  '</svg>';
+}
+
+function buildWiremeshTableHTML(r){
+  const F = CK.fmt;
+  const dArea = r.isSI ? 0 : 2;
+  let html = '<div style="font-size:0.85rem;color:var(--ink-2);line-height:1.5">' +
+    '<b>เกณฑ์เทียบพื้นที่เหล็กตะแกรง (fy,wm = ' + F(r.fyWm, 0) + ' ' + r.u.stress + '):</b> ' +
+    '1) เทียบแรงดึงเท่ากับเหล็กหลักที่จัดไว้ As,wm ≥ As·(fy/fy,wm) = <b>' + F(r.AsEqFromRebarS, dArea) + ' ' + r.u.area + '</b> · ' +
+    '2) เหล็กกันร้าวขั้นต่ำของ Wiremesh As,min,wm = <b>' + F(r.AsMinWm, dArea) + ' ' + r.u.area + '</b> · ' +
+    '3) รับโมเมนต์ประลัย φMn,wm ≥ <b>' + F(r.Mu_short_gov, 3) + ' ' + r.u.mom + '</b>' +
+  '</div>' +
+  '<div class="wm-tbl-wrap"><table class="wmtbl"><thead><tr>' +
+    '<th>ขนาด Wiremesh</th><th>พื้นที่ As (' + r.u.area + ')</th><th>น้ำหนัก (กก./ตร.ม.)</th><th>กำลัง φMn (' + r.u.mom + ')</th><th>รับโมเมนต์ Mu</th><th>ใช้แทน ' + r.barS + '@' + F(r.spS, r.isSI ? 0 : 0) + '</th>' +
+  '</tr></thead><tbody>';
+
+  r.wmRows.forEach(function(w){
+    const isRec = w.id === r.recommendedWm;
+    html += '<tr' + (isRec ? ' class="rec"' : '') + '>' +
+      '<td>' + CK.esc(w.id) + (isRec ? ' ★' : '') + '</td>' +
+      '<td>' + F(w.AsWm, dArea) + '</td>' +
+      '<td>' + F(w.wt, 2) + '</td>' +
+      '<td>' + F(w.phiMn, 3) + '</td>' +
+      '<td>' + CK.badgeHTML(w.okDesignMu ? 'pass' : 'fail', w.okDesignMu ? '✓ รับ Mu ได้' : '✕ ไม่พอ') + '</td>' +
+      '<td>' + CK.badgeHTML(w.okReplaceBar ? 'pass' : 'info', w.okReplaceBar ? (isRec ? '✓ แนะนำใช้แทน' : '✓ ใช้แทนได้') : 'น้อยกว่าเหล็กเดิม') + '</td>' +
+    '</tr>';
+  });
+  html += '</tbody></table></div>';
+  return html;
+}
+
+function buildSummaryTableHTML(r){
+  const F = CK.fmt;
+  const rows = [
+    { name: 'โมเมนต์ด้านสั้น (Mu,x vs φMn,x)', d: F(r.Mu_short_gov, 3) + ' ' + r.u.mom, c: F(r.capS.phiMn, 3) + ' ' + r.u.mom, ok: r.capS.phiMn >= r.Mu_short_gov - 1e-6 && r.AsProvS >= r.AsMinGross - 1e-6 },
+    { name: r.isTwoWay ? 'โมเมนต์ด้านยาว (Mu,y vs φMn,y)' : 'เหล็กกันร้าวด้านรอง (As,y vs As,min)',
+      d: r.isTwoWay ? (F(r.Mu_long_gov, 3) + ' ' + r.u.mom) : (F(r.AsMinGross, r.isSI ? 0 : 2) + ' ' + r.u.area),
+      c: r.isTwoWay ? (F(r.capL.phiMn, 3) + ' ' + r.u.mom) : (F(r.AsProvL, r.isSI ? 0 : 2) + ' ' + r.u.area),
+      ok: r.AsProvL >= r.AsMinGross - 1e-6 && (!r.isTwoWay || r.capL.phiMn >= r.Mu_long_gov - 1e-6) },
+    { name: 'แรงเฉือนแผ่นพื้น (Vu vs φVc)', d: F(r.Vu_gov, 2) + ' ' + r.u.force, c: F(r.phiVc, 2) + ' ' + r.u.force, ok: r.phiVc >= r.Vu_gov - 1e-6 },
+    { name: 'Wiremesh ขั้นต่ำที่เทียบกำลังแทนเหล็กเส้นได้', d: r.barS + ' @ ' + F(r.spS, r.isSI ? 0 : 1) + ' ' + r.u.len, c: r.recommendedWm || 'เกินขนาด Wiremesh มาตรฐาน', ok: !!r.recommendedWm }
+  ];
+  let html = '<div class="sum-tbl-wrap" style="display:block"><table class="sumtbl"><thead><tr><th>หัวข้อตรวจสอบ</th><th class="r">ความต้องการ</th><th class="r">กำลัง / ผลที่ได้</th><th class="c">สถานะ</th></tr></thead><tbody>';
+  rows.forEach(function(rw){
+    html += '<tr><td><b>' + CK.esc(rw.name) + '</b></td><td class="r">' + CK.esc(rw.d) + '</td><td class="r">' + CK.esc(rw.c) + '</td><td class="c">' + CK.badgeHTML(rw.ok ? 'pass' : 'warn', rw.ok ? '✓ ผ่าน' : '⚠ ตรวจสอบ') + '</td></tr>';
+  });
+  html += '</tbody></table></div>';
+  return html;
+}
+
+const HELP_MAP = {
+  slabMode: { title: 'พฤติกรรมการถ่ายแรงของแผ่นพื้น', desc: 'พื้นสองทาง (Two-Way Slab) วางบนคานทั้ง 4 ด้านและมีอัตราส่วน Ly/Lx ≤ 2.0 ส่วนพื้นทางเดียวหรือพื้นยื่นกันสาดถ่ายแรงหลักในทิศทางเดียว', rec: 'หากเลือกพื้นสองทางแต่กรอก Ly/Lx > 2.0 ระบบจะปรับคิดเป็นพื้นทางเดียวโดยอัตโนมัติ', std: 'ACI 318-25 §8.3 / วสท.' },
+  Lx:       { title: 'ช่วงพื้นด้านสั้น (Lx)', desc: 'ระยะช่วงสั้นของแผ่นพื้น (ม.) เป็นทิศทางที่เกิดโมเมนต์ดัดสูงสุด ต้องวางเหล็กด้านสั้นไว้ชั้นนอกสุดเสมอ', rec: 'พื้นอาคารทั่วไป 2.50–5.00 ม.', std: 'ACI 318-25' },
+  Ly:       { title: 'ช่วงพื้นด้านยาว (Ly)', desc: 'ระยะช่วงยาวของแผ่นพื้น (ม.) ต้องไม่น้อยกว่า Lx', rec: 'หาก Ly / Lx > 2.0 พฤติกรรมจะกลายเป็นพื้นทางเดียว', std: 'ACI 318-25' },
+  case2:    { title: 'สภาพความต่อเนื่องของขอบพื้นสองทาง (Case 1–9)', desc: 'รูปแบบความต่อเนื่องของแผ่นพื้นกับแผ่นข้างเคียงตามตารางสัมประสิทธิ์โมเมนต์ Method 3 (วสท./ACI)', rec: 'แผ่นในเลือก Case 2, แผ่นมุมเลือก Case 4, แผ่นริมเลือก Case 8 หรือ 9', std: 'ACI Method 3 / วสท.' },
+  sup1:     { title: 'สภาพจุดรองรับพื้นทางเดียว', desc: 'กำหนดสัมประสิทธิ์โมเมนต์และแรงเฉือนตาม ACI 318-25 ตาราง 6.5.2 รวมถึงเกณฑ์ความหนาขั้นต่ำตาราง 7.3.1.1', rec: 'กันสาดยื่นเลือก "พื้นยื่นกันสาด (L/10)"', std: 'ACI 318-25 Table 6.5.2 & 7.3.1.1' },
+  h:        { title: 'ความหนาแผ่นพื้น (h)', desc: 'ความหนารวมของแผ่นพื้นคอนกรีตหล่อในที่', rec: 'พื้นอาคารทั่วไปหนา 10–15 ซม. (กันสาดยื่น 12–15 ซม.)', std: 'ACI 318-25 Table 7.3.1.1 / 8.3.1.2' },
+  cov:      { title: 'ระยะหุ้มคอนกรีตสุทธิ', desc: 'ระยะหุ้มจากผิวคอนกรีตถึงผิวเหล็กเสริมชั้นนอกสุดของแผ่นพื้น', rec: 'พื้นภายในอาคาร ≥ 2.0 ซม. (20 มม.), พื้นสัมผัสดิน/ภายนอก ≥ 4.0–5.0 ซม.', std: 'ACI 318-25 Table 20.5.1.3.1' },
+  fc:       { title: 'กำลังอัดคอนกรีต (f\'c)', desc: 'กำลังอัดประลัยแท่งตัวอย่างทรงกระบอกที่ 28 วัน', rec: '210–280 ksc (21–28 MPa)', std: 'ACI 318-25' },
+  fy:       { title: 'กำลังครากเหล็กเส้น (fy)', desc: 'กำลังครากของเหล็กกลมหรือเหล็กข้ออ้อยที่ใช้เสริมพื้น', rec: 'SR24 = 2,400 ksc, SD30 = 3,000 ksc, SD40 = 4,000 ksc', std: 'มอก. 20 / มอก. 24' },
+  sdl:      { title: 'น้ำหนักบรรทุกคงที่เพิ่มเติม (SDL)', desc: 'น้ำหนักปูนทรายปรับระดับ กระเบื้อง ฝ้าเพดาน และงานระบบ (ระบบคิดน้ำหนักตัวเองของพื้นคอนกรีตให้แล้วอัตโนมัติ)', rec: 'ปูนทราย+กระเบื้อง+ฝ้า ประมาณ 100–150 กก./ตร.ม.', std: 'กฎกระทรวง พ.ศ. 2566' },
+  ll:       { title: 'น้ำหนักบรรทุกจร (LL)', desc: 'น้ำหนักบรรทุกจรตามประเภทการใช้งานอาคาร', rec: 'บ้านพักอาศัย 150–200 กก./ตร.ม., สำนักงาน 250 กก./ตร.ม., อาคารพาณิชย์/ที่จอดรถ 300–400 กก./ตร.ม.', std: 'กฎกระทรวง พ.ศ. 2566' },
+  lf:       { title: 'ตัวคูณน้ำหนักบรรทุกประลัย', desc: 'เลือกใช้ตัวคูณตามมาตรฐาน ACI 318-25 (1.2DL + 1.6LL) หรือมาตรฐาน วสท. เดิมที่คุ้นเคยในไทย (1.4DL + 1.7LL)', rec: 'เลือกให้ตรงกับเกณฑ์ที่ใช้ทั้งโครงการ', std: 'ACI 318-25 §5.3 / วสท.' },
+  barS:     { title: 'ขนาดเหล็กเสริมหลัก (ด้านสั้น)', desc: 'ขนาดเหล็กเสริมรับโมเมนต์หลัก วางชั้นนอกสุดเพื่อให้ได้ความลึกประสิทธิผล d สูงสุด', rec: 'นิยมใช้ RB9, DB10 หรือ DB12', std: 'ACI 318-25' },
+  spS:      { title: 'ระยะเรียงเหล็กหลัก (@ s)', desc: 'ระยะเรียงศูนย์ถึงศูนย์ของเหล็กด้านสั้น ต้องไม่เกิน min(3h, 45 ซม.)', rec: '15–25 ซม.', std: 'ACI 318-25 §7.7.2.3' },
+  barL:     { title: 'ขนาดเหล็กเสริมด้านยาว / กันร้าว', desc: 'เหล็กเสริมในทิศทางยาว (สำหรับพื้นสองทาง) หรือเหล็กกันร้าวและอุณหภูมิ (สำหรับพื้นทางเดียว)', rec: 'ไม่น้อยกว่า As,min = ρ_min·b·h', std: 'ACI 318-25 §24.4.3.2' },
+  spL:      { title: 'ระยะเรียงเหล็กด้านยาว (@ s)', desc: 'ระยะเรียงของเหล็กด้านยาว พื้นสองทางต้องไม่เกิน min(3h, 45 ซม.) และพื้นทางเดียวไม่เกิน min(5h, 45 ซม.)', rec: '15–30 ซม.', std: 'ACI 318-25 §24.4.3.3' },
+  fyWm:     { title: 'กำลังครากตะแกรงเหล็ก Wiremesh (fy,wm)', desc: 'หน่วยแรงครากของลวดเหล็กกล้าดึงเย็นเชื่อมติดเสริมคอนกรีตตาม มอก. 737 / มอก. 747', rec: 'ลวดดึงเย็นมาตรฐาน มอก. 737/747 ใช้ fy = 5,000–5,500 ksc (485–550 MPa)', std: 'มอก. 737 / ACI 318-25 §20.2.2.4' }
+};
+
+function buildReportHTML(state, meta, itemName){
+  const r = compute(state);
+  const F = CK.fmt;
+  const dLen = r.isSI ? 0 : 1;
+  const cls = r.sumAll.nFail > 0 ? 'bad' : (r.sumAll.nWarn > 0 ? 'warn' : 'ok');
+  const title = r.sumAll.nFail > 0
+    ? ('✕ แผ่นพื้นไม่ผ่านเกณฑ์ (' + r.sumAll.nFail + ' รายการ)')
+    : '✓ แผ่นพื้น คสล. ผ่านเกณฑ์ตามมาตรฐาน ACI 318-25';
+  const sub = (r.isTwoWay ? ('พื้นสองทาง ' + F(r.Lx, 2) + '×' + F(r.Ly, 2) + ' ม.') : ('พื้นทางเดียว L = ' + F(r.Lx, 2) + ' ม.')) +
+    ' · หนา ' + F(r.h, dLen) + ' ' + r.u.len +
+    ' · เหล็กหลัก ' + r.barS + '@' + F(r.spS, dLen) + ', รอง ' + r.barL + '@' + F(r.spL, dLen) + ' ' + r.u.len +
+    ' · เทียบ Wiremesh: ' + (r.recommendedWm || 'ต้องใช้เหล็กข้ออ้อย');
+
+  return CK.buildPrintDocHeaderHTML({
+      title: 'รายการคำนวณพื้น คสล. และเทียบตะแกรงเหล็ก Wiremesh',
+      subtitle: r.isTwoWay ? 'พื้นสองทางวางบนคาน (Two-Way Slab)' : 'พื้นทางเดียว / กันสาด (One-Way Slab)',
+      standard: 'ACI 318-25 & มอก. 737/747',
+      meta: meta,
+      itemName: itemName
+    }) +
+    '<div class="print-sec-title">1. ข้อมูลแผ่นพื้น วัสดุ และน้ำหนักบรรทุก</div>' +
+    '<table class="ptbl"><tbody>' +
+      '<tr><th>ระบบพื้นและช่วง</th><td>' + (r.isTwoWay ? ('สองทาง ' + F(r.Lx, 2) + ' × ' + F(r.Ly, 2) + ' ม. (' + CK.esc(r.cInfo.name) + ')') : ('ทางเดียว L = ' + F(r.Lx, 2) + ' ม.')) + '</td><th>ความหนา h / ระยะหุ้ม</th><td>' + F(r.h, dLen) + ' / ' + F(r.cov, r.isSI ? 0 : 2) + ' ' + r.u.len + '</td></tr>' +
+      '<tr><th>วัสดุ f\'c / fy / fy,wm</th><td>' + F(r.fc, r.isSI ? 1 : 0) + ' / ' + F(r.fy, 0) + ' / ' + F(r.fyWm, 0) + ' ' + r.u.stress + '</td><th>น้ำหนัก SW + SDL / LL</th><td>' + F(r.sw + r.sdl, r.isSI ? 2 : 0) + ' / ' + F(r.ll, r.isSI ? 2 : 0) + ' ' + r.u.areaload + ' (wu = ' + F(r.wu, r.isSI ? 2 : 0) + ')</td></tr>' +
+    '</tbody></table>' +
+    '<div class="print-draw-grid">' +
+      '<div class="print-draw-cell"><h4>ผังแผ่นพื้นและขอบต่อเนื่อง</h4>' + buildSlabPlanSVG(r) + '</div>' +
+      '<div class="print-draw-cell"><h4>รูปตัดแถบพื้น 1.00 ม. และการจัดเหล็ก</h4>' + buildSlabSectionSVG(r) + '</div>' +
+    '</div>' +
+    CK.buildVerdictHTML(cls, title, sub) +
+    '<div class="print-sec-title">2. ตรวจสอบความหนาขั้นต่ำ น้ำหนักบรรทุก และโมเมนต์ประลัย</div>' +
+    CK.buildPrintSingleTableHTML(r.items2) +
+    '<div class="print-sec-title">3. ตรวจสอบเหล็กเสริมรับโมเมนต์ เหล็กกันร้าว และแรงเฉือน</div>' +
+    CK.buildPrintSingleTableHTML(r.items3) +
+    '<div class="print-sec-title">4. ตารางเทียบตะแกรงเหล็ก Wiremesh สำเร็จรูป (มอก. 737 / 747)</div>' +
+    buildWiremeshTableHTML(r) +
+    CK.buildPrintSignHTML(meta);
+}
+
+window.SlabCalc = {
+  REBAR_DB: REBAR_DB,
+  WIREMESH_CATALOG: WIREMESH_CATALOG,
+  METHOD3_CASES: METHOD3_CASES,
+  defaultState: defaultState,
+  convertStateUnits: convertStateUnits,
+  compute: compute
+};
+
+if (!document.getElementById('appHeader')) return;
+
+const expanded2 = new Set(['2.1', '2.3']);
+const expanded3 = new Set(['3.1', '3.2']);
+let lastCalc = null;
+
+const tool = CK.initTool({
+  toolId: 'slab',
+  toolTitle: 'รายการคำนวณพื้น คสล. และเทียบ Wiremesh',
+  itemLabel: 'พื้น',
+  defaults: defaultState,
+  helpMap: HELP_MAP,
+  buildReportHTML: buildReportHTML,
+  onResetOrImport: function(st){
+    syncInputsFromState(st);
+    renderAll();
+  },
+  openDrawingSheet: function(st, openSheet, trig){
+    const r = lastCalc || compute(st);
+    openSheet('แบบผังพื้นและรูปตัดแผ่นพื้น 1.00 ม.',
+      '<div class="draw-grid">' +
+        '<div class="draw-box svg-wrap"><h4>ผังแผ่นพื้น</h4>' + buildSlabPlanSVG(r) + '</div>' +
+        '<div class="draw-box svg-wrap"><h4>รูปตัดแผ่นพื้น</h4>' + buildSlabSectionSVG(r) + '</div>' +
+      '</div>', trig, true);
+  },
+  openSummarySheet: function(st, openSheet, trig){
+    const r = lastCalc || compute(st);
+    const cls = r.sumAll.nFail > 0 ? 'bad' : 'ok';
+    openSheet('สรุปผลตรวจสอบพื้น คสล. & Wiremesh',
+      CK.buildVerdictHTML(cls, r.sumAll.nFail > 0 ? ('✕ ไม่ผ่าน ' + r.sumAll.nFail + ' ข้อ') : '✓ ผ่านเกณฑ์ครบทุกข้อ',
+        'Wiremesh ที่ใช้แทนได้: ' + (r.recommendedWm || 'ต้องใช้เหล็กข้ออ้อย')) +
+      buildSummaryTableHTML(r), trig, true);
+  }
+});
+
+const INPUT_KEYS = ['Lx','Ly','case2','sup1','h','cov','fc','fy','sdl','ll','barS','spS','barL','spL','fyWm'];
+
+function syncModeVisibility(st){
+  const isTwo = st.slabMode === 'twoway';
+  document.getElementById('row_Ly').style.display = isTwo ? '' : 'none';
+  document.getElementById('row_case2').style.display = isTwo ? '' : 'none';
+  document.getElementById('row_sup1').style.display = isTwo ? 'none' : '';
+}
+
+function syncUnitLabels(unit){
+  const isSI = unit === 'SI';
+  document.getElementById('unitBtnTH').setAttribute('aria-pressed', isSI ? 'false' : 'true');
+  document.getElementById('unitBtnSI').setAttribute('aria-pressed', isSI ? 'true' : 'false');
+  const map = isSI
+    ? { stress: 'MPa', len: 'มม.', areaload: 'kN/m²' }
+    : { stress: 'ksc', len: 'ซม.', areaload: 'กก./ตร.ม.' };
+  document.querySelectorAll('[data-u]').forEach(function(el){
+    const k = el.getAttribute('data-u');
+    if (map[k]) el.textContent = map[k];
+  });
+}
+
+function syncInputsFromState(st){
+  syncUnitLabels(st.unit);
+  syncModeVisibility(st);
+  INPUT_KEYS.forEach(function(k){
+    const el = document.getElementById('in_' + k);
+    if (el && st[k] !== undefined) el.value = st[k];
+  });
+  document.querySelectorAll('.seg-btn[data-seg]').forEach(function(btn){
+    btn.setAttribute('aria-pressed', String(st[btn.dataset.seg]) === btn.dataset.val ? 'true' : 'false');
+  });
+}
+
+function renderAll(){
+  const st = tool.getState();
+  const r = compute(st);
+  lastCalc = r;
+
+  const dLen = r.isSI ? 0 : 1;
+  document.getElementById('liveSlabLabel').textContent =
+    (r.isTwoWay ? (CK.fmt(r.Lx, 2) + '×' + CK.fmt(r.Ly, 2) + ' ม.') : ('L=' + CK.fmt(r.Lx, 2) + ' ม.')) +
+    ' · หนา ' + CK.fmt(r.h, dLen) + ' ' + r.u.len;
+  document.getElementById('svgPlanBox').innerHTML = buildSlabPlanSVG(r);
+  document.getElementById('svgSectionBox').innerHTML = buildSlabSectionSVG(r);
+
+  CK.renderCheckList('chkSec2', 'badgeSec2', r.items2, null, expanded2);
+  CK.renderCheckList('chkSec3', 'badgeSec3', r.items3, null, expanded3);
+
+  document.getElementById('badgeSec4').innerHTML = r.recommendedWm
+    ? CK.badgeHTML('pass', '✓ แทนด้วย ' + r.recommendedWm)
+    : CK.badgeHTML('warn', '⚠ ใช้เหล็กข้ออ้อย');
+  document.getElementById('wiremeshCard').innerHTML = buildWiremeshTableHTML(r);
+
+  const cls = r.sumAll.nFail > 0 ? 'bad' : (r.sumAll.nWarn > 0 ? 'warn' : 'ok');
+  const vTitle = r.sumAll.nFail > 0
+    ? ('✕ แผ่นพื้นไม่ผ่านเกณฑ์ (' + r.sumAll.nFail + ' รายการ)')
+    : (r.sumAll.nWarn > 0 ? '⚠ กำลังผ่านเกณฑ์ (ตรวจความหนา/การแอ่นตัวเพิ่ม)' : '✓ แผ่นพื้น คสล. ผ่านเกณฑ์ครบทุกรายการ');
+  const vSub = 'เหล็กหลัก ' + r.barS + ' @ ' + CK.fmt(r.spS, dLen) + ' ' + r.u.len +
+    ' (φMn = ' + CK.fmt(r.capS.phiMn, 3) + ' ≥ Mu = ' + CK.fmt(r.Mu_short_gov, 3) + ' ' + r.u.mom + ')' +
+    ' · เทียบ Wiremesh แนะนำ: ' + (r.recommendedWm || 'ใช้เหล็กข้ออ้อยตามเดิม');
+
+  document.getElementById('verdictBox').innerHTML = CK.buildVerdictHTML(cls, vTitle, vSub);
+  document.getElementById('summaryCard').innerHTML = buildSummaryTableHTML(r);
+  tool.updateHeaderStatus(cls, vTitle);
+}
+
+INPUT_KEYS.forEach(function(k){
+  const el = document.getElementById('in_' + k);
+  if (!el) return;
+  const onChg = function(){
+    const st = tool.getState();
+    st[k] = (k === 'case2' || k === 'sup1' || k === 'barS' || k === 'barL') ? el.value : Number(el.value);
+    tool.saveState();
+    renderAll();
+  };
+  el.addEventListener('input', onChg);
+  el.addEventListener('change', onChg);
+});
+
+document.querySelectorAll('.seg-btn[data-seg]').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    const st = tool.getState();
+    st[btn.dataset.seg] = btn.dataset.val;
+    tool.saveState();
+    syncInputsFromState(st);
+    renderAll();
+  });
+});
+
+document.getElementById('unitBtnTH').addEventListener('click', function(){
+  const next = convertStateUnits(tool.getState(), 'TH');
+  tool.setState(next);
+  syncInputsFromState(next);
+  renderAll();
+});
+document.getElementById('unitBtnSI').addEventListener('click', function(){
+  const next = convertStateUnits(tool.getState(), 'SI');
+  tool.setState(next);
+  syncInputsFromState(next);
+  renderAll();
+});
+
+document.getElementById('btnReset').addEventListener('click', function(){ tool.resetAll(); });
+document.getElementById('btnOpenReportBottom').addEventListener('click', function(e){ tool.openReportOverlay(e.currentTarget); });
+
+syncInputsFromState(tool.getState());
+renderAll();
+
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1797 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>รายการคำนวณเสาเข็มตอก Last 10 Blows — Danish, Hiley &amp; Modified Janbu (มอก. 396)</title>
+<meta name="description" content="รายการคำนวณควบคุมการตอกเสาเข็ม (Last 10 Blows) และตรวจสอบกำลังรับน้ำหนักเสาเข็มตอกเปรียบเทียบ 3 สูตรมาตรฐาน Danish, Hiley และ Modified Janbu (Bowles) พร้อมตารางหน้าตัดเสาเข็ม มอก. 396 และตารางควบคุมหน้างานหลายความยาว">
+<link rel="stylesheet" href="../shared/calc-kit.css">
+<style>
+.svg-wrap svg{width:100%;height:auto;display:block;margin:0 auto}
+.seg-row{
+  padding:8px 12px 10px;
+  position:relative;
+}
+.seg-row + .field-row::before,
+.field-row + .seg-row::before,
+.seg-row + .seg-row::before{
+  content:"";
+  position:absolute;
+  top:0;
+  left:12px;
+  right:0;
+  height:1px;
+  background:var(--line-soft);
+}
+.seg-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:6px;
+  margin-bottom:4px;
+}
+.seg-row .seg-ctrl{width:100%}
+.seg-row .seg-btn{min-width:0;font-size:0.8125rem;padding:0 6px}
+
+.kpi-tri-grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:8px;
+  margin-bottom:14px;
+}
+@media (max-width:560px){
+  .kpi-tri-grid{grid-template-columns:1fr}
+}
+.kpi-card{
+  background:var(--card);
+  border:1px solid var(--line-soft);
+  border-top:3.5px solid var(--ax-x);
+  border-radius:var(--radius);
+  padding:11px 12px;
+  box-shadow:var(--shadow-sm);
+}
+.kpi-card.hiley{border-top-color:#0c8a43}
+.kpi-card.janbu{border-top-color:#d95b00}
+.kpi-card-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:6px;
+  margin-bottom:4px;
+}
+.kpi-card-name{
+  font-size:0.84rem;
+  font-weight:700;
+  color:var(--ink-2);
+}
+.kpi-big{
+  font-size:1.38rem;
+  font-weight:800;
+  color:var(--ink);
+  line-height:1.2;
+  font-variant-numeric:tabular-nums;
+}
+.kpi-big small{
+  font-size:0.78rem;
+  font-weight:600;
+  color:var(--mute);
+  margin-left:3px;
+}
+.kpi-sub{
+  margin-top:4px;
+  font-size:0.77rem;
+  color:var(--mute);
+  line-height:1.4;
+  font-variant-numeric:tabular-nums;
+}
+
+.prop-strip{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:6px;
+  padding:10px 12px;
+  background:var(--card-sub);
+  border-top:1px solid var(--line-soft);
+  font-size:0.78rem;
+}
+.prop-cell{
+  background:var(--card);
+  border:1px solid var(--line-soft);
+  border-radius:8px;
+  padding:5px 7px;
+}
+.prop-cell small{
+  display:block;
+  color:var(--mute);
+  font-size:0.7rem;
+}
+.prop-cell b{
+  font-size:0.84rem;
+  color:var(--ink);
+  font-variant-numeric:tabular-nums;
+}
+.ratio-alert{
+  padding:9px 12px;
+  background:var(--warn-bg);
+  color:var(--warn);
+  border-top:1px solid var(--warn-bd);
+  font-size:0.8125rem;
+  font-weight:600;
+}
+</style>
+</head>
+<body>
+
+<header class="app-header noprint" id="appHeader">
+  <div class="hdr-inner">
+    <div class="hdr-top">
+      <a class="hdr-back" href="../" aria-label="กลับไปหน้ารายการคำนวณทั้งหมด">
+        <span class="chev" aria-hidden="true">‹</span><span>กลับ</span>
+      </a>
+      <h1 class="hdr-title">เสาเข็มตอก Last 10 Blows <span class="sub-std">Danish · Hiley · Janbu</span>
+        <button type="button" class="col-chip" id="btnItem" aria-haspopup="dialog" aria-label="ตั้งชื่อเสาเข็มและสลับต้นอื่น"><span class="col-chip-ic" aria-hidden="true">🏷</span><span id="itemChipTxt">ตั้งชื่อเข็ม</span><span class="col-chip-ar" aria-hidden="true">▾</span></button>
+      </h1>
+      <div class="hdr-actions">
+        <button type="button" class="hdr-btn" id="btnDraw" aria-haspopup="dialog" aria-label="ดูรูปหน้าตัดเสาเข็มและกราฟเปรียบเทียบ 3 สูตร">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/>
+          </svg>
+          <span><span class="lbl-extra">ดู</span>กราฟ</span>
+        </button>
+        <button type="button" class="hdr-btn hdr-btn-status ok" id="btnSummary" aria-haspopup="dialog" aria-label="ผลสรุปการตอกเสาเข็มทั้ง 3 สูตร">
+          <span aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/><path d="M8.5 12.5l2.5 2.5 4.8-5.2"/>
+            </svg>
+          </span>
+          <span>ผลรวม</span>
+        </button>
+        <button type="button" class="hdr-btn" id="btnReport" aria-haspopup="dialog" aria-label="รายการคำนวณ A4 ดูตัวอย่างและพิมพ์ PDF">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/>
+          </svg>
+          <span>รายการ<span class="lbl-extra">คำนวณ</span></span>
+        </button>
+      </div>
+    </div>
+
+    <nav class="nav-rail" id="navRail" aria-label="นำทางตามหัวข้อการคำนวณ">
+      <a class="nav-chip active" href="#sec-1" data-sec="sec-1"><span class="nav-chip-pill">1 ข้อมูล</span></a>
+      <a class="nav-chip" href="#sec-2" data-sec="sec-2"><span class="nav-chip-pill">2 Danish</span></a>
+      <a class="nav-chip" href="#sec-3" data-sec="sec-3"><span class="nav-chip-pill">3 Hiley</span></a>
+      <a class="nav-chip" href="#sec-4" data-sec="sec-4"><span class="nav-chip-pill">4 Modified Janbu</span></a>
+      <a class="nav-chip" href="#sec-5" data-sec="sec-5"><span class="nav-chip-pill">5 ตารางคุมหน้างาน</span></a>
+      <a class="nav-chip" href="#sec-6" data-sec="sec-6"><span class="nav-chip-pill">6 สรุป &amp; รายงาน</span></a>
+    </nav>
+  </div>
+</header>
+
+<div class="page-shell">
+  <main class="main-layout">
+    <!-- คอลัมน์ซ้าย: ข้อมูลที่ต้องกรอก -->
+    <section class="app-sec input-col noprint" id="sec-1" aria-labelledby="h-sec-1">
+      <div class="warn-callout" role="note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+        <div><b>ข้อควรระวัง:</b> สูตรพลศาสตร์การตอกเสาเข็ม (Dynamic Pile Formulas) เหมาะกับดินทรายหรือดินแข็งปลายเข็ม ต้องสอบเทียบกับข้อมูลเจาะสำรวจดิน (Boring Log) หรือการทดสอบเสาเข็ม (Static / Dynamic Load Test) โดยวิศวกรผู้ได้รับใบอนุญาต</div>
+      </div>
+
+      <div class="sec-hdr">
+        <div>
+          <h2 id="h-sec-1">1. โหมดคำนวณ ข้อมูลเสาเข็ม และตุ้มตอก</h2>
+          <p class="sec-sub">แตะ ⓘ เพื่อดูคำอธิบาย · เปรียบเทียบ 3 สูตรอัตโนมัติ</p>
+        </div>
+      </div>
+
+      <!-- 1.1 โหมดการคำนวณและน้ำหนักออกแบบ -->
+      <div class="grp-block">
+        <div class="grp-head">
+          <h3 class="grp-title">1.1 โหมดใช้งานและน้ำหนักบรรทุก</h3>
+          <span class="use-tag">กำหนดเกณฑ์ / ตรวจหน้างาน</span>
+        </div>
+        <div class="ios-card field-list">
+          <div class="seg-row">
+            <div class="seg-head">
+              <span class="field-lbl">เลือกโหมดการคำนวณ</span>
+              <button type="button" class="info-btn" data-help="calcMode" aria-label="คำอธิบายโหมดคำนวณ"></button>
+            </div>
+            <div class="seg-ctrl" role="group" aria-label="โหมดการคำนวณเสาเข็มตอก">
+              <button type="button" class="seg-btn" data-seg="calcMode" data-val="findBlow" aria-pressed="true">หาค่า Last 10 Blows</button>
+              <button type="button" class="seg-btn" data-seg="calcMode" data-val="checkField" aria-pressed="false">ตรวจผลตอกจริง S₁₀</button>
+            </div>
+          </div>
+          <div class="field-row">
+            <label class="field-lbl" for="in_Qa" id="lbl_Qa">น้ำหนักปลอดภัยเป้าหมาย Qa</label>
+            <input class="field-input" id="in_Qa" type="number" inputmode="decimal" step="any" min="1">
+            <span class="field-unit">ตัน/ต้น</span>
+            <button type="button" class="info-btn" data-help="Qa" aria-label="คำอธิบายน้ำหนักปลอดภัย Qa"></button>
+          </div>
+          <div class="field-row is-hidden" id="row_s10Field">
+            <label class="field-lbl" for="in_s10Field">ระยะจมจริง 10 ครั้งสุดท้าย S₁₀</label>
+            <input class="field-input" id="in_s10Field" type="number" inputmode="decimal" step="any" min="0.05">
+            <span class="field-unit">ซม./10ครั้ง</span>
+            <button type="button" class="info-btn" data-help="s10Field" aria-label="คำอธิบายระยะจมจริง S10"></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1.2 หน้าตัดเสาเข็ม มอก. 396 และวัสดุ -->
+      <div class="grp-block">
+        <div class="grp-head">
+          <h3 class="grp-title">1.2 ข้อมูลเสาเข็ม (มอก. 396 / สี่เหลี่ยม / สปัน)</h3>
+          <span class="use-tag">คำนวณ Wp &amp; Ep อัตโนมัติ</span>
+        </div>
+        <div class="ios-card field-list">
+          <div class="field-row is-select">
+            <label class="field-lbl" for="in_pileCode">ขนาดและชนิดเสาเข็ม</label>
+            <select class="field-input" id="in_pileCode"></select>
+            <button type="button" class="info-btn" data-help="pileCode" aria-label="คำอธิบายหน้าตัดเสาเข็ม"></button>
+          </div>
+          <div class="field-row is-hidden" id="row_customAp">
+            <label class="field-lbl" for="in_customAp">พื้นที่หน้าตัดเสาเข็ม Ap</label>
+            <input class="field-input" id="in_customAp" type="number" inputmode="decimal" step="any" min="50">
+            <span class="field-unit">ซม.²</span>
+            <button type="button" class="info-btn" data-help="customAp" aria-label="คำอธิบายพื้นที่หน้าตัดเข็ม"></button>
+          </div>
+          <div class="field-row">
+            <label class="field-lbl" for="in_L">ความยาวเสาเข็ม L</label>
+            <input class="field-input" id="in_L" type="number" inputmode="decimal" step="0.5" min="2" max="60">
+            <span class="field-unit">ม.</span>
+            <button type="button" class="info-btn" data-help="L" aria-label="คำอธิบายความยาวเสาเข็ม"></button>
+          </div>
+          <div class="field-row">
+            <label class="field-lbl" for="in_fc">กำลังอัดคอนกรีตเข็ม f'c (Cylinder)</label>
+            <input class="field-input" id="in_fc" type="number" inputmode="decimal" step="any" min="150">
+            <span class="field-unit">ksc</span>
+            <button type="button" class="info-btn" data-help="fc" aria-label="คำอธิบายกำลังอัดคอนกรีตเสาเข็ม"></button>
+          </div>
+          <div class="prop-strip" id="pilePropStrip" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <!-- 1.3 ตุ้มตอกและระยะยก -->
+      <div class="grp-block">
+        <div class="grp-head">
+          <h3 class="grp-title">1.3 ข้อมูลตุ้มตอกและระยะยก (Hammer)</h3>
+          <span class="use-tag">ตรวจ Wr/Wp ≥ 0.5</span>
+        </div>
+        <div class="ios-card field-list">
+          <div class="field-row is-select">
+            <label class="field-lbl" for="in_hammerPreset">ประเภทตุ้มตอกเสาเข็ม</label>
+            <select class="field-input" id="in_hammerPreset">
+              <option value="drop_winch">Drop Hammer + Winch กว้านสลิง (eh = 0.75)</option>
+              <option value="drop_free">Free-Fall Drop ปล่อยตกอิสระ (eh = 0.85)</option>
+              <option value="diesel">Diesel Hammer ค้อนดีเซล (eh = 0.85)</option>
+              <option value="hydraulic">Hydraulic Hammer ค้อนไฮดรอลิก (eh = 0.85)</option>
+              <option value="custom">กำหนดประสิทธิภาพค้อน eh เอง</option>
+            </select>
+            <button type="button" class="info-btn" data-help="hammerPreset" aria-label="คำอธิบายประเภทค้อนตอก"></button>
+          </div>
+          <div class="field-row">
+            <label class="field-lbl" for="in_eh">ประสิทธิภาพค้อนตอก eh</label>
+            <input class="field-input" id="in_eh" type="number" inputmode="decimal" step="0.01" min="0.3" max="1.0">
+            <span class="field-unit">–</span>
+            <button type="button" class="info-btn" data-help="eh" aria-label="คำอธิบายประสิทธิภาพค้อน eh"></button>
+          </div>
+          <div class="field-row">
+            <label class="field-lbl" for="in_Wr">น้ำหนักตุ้มตอก Wr</label>
+            <input class="field-input" id="in_Wr" type="number" inputmode="decimal" step="0.1" min="0.5" max="30">
+            <span class="field-unit">ตัน</span>
+            <button type="button" class="info-btn" data-help="Wr" aria-label="คำอธิบายน้ำหนักตุ้มตอก Wr"></button>
+          </div>
+          <div class="field-row">
+            <label class="field-lbl" for="in_H">ระยะยกตุ้มตอก H</label>
+            <input class="field-input" id="in_H" type="number" inputmode="decimal" step="0.05" min="0.1" max="4.0">
+            <span class="field-unit">ม.</span>
+            <button type="button" class="info-btn" data-help="H" aria-label="คำอธิบายระยะยกตุ้ม H"></button>
+          </div>
+          <div class="ratio-alert" id="wrWpAlert" style="display:none"></div>
+        </div>
+      </div>
+
+      <!-- 1.4 พารามิเตอร์ Hiley & อัตราส่วนความปลอดภัย FS -->
+      <div class="grp-block">
+        <div class="grp-head">
+          <h3 class="grp-title">1.4 หมวกรองหัวเข็ม (Hiley) &amp; Safety Factor</h3>
+          <span class="use-tag">n = 0.25–0.50</span>
+        </div>
+        <div class="ios-card field-list">
+          <div class="field-row is-select">
+            <label class="field-lbl" for="in_cushionPreset">วัสดุรองหัวเข็ม (สัมประสิทธิ์ n)</label>
+            <select class="field-input" id="in_cushionPreset">
+              <option value="wood_worn">ไม้รอง/กระสอบสภาพใช้งาน (n = 0.25)</option>
+              <option value="wood_good">หมวกเหล็ก + ไม้เนื้อแข็ง/กระสอบ (n = 0.30)</option>
+              <option value="micarta">แผ่นพลาสติกวิศวกรรม Micarta (n = 0.40)</option>
+              <option value="steel_pad">หมวกเหล็กแผ่นรองบางบนเข็ม คสล. (n = 0.50)</option>
+              <option value="custom">กำหนดค่า n เอง (0.20–0.55)</option>
+            </select>
+            <button type="button" class="info-btn" data-help="nRest" aria-label="คำอธิบายสัมประสิทธิ์การสะท้อน n"></button>
+          </div>
+          <div class="field-row">
+            <label class="field-lbl" for="in_nRest">สัมประสิทธิ์การสะท้อน n (Hiley)</label>
+            <input class="field-input" id="in_nRest" type="number" inputmode="decimal" step="0.05" min="0.1" max="0.65">
+            <span class="field-unit">–</span>
+            <button type="button" class="info-btn" data-help="nRest" aria-label="คำอธิบายค่า n"></button>
+          </div>
+          <div class="seg-row">
+            <div class="seg-head">
+              <span class="field-lbl">วิธีคิดระยะยุบตัวชั่วคราว C = C₁ + C₂ + C₃</span>
+              <button type="button" class="info-btn" data-help="cMode" aria-label="คำอธิบายระยะยุบตัวชั่วคราว C"></button>
+            </div>
+            <div class="seg-ctrl" role="group" aria-label="วิธีคำนวณค่า C ในสูตร Hiley">
+              <button type="button" class="seg-btn" data-seg="cMode" data-val="auto" aria-pressed="true">คำนวณ C₂ จากหน่วยแรงเข็ม</button>
+              <button type="button" class="seg-btn" data-seg="cMode" data-val="manual" aria-pressed="false">ระบุ C₁, C₂, C₃ เอง</button>
+            </div>
+          </div>
+          <div class="field-row">
+            <label class="field-lbl" for="in_C1">ระยะยุบหมวกและวัสดุรองหัวเข็ม C₁</label>
+            <input class="field-input" id="in_C1" type="number" inputmode="decimal" step="0.05" min="0">
+            <span class="field-unit">ซม.</span>
+            <button type="button" class="info-btn" data-help="C13" aria-label="คำอธิบายค่า C1"></button>
+          </div>
+          <div class="field-row is-hidden" id="row_C2">
+            <label class="field-lbl" for="in_C2">ระยะหดตัวยืดหยุ่นตัวเสาเข็ม C₂</label>
+            <input class="field-input" id="in_C2" type="number" inputmode="decimal" step="0.05" min="0">
+            <span class="field-unit">ซม.</span>
+            <button type="button" class="info-btn" data-help="cMode" aria-label="คำอธิบายค่า C2"></button>
+          </div>
+          <div class="field-row">
+            <label class="field-lbl" for="in_C3">ระยะยุบตัวชั่วคราวของดินปลายเข็ม C₃</label>
+            <input class="field-input" id="in_C3" type="number" inputmode="decimal" step="0.05" min="0">
+            <span class="field-unit">ซม.</span>
+            <button type="button" class="info-btn" data-help="C13" aria-label="คำอธิบายค่า C3"></button>
+          </div>
+
+          <details class="adv-opt">
+            <summary>ปรับค่า Safety Factor (FS) รายสูตร</summary>
+            <div class="field-row">
+              <label class="field-lbl" for="in_fsDanish">FS สูตร Danish (แนะนำ 3.0)</label>
+              <input class="field-input" id="in_fsDanish" type="number" inputmode="decimal" step="0.1" min="1.5" max="6.0">
+              <span class="field-unit">เท่า</span>
+              <button type="button" class="info-btn" data-help="fs" aria-label="คำอธิบาย FS Danish"></button>
+            </div>
+            <div class="field-row">
+              <label class="field-lbl" for="in_fsHiley">FS สูตร Hiley (แนะนำ 3.0)</label>
+              <input class="field-input" id="in_fsHiley" type="number" inputmode="decimal" step="0.1" min="1.5" max="6.0">
+              <span class="field-unit">เท่า</span>
+              <button type="button" class="info-btn" data-help="fs" aria-label="คำอธิบาย FS Hiley"></button>
+            </div>
+            <div class="field-row">
+              <label class="field-lbl" for="in_fsJanbu">FS สูตร Modified Janbu (แนะนำ 3.5)</label>
+              <input class="field-input" id="in_fsJanbu" type="number" inputmode="decimal" step="0.1" min="1.5" max="6.0">
+              <span class="field-unit">เท่า</span>
+              <button type="button" class="info-btn" data-help="fs" aria-label="คำอธิบาย FS Janbu"></button>
+            </div>
+          </details>
+        </div>
+      </div>
+
+      <div class="reset-wrap">
+        <button type="button" class="btn-ios tinted" id="btnReset">รีเซ็ตเป็นค่าเริ่มต้น</button>
+      </div>
+    </section>
+
+    <!-- คอลัมน์ขวา: การ์ดเปรียบเทียบ 3 สูตร + รูปตัดเข็ม & กราฟ + รายการคำนวณ -->
+    <div class="results-col">
+      <!-- KPI เปรียบเทียบ 3 สูตรพร้อมกัน -->
+      <div class="kpi-tri-grid noprint" id="kpiTriGrid" aria-live="polite"></div>
+
+      <!-- รูปตัดเสาเข็ม + กราฟ Qa vs S10 -->
+      <div class="live-draw-card noprint">
+        <div class="live-draw-hdr">
+          <h3>หน้าตัดเสาเข็ม &amp; กราฟกำลังรับน้ำหนักปลอดภัย Qa เทียบระยะจม S₁₀</h3>
+          <span class="badge info" id="livePileBadge">I-26 · L = 18 ม.</span>
+        </div>
+        <div class="draw-grid">
+          <div class="draw-box svg-wrap" id="svgRigBox"></div>
+          <div class="draw-box svg-wrap" id="svgCurveBox"></div>
+        </div>
+      </div>
+
+      <!-- 2. สูตร Danish -->
+      <section class="app-sec" id="sec-2" aria-labelledby="h-sec-2">
+        <div class="sec-hdr">
+          <div>
+            <h2 id="h-sec-2">2. สูตร Danish Formula (Olsen &amp; Flaate)</h2>
+            <p class="sec-sub">คิดพลังงานยืดหยุ่นในตัวเสาเข็ม s₀ = √(eh·Wr·H·L / 2·Ap·Ep) · แตะแถวเพื่อดูการแทนค่า</p>
+          </div>
+          <div id="badgeSec2"></div>
+        </div>
+        <div class="ios-card" id="chkSec2"></div>
+      </section>
+
+      <!-- 3. สูตร Hiley -->
+      <section class="app-sec" id="sec-3" aria-labelledby="h-sec-3">
+        <div class="sec-hdr">
+          <div>
+            <h2 id="h-sec-3">3. สูตร Hiley Formula</h2>
+            <p class="sec-sub">คิดประสิทธิภาพการปะทะ ei ตามค่า n และระยะยุบตัวชั่วคราว C = C₁ + C₂ + C₃</p>
+          </div>
+          <div id="badgeSec3"></div>
+        </div>
+        <div class="ios-card" id="chkSec3"></div>
+      </section>
+
+      <!-- 4. สูตร Modified Janbu -->
+      <section class="app-sec" id="sec-4" aria-labelledby="h-sec-4">
+        <div class="sec-hdr">
+          <div>
+            <h2 id="h-sec-4">4. สูตร Modified Janbu Formula (Bowles)</h2>
+            <p class="sec-sub">คิดตัวคูณสหสัมพันธ์ cd = 0.75 + 0.15·(Wp/Wr) และพารามิเตอร์ไร้หน่วย λe</p>
+          </div>
+          <div id="badgeSec4"></div>
+        </div>
+        <div class="ios-card" id="chkSec4"></div>
+      </section>
+
+      <!-- 5. ตารางควบคุมหน้างานหลายความยาว (Multi-Length Field Control Table) -->
+      <section class="app-sec" id="sec-5" aria-labelledby="h-sec-5">
+        <div class="sec-hdr">
+          <div>
+            <h2 id="h-sec-5">5. ตารางควบคุมการตอกหน้างานตามความยาวเข็มจริง (L−4 ถึง L+4 ม.)</h2>
+            <p class="sec-sub">สำหรับวิศวกรสนามใช้คุม Last 10 Blows เมื่อระดับปลายเข็มตื้นหรือลึกกว่าความยาวมาตรฐาน</p>
+          </div>
+        </div>
+        <div class="ios-card ios-pad" id="multiLenCard"></div>
+      </section>
+
+      <!-- 6. สรุปผลและข้อมูลรายงาน A4 -->
+      <section class="app-sec" id="sec-6" aria-labelledby="h-sec-6">
+        <div class="sec-hdr">
+          <div>
+            <h2 id="h-sec-6">6. สรุปเปรียบเทียบทั้ง 3 สูตร &amp; ข้อมูลหัวกระดาษรายงาน A4</h2>
+            <p class="sec-sub">เทียบค่า S₁₀ (ซม. และ มม./10 ครั้ง), N₃₀ และอัตราส่วนความปลอดภัย</p>
+          </div>
+        </div>
+        <div id="verdictBox"></div>
+        <div class="ios-card ios-pad" id="summaryCard"></div>
+
+        <div class="noprint" style="margin-top:18px">
+          <div class="grp-head">
+            <h3 class="grp-title">ข้อมูลหัวกระดาษรายงาน A4 (ไม่บังคับ)</h3>
+            <span class="use-tag">พิมพ์ลง PDF</span>
+          </div>
+          <div class="ios-card field-list">
+            <div class="field-row no-unit">
+              <label class="field-lbl" for="pj_proj">ชื่อโครงการ</label>
+              <input class="field-input txt" id="pj_proj" type="text" placeholder="ระบุชื่อโครงการ / หมายเลขเสาเข็ม">
+              <button type="button" class="info-btn" data-help="proj" aria-label="คำอธิบายชื่อโครงการ"></button>
+            </div>
+            <div class="field-row no-unit">
+              <label class="field-lbl" for="pj_by">วิศวกรผู้คำนวณ</label>
+              <input class="field-input txt" id="pj_by" type="text" placeholder="ชื่อ-สกุล ผู้คำนวณ">
+              <button type="button" class="info-btn" data-help="by" aria-label="คำอธิบายผู้คำนวณ"></button>
+            </div>
+            <div class="field-row no-unit">
+              <label class="field-lbl" for="pj_lic">เลขทะเบียนใบอนุญาต</label>
+              <input class="field-input txt" id="pj_lic" type="text" placeholder="เช่น ภย.XXXXX / วย.XXXX">
+              <button type="button" class="info-btn" data-help="lic" aria-label="คำอธิบายเลขใบอนุญาต"></button>
+            </div>
+            <div class="field-row no-unit">
+              <label class="field-lbl" for="pj_date">วันที่คำนวณ</label>
+              <input class="field-input txt" id="pj_date" type="date">
+              <button type="button" class="info-btn" data-help="date" aria-label="คำอธิบายวันที่"></button>
+            </div>
+          </div>
+          <div style="margin-top:12px">
+            <button type="button" class="btn-ios primary" id="btnOpenReportBottom">📄 เปิดตัวอย่างรายงาน A4 และพิมพ์ PDF</button>
+          </div>
+        </div>
+      </section>
+
+      <div id="ckFooterContainer"></div>
+    </div>
+  </main>
+</div>
+
+<!-- Bottom Sheet / Modal -->
+<div class="sheet-backdrop noprint" id="sheetBackdrop" aria-hidden="true">
+  <div class="sheet-panel" id="sheetPanel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-handle-zone" aria-hidden="true"><div class="sheet-handle"></div></div>
+    <div class="sheet-hdr">
+      <h3 class="sheet-title" id="sheetTitle">รายละเอียด</h3>
+      <button type="button" class="sheet-close" id="sheetCloseBtn">ปิด</button>
+    </div>
+    <div class="sheet-body" id="sheetBody"></div>
+  </div>
+</div>
+
+<!-- Full-Screen A4 Report Preview Overlay -->
+<div class="report-overlay noprint" id="reportOverlay" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="reportTitle">
+  <div class="report-topbar">
+    <h3 class="report-title" id="reportTitle">รายการคำนวณเสาเข็มตอก Last 10 Blows (A4)</h3>
+    <div class="report-actions">
+      <button type="button" class="report-print-btn" id="btnReportPrint">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        <span>พิมพ์ PDF (ฟรี มีลายน้ำ)</span>
+      </button>
+      <button type="button" class="sheet-close" id="btnReportClose">ปิด</button>
+    </div>
+  </div>
+  <div class="report-viewport" id="reportViewport">
+    <div class="a4-scale-outer" id="a4ScaleOuter">
+      <div class="a4-sheet" id="a4Sheet"></div>
+    </div>
+  </div>
+</div>
+
+<script src="../shared/config.js"></script>
+<script src="../shared/calc-kit.js"></script>
+<script>
+(function(){
+'use strict';
+
+const CK = window.CalcKit;
+
+/* ============================================================================
+   1. ฐานข้อมูลหน้าตัดเสาเข็มคอนกรีตอัดแรงมาตรฐาน มอก. 396 / สี่เหลี่ยมตัน / สปันไพล์
+   ============================================================================ */
+const PILE_CATALOG = [
+  // เสาเข็มตัวไออัดแรง มอก. 396
+  { code: 'I-18',  label: 'เข็มตัวไอ I-18 (มอก. 396)',  group: 'เสาเข็มตัวไออัดแรง (มอก. 396)', shape: 'I',  size_cm: 18, Ap: 274.5 },
+  { code: 'I-22',  label: 'เข็มตัวไอ I-22 (มอก. 396)',  group: 'เสาเข็มตัวไออัดแรง (มอก. 396)', shape: 'I',  size_cm: 22, Ap: 386.0 },
+  { code: 'I-26',  label: 'เข็มตัวไอ I-26 (มอก. 396)',  group: 'เสาเข็มตัวไออัดแรง (มอก. 396)', shape: 'I',  size_cm: 26, Ap: 489.0 },
+  { code: 'I-30',  label: 'เข็มตัวไอ I-30 (มอก. 396)',  group: 'เสาเข็มตัวไออัดแรง (มอก. 396)', shape: 'I',  size_cm: 30, Ap: 660.0 },
+  { code: 'I-35',  label: 'เข็มตัวไอ I-35 (มอก. 396)',  group: 'เสาเข็มตัวไออัดแรง (มอก. 396)', shape: 'I',  size_cm: 35, Ap: 880.0 },
+  { code: 'I-40',  label: 'เข็มตัวไอ I-40 (มอก. 396)',  group: 'เสาเข็มตัวไออัดแรง (มอก. 396)', shape: 'I',  size_cm: 40, Ap: 1240.0 },
+  { code: 'I-45',  label: 'เข็มตัวไอ I-45 (มอก. 396)',  group: 'เสาเข็มตัวไออัดแรง (มอก. 396)', shape: 'I',  size_cm: 45, Ap: 1549.0 },
+
+  // เสาเข็มสี่เหลี่ยมตันอัดแรง
+  { code: '□18',   label: 'เข็มสี่เหลี่ยมตัน □18×18 ซม.', group: 'เสาเข็มสี่เหลี่ยมตันอัดแรง',   shape: 'SQ', size_cm: 18, Ap: 324.0 },
+  { code: '□22',   label: 'เข็มสี่เหลี่ยมตัน □22×22 ซม.', group: 'เสาเข็มสี่เหลี่ยมตันอัดแรง',   shape: 'SQ', size_cm: 22, Ap: 484.0 },
+  { code: '□26',   label: 'เข็มสี่เหลี่ยมตัน □26×26 ซม.', group: 'เสาเข็มสี่เหลี่ยมตันอัดแรง',   shape: 'SQ', size_cm: 26, Ap: 676.0 },
+  { code: '□30',   label: 'เข็มสี่เหลี่ยมตัน □30×30 ซม.', group: 'เสาเข็มสี่เหลี่ยมตันอัดแรง',   shape: 'SQ', size_cm: 30, Ap: 900.0 },
+  { code: '□35',   label: 'เข็มสี่เหลี่ยมตัน □35×35 ซม.', group: 'เสาเข็มสี่เหลี่ยมตันอัดแรง',   shape: 'SQ', size_cm: 35, Ap: 1225.0 },
+  { code: '□40',   label: 'เข็มสี่เหลี่ยมตัน □40×40 ซม.', group: 'เสาเข็มสี่เหลี่ยมตันอัดแรง',   shape: 'SQ', size_cm: 40, Ap: 1600.0 },
+
+  // เสาเข็มกลมแรงเหวี่ยงอัดแรง (Spun Pile มอก. 398)
+  { code: 'Ø25',   label: 'เข็มกลมแรงเหวี่ยง Spun Ø25 ซม.', group: 'เสาเข็มกลมแรงเหวี่ยง (Spun Pile)', shape: 'SP', size_cm: 25, wall_cm: 5.5, Ap: 336.9 },
+  { code: 'Ø30',   label: 'เข็มกลมแรงเหวี่ยง Spun Ø30 ซม.', group: 'เสาเข็มกลมแรงเหวี่ยง (Spun Pile)', shape: 'SP', size_cm: 30, wall_cm: 6.0, Ap: 452.4 },
+  { code: 'Ø35',   label: 'เข็มกลมแรงเหวี่ยง Spun Ø35 ซม.', group: 'เสาเข็มกลมแรงเหวี่ยง (Spun Pile)', shape: 'SP', size_cm: 35, wall_cm: 6.5, Ap: 582.0 },
+  { code: 'Ø40',   label: 'เข็มกลมแรงเหวี่ยง Spun Ø40 ซม.', group: 'เสาเข็มกลมแรงเหวี่ยง (Spun Pile)', shape: 'SP', size_cm: 40, wall_cm: 7.5, Ap: 765.8 },
+  { code: 'Ø50',   label: 'เข็มกลมแรงเหวี่ยง Spun Ø50 ซม.', group: 'เสาเข็มกลมแรงเหวี่ยง (Spun Pile)', shape: 'SP', size_cm: 50, wall_cm: 9.0, Ap: 1159.2 },
+  { code: 'Ø60',   label: 'เข็มกลมแรงเหวี่ยง Spun Ø60 ซม.', group: 'เสาเข็มกลมแรงเหวี่ยง (Spun Pile)', shape: 'SP', size_cm: 60, wall_cm: 10.0, Ap: 1570.8 },
+
+  // กำหนดพื้นที่หน้าตัดเอง
+  { code: 'CUSTOM', label: 'กำหนดพื้นที่หน้าตัด Ap เอง', group: 'กำหนดเอง (Custom)', shape: 'SQ', size_cm: 25, Ap: 500.0 }
+];
+
+const HAMMER_PRESETS = {
+  drop_winch: { label: 'Drop Hammer + Winch กว้านสลิง', eh: 0.75 },
+  drop_free:  { label: 'Free-Fall Drop ปล่อยตกอิสระ',   eh: 0.85 },
+  diesel:     { label: 'Diesel Hammer ค้อนดีเซล',       eh: 0.85 },
+  hydraulic:  { label: 'Hydraulic Hammer ค้อนไฮดรอลิก', eh: 0.85 },
+  custom:     { label: 'กำหนดประสิทธิภาพค้อนเอง',        eh: null }
+};
+
+const CUSHION_PRESETS = {
+  wood_worn: { label: 'ไม้รอง/กระสอบสภาพใช้งาน', n: 0.25 },
+  wood_good: { label: 'หมวกเหล็ก + ไม้เนื้อแข็ง/กระสอบมาตรฐาน', n: 0.30 },
+  micarta:   { label: 'แผ่นพลาสติกวิศวกรรม Micarta', n: 0.40 },
+  steel_pad: { label: 'หมวกเหล็กมีแผ่นรองบางบนเข็ม คสล.', n: 0.50 },
+  custom:    { label: 'กำหนดค่า n เอง', n: null }
+};
+
+function defaultState(){
+  return {
+    calcMode: 'findBlow', // 'findBlow' | 'checkField'
+    Qa: 25,
+    s10Field: 4.5,
+    pileCode: 'I-26',
+    customAp: 500,
+    L: 18,
+    fc: 350,
+    hammerPreset: 'drop_winch',
+    eh: 0.75,
+    Wr: 4.0,
+    H: 0.50,
+    cushionPreset: 'wood_good',
+    nRest: 0.30,
+    cMode: 'auto', // 'auto' | 'manual'
+    C1: 0.20,
+    C2: 0.50,
+    C3: 0.20,
+    fsDanish: 3.0,
+    fsHiley: 3.0,
+    fsJanbu: 3.5
+  };
+}
+
+const HELP_MAP = {
+  calcMode: {
+    title: 'โหมดคำนวณเสาเข็มตอก 2 ทิศทาง',
+    desc: '1) "หาค่า Last 10 Blows": กรอกน้ำหนักปลอดภัย Qa เพื่อหาค่าระยะจมสูงสุดที่ยอมให้ต่อการตอก 10 ครั้งสุดท้าย (S₁₀) สำหรับส่งให้ผู้ควบคุมงานตอกเสาเข็ม\n2) "ตรวจผลตอกจริง S₁₀": กรอกค่าระยะจมจริงที่วัดได้จากสนามเพื่อตรวจว่ากำลังรับน้ำหนักปลอดภัยผ่านเกณฑ์หรือไม่',
+    rec: 'เปรียบเทียบทั้ง Danish, Hiley และ Modified Janbu ควบคู่กับข้อมูลชั้นดินเสมอ'
+  },
+  Qa: {
+    title: 'น้ำหนักบรรทุกปลอดภัยเป้าหมาย (Qa)',
+    desc: 'กำลังรับน้ำหนักใช้งานปลอดภัยของเสาเข็ม 1 ต้น (Safe / Design Load) ก่อนคูณอัตราส่วนความปลอดภัย FS',
+    rec: 'ตรวจสอบไม่ให้เกินกำลังวัสดุของหน้าตัดคอนกรีตเสาเข็มตามผู้ผลิตกำหนด'
+  },
+  s10Field: {
+    title: 'ระยะจมจริงจากการตอก 10 ครั้งสุดท้าย (S₁₀)',
+    desc: 'ระยะจมสะสมของเสาเข็มเมื่อตอกด้วยระยะยกคงที่ H จำนวน 10 ครั้งสุดท้าย วัดจากกระดาษกราฟเช็คโบว์ (Blow Count)',
+    rec: 'ไม่ควรตอกแข็งเกิน S₁₀ < 0.5 ซม./10 ครั้ง (5 มม./10 ครั้ง) เพราะเสี่ยงหัวหรือลำเสาเข็มแตกร้าว (Over-driving)'
+  },
+  pileCode: {
+    title: 'หน้าตัดเสาเข็มมาตรฐาน มอก. 396 และ มอก. 398',
+    desc: 'เลือกขนาดเสาเข็มตัวไออัดแรง (I-18 ถึง I-45), เสาเข็มสี่เหลี่ยมตัน (□18 ถึง □40) หรือเสาเข็มกลมแรงเหวี่ยง Spun Pile (Ø25 ถึง Ø60) ระบบดึงพื้นที่หน้าตัดจริง Ap และคำนวณน้ำหนักเสาเข็ม Wp = 2.4·Ap·L อัตโนมัติ',
+    std: 'มอก. 396-2549 และ มอก. 398-2537'
+  },
+  customAp: {
+    title: 'พื้นที่หน้าตัดเสาเข็มกำหนดเอง (Ap)',
+    desc: 'กรอกพื้นที่เนื้อคอนกรีตสุทธิของหน้าตัดเสาเข็มในหน่วยตารางเซนติเมตร (ซม.²)'
+  },
+  L: {
+    title: 'ความยาวเสาเข็มทั้งหมด (L)',
+    desc: 'ความยาวรวมของเสาเข็มที่ใช้ตอก (รวมท่อนต่อเชื่อม) ยิ่งเข็มยาว การหดตัวยืดหยุ่นชั่วคราวในตัวเสาเข็ม (s₀ และ C₂) จะมากขึ้น ทำให้ค่า S₁₀ ที่ต้องการลดลง',
+    rec: 'ดูตารางข้อ 5 เพื่อเตรียมค่า S₁₀ สำหรับกรณีความยาวตอกจริงสั้นหรือยาวกว่าแบบ ±2 ถึง ±4 ม.'
+  },
+  fc: {
+    title: 'กำลังอัดประลัยคอนกรีตเสาเข็ม (f\'c ทรงกระบอก)',
+    desc: 'ใช้ประเมินโมดูลัสยืดหยุ่นของคอนกรีตเสาเข็ม Ep = 15,100·√f\'c (ksc) = 15.1·√f\'c (ตัน/ซม.²)',
+    rec: 'เสาเข็มอัดแรง มอก. ทั่วไปใช้ f\'c ≈ 320–380 ksc · เสาเข็ม Spun Pile ใช้ f\'c ≈ 400–500 ksc',
+    std: 'ACI 318 / วสท.'
+  },
+  hammerPreset: {
+    title: 'ประเภทค้อนตอกเสาเข็มและประสิทธิภาพ (eh)',
+    desc: 'พลังงานจริงที่ส่งถึงหมวกครอบหัวเข็มจะลดลงจากแรงเสียดทานของเชือกสลิง กว้าน หรือกลไกลูกสูบ',
+    rec: 'ตุ้มปล่อยด้วยกว้านสลิง (Drop + Winch) eh = 0.70–0.75 · ตุ้มปล่อยตกอิสระ / ค้อนดีเซล / ค้อนไฮดรอลิก eh = 0.80–0.85',
+    std: 'Bowles — Foundation Analysis and Design'
+  },
+  eh: {
+    title: 'ประสิทธิภาพค้อนตอก (eh)',
+    desc: 'สัดส่วนพลังงานจลน์จริงก่อนกระทบหัวเข็มเทียบกับพลังงานศักย์ Wr·H (ค่าปกติ 0.65–0.90)'
+  },
+  Wr: {
+    title: 'น้ำหนักตุ้มตอก (Wr)',
+    desc: 'น้ำหนักเฉพาะตัวลูกตุ้มเหล็กหรือลูกสูบกระแทก (Ram Weight)',
+    rec: 'น้ำหนักตุ้ม Wr ควรไม่น้อยกว่า 0.5 เท่าของน้ำหนักเสาเข็ม Wp (แนะนำ Wr/Wp = 0.5–1.5) เพื่อส่งผ่านคลื่นแรงอัดลงปลายเข็มได้อย่างมีประสิทธิภาพและไม่ทำให้หัวเข็มแตก'
+  },
+  H: {
+    title: 'ระยะยกตุ้มตอก (H)',
+    desc: 'ความสูงระยะปล่อยตุ้มตอกคงที่ขณะเช็ค Last 10 Blows',
+    rec: 'ตุ้มตอกเสาเข็มคอนกรีตอัดแรงในไทยนิยมใช้ H = 0.30–0.60 ม. (30–60 ซม.) ไม่ควรยกสูงเกินไปเพราะเสี่ยงเกิดแรงดึงสะท้อนทำเสาเข็มร้าว'
+  },
+  nRest: {
+    title: 'สัมประสิทธิ์การสะท้อนกลับ (Coefficient of Restitution, n)',
+    desc: 'ค่าความยืดหยุ่นของการชนระหว่างตุ้มตอกกับหมวกและวัสดุรองหัวเข็มในสูตร Hiley ต้องมีค่าระหว่าง 0 ถึง 0.55 เท่านั้น (ห้ามใช้ค่า > 1.0 เด็ดขาด)',
+    rec: 'ไม้รอง/กระสอบสภาพใช้งาน n = 0.25 · หมวกเหล็ก+ไม้เนื้อแข็ง/กระสอบมาตรฐาน n = 0.30 · แผ่น Micarta n = 0.40 · หมวกเหล็กแผ่นรองบางบนเข็มคอนกรีต n = 0.50',
+    std: 'Hiley / Tomlinson — Pile Design and Construction Practice'
+  },
+  cMode: {
+    title: 'ระยะยุบตัวชั่วคราวรวม (C = C₁ + C₂ + C₃) ในสูตร Hiley',
+    desc: 'ประกอบด้วย C₁ (การยุบตัวของหมวกและกระสอบรองหัวเข็ม), C₂ (การหดตัวยืดหยุ่นของลำเสาเข็ม = Qu·L / 2·Ap·Ep) และ C₃ (การยุบตัวชั่วคราวของดินที่ปลายเข็ม Quake) โหมดอัตโนมัติจะแก้สมการหา C₂ ให้สอดคล้องกับ Qu อย่างแม่นยำ',
+    std: 'Tomlinson / Hiley Formula'
+  },
+  C13: {
+    title: 'ค่า C₁ (วัสดุรองหัวเข็ม) และ C₃ (ดินปลายเข็ม)',
+    desc: 'ค่าการยุบตัวชั่วคราวขณะกระแทก: C₁ ของหมวกครอบและไม้/กระสอบรองหัวเข็มปกติ 0.15–0.40 ซม. และ C₃ (Soil Quake) ของดินปลายเข็มปกติ 0.10–0.30 ซม.',
+    rec: 'ค่าเริ่มต้นมาตรฐาน: C₁ = 0.20 ซม., C₃ = 0.20 ซม.'
+  },
+  fs: {
+    title: 'อัตราส่วนความปลอดภัย (Factor of Safety, FS)',
+    desc: 'ตัวหารลดทอนกำลังประลัย Qu เป็นกำลังปลอดภัย Qa = Qu / FS ตามความคลาดเคลื่อนทางสถิติของแต่ละสูตร',
+    rec: 'Danish Formula: FS = 3.0 · Hiley Formula: FS = 3.0 (2.5–3.0) · Modified Janbu (Bowles): FS = 3.5–4.5 (ค่าเริ่มต้น 3.5)',
+    std: 'Bowles / วสท.'
+  }
+};
+
+function findPileSpec(code, customAp){
+  const key = String(code || 'I-26').trim();
+  const norm = key.toUpperCase().replace(/^SQ-?/, '□').replace(/^SP-?/, 'Ø');
+  for (let i = 0; i < PILE_CATALOG.length; i++){
+    const p = PILE_CATALOG[i];
+    if (p.code.toUpperCase() === key.toUpperCase() || p.code.toUpperCase() === norm){
+      if (p.code === 'CUSTOM'){
+        const ap = Math.max(20, Number(customAp) || 500);
+        return Object.assign({}, p, { Ap: ap, size_cm: Math.round(Math.sqrt(ap)) });
+      }
+      return p;
+    }
+  }
+  return PILE_CATALOG[2]; // I-26 default
+}
+
+/* ============================================================================
+   2. Exact Closed-Form Solvers for Danish, Hiley, and Modified Janbu
+      (Forward s -> Qu AND Exact Closed-Form Inverse Qu -> s)
+   ============================================================================ */
+function calcHileyImpactEff(Wr, Wp, n){
+  const denom = Wr + Wp;
+  if (denom <= 0) return 1;
+  const base = (Wr + n * n * Wp) / denom;
+  if (Wr > n * Wp) return base;
+  const diff = (Wr - n * Wp) / denom;
+  return Math.max(0.05, base - diff * diff);
+}
+
+function evaluateThreeFormulasAtLength(L_m, core){
+  const L_cm = L_m * 100.0;
+  const Wp   = 2.40 * (core.Ap / 10000.0) * L_m; // tons
+  const E_blow = core.eh * core.Wr * core.H_cm;  // ton-cm
+  const EA = core.Ap * core.Ep;                  // tons
+
+  // 1) DANISH FORMULA
+  const s0 = Math.sqrt((E_blow * L_cm) / (2.0 * EA)); // cm
+  const Qu_max_danish = s0 > 0 ? (E_blow / s0) : 0;
+
+  let danish = {};
+  if (core.calcMode === 'findBlow'){
+    const Qu_req = core.Qa * core.fsDanish;
+    const s_req  = (E_blow / Qu_req) - s0; // cm/blow
+    const s10    = s_req * 10.0;
+    const refusal = s_req <= 0;
+    const hardWarn = !refusal && s10 < 0.5;
+    danish = {
+      Qu_req: Qu_req,
+      Qu_cap: refusal ? Qu_max_danish : Qu_req,
+      Qa_cap: (refusal ? Qu_max_danish : Qu_req) / core.fsDanish,
+      s: s_req,
+      s10: s10,
+      s10_mm: s10 * 10.0,
+      N10: refusal ? Infinity : Math.ceil(10.0 / s_req),
+      N30: refusal ? Infinity : Math.ceil(30.0 / s_req),
+      s0: s0,
+      FS_req: core.fsDanish,
+      FS_act: core.Qa > 0 ? ((refusal ? Qu_max_danish : Qu_req) / core.Qa) : 0,
+      refusal: refusal,
+      hardWarn: hardWarn,
+      pass: !refusal
+    };
+  } else {
+    const s = core.sField;
+    const Qu = E_blow / (s + s0);
+    const Qa_cap = Qu / core.fsDanish;
+    const FS_act = core.Qa > 0 ? (Qu / core.Qa) : 0;
+    const pass = Qa_cap >= core.Qa - 1e-7;
+    const hardWarn = core.s10Field < 0.5;
+    danish = {
+      Qu_req: core.Qa * core.fsDanish,
+      Qu_cap: Qu,
+      Qa_cap: Qa_cap,
+      s: s,
+      s10: core.s10Field,
+      s10_mm: core.s10Field * 10.0,
+      N10: Math.ceil(10.0 / s),
+      N30: Math.ceil(30.0 / s),
+      s0: s0,
+      FS_req: core.fsDanish,
+      FS_act: FS_act,
+      refusal: false,
+      hardWarn: hardWarn,
+      pass: pass
+    };
+  }
+
+  // 2) HILEY FORMULA
+  const ei = calcHileyImpactEff(core.Wr, Wp, core.nRest);
+  const E_eff = E_blow * ei;
+  const alpha2 = L_cm / (2.0 * EA); // C2 = alpha2 * Qu when cMode === 'auto'
+
+  let hiley = {};
+  if (core.calcMode === 'findBlow'){
+    const Qu_req = core.Qa * core.fsHiley;
+    const C2_val = core.cMode === 'auto' ? (alpha2 * Qu_req) : core.C2;
+    const C_tot  = core.C1 + C2_val + core.C3;
+    const s_req  = (E_eff / Qu_req) - 0.5 * C_tot;
+    const s10    = s_req * 10.0;
+    const refusal = s_req <= 0;
+    const hardWarn = !refusal && s10 < 0.5;
+    // Max Qu at s = 0
+    let Qu_max_h;
+    if (core.cMode === 'auto' && alpha2 > 0){
+      const b0 = 0.5 * (core.C1 + core.C3);
+      Qu_max_h = (-b0 + Math.sqrt(b0 * b0 + 2.0 * alpha2 * E_eff)) / alpha2;
+    } else {
+      Qu_max_h = C_tot > 0 ? (E_eff / (0.5 * C_tot)) : 0;
+    }
+    hiley = {
+      ei: ei,
+      C1: core.C1,
+      C2: C2_val,
+      C3: core.C3,
+      C: C_tot,
+      Qu_req: Qu_req,
+      Qu_cap: refusal ? Qu_max_h : Qu_req,
+      Qa_cap: (refusal ? Qu_max_h : Qu_req) / core.fsHiley,
+      s: s_req,
+      s10: s10,
+      s10_mm: s10 * 10.0,
+      N10: refusal ? Infinity : Math.ceil(10.0 / s_req),
+      N30: refusal ? Infinity : Math.ceil(30.0 / s_req),
+      FS_req: core.fsHiley,
+      FS_act: core.Qa > 0 ? ((refusal ? Qu_max_h : Qu_req) / core.Qa) : 0,
+      refusal: refusal,
+      hardWarn: hardWarn,
+      pass: !refusal
+    };
+  } else {
+    const s = core.sField;
+    let Qu, C2_val, C_tot;
+    if (core.cMode === 'auto' && alpha2 > 0){
+      const bH = s + 0.5 * (core.C1 + core.C3);
+      Qu = (-bH + Math.sqrt(bH * bH + 2.0 * alpha2 * E_eff)) / alpha2;
+      C2_val = alpha2 * Qu;
+      C_tot  = core.C1 + C2_val + core.C3;
+    } else {
+      C2_val = core.C2;
+      C_tot  = core.C1 + C2_val + core.C3;
+      Qu = E_eff / (s + 0.5 * C_tot);
+    }
+    const Qa_cap = Qu / core.fsHiley;
+    const FS_act = core.Qa > 0 ? (Qu / core.Qa) : 0;
+    const pass = Qa_cap >= core.Qa - 1e-7;
+    const hardWarn = core.s10Field < 0.5;
+    hiley = {
+      ei: ei,
+      C1: core.C1,
+      C2: C2_val,
+      C3: core.C3,
+      C: C_tot,
+      Qu_req: core.Qa * core.fsHiley,
+      Qu_cap: Qu,
+      Qa_cap: Qa_cap,
+      s: s,
+      s10: core.s10Field,
+      s10_mm: core.s10Field * 10.0,
+      N10: Math.ceil(10.0 / s),
+      N30: Math.ceil(30.0 / s),
+      FS_req: core.fsHiley,
+      FS_act: FS_act,
+      refusal: false,
+      hardWarn: hardWarn,
+      pass: pass
+    };
+  }
+
+  // 3) MODIFIED JANBU FORMULA (Bowles)
+  const cd = 0.75 + 0.15 * (Wp / core.Wr);
+  const Ke = (E_blow * L_cm) / EA; // cm²
+  const Qu_max_janbu = Ke > 0 ? (E_blow / Math.sqrt(Ke)) : 0;
+
+  let janbu = {};
+  if (core.calcMode === 'findBlow'){
+    const Qu_req = core.Qa * core.fsJanbu;
+    const s_req = (1.0 / (2.0 * cd)) * ((E_blow / Qu_req) - ((Qu_req * L_cm) / EA));
+    const s10   = s_req * 10.0;
+    const refusal = s_req <= 0;
+    const hardWarn = !refusal && s10 < 0.5;
+    const lambda_e = (!refusal && s_req > 0) ? (Ke / (s_req * s_req)) : Infinity;
+    const ku = (!refusal && s_req > 0) ? (cd * (1.0 + Math.sqrt(1.0 + lambda_e / (cd * cd)))) : Infinity;
+    janbu = {
+      cd: cd,
+      lambda_e: lambda_e,
+      ku: ku,
+      Qu_req: Qu_req,
+      Qu_cap: refusal ? Qu_max_janbu : Qu_req,
+      Qa_cap: (refusal ? Qu_max_janbu : Qu_req) / core.fsJanbu,
+      s: s_req,
+      s10: s10,
+      s10_mm: s10 * 10.0,
+      N10: refusal ? Infinity : Math.ceil(10.0 / s_req),
+      N30: refusal ? Infinity : Math.ceil(30.0 / s_req),
+      FS_req: core.fsJanbu,
+      FS_act: core.Qa > 0 ? ((refusal ? Qu_max_janbu : Qu_req) / core.Qa) : 0,
+      refusal: refusal,
+      hardWarn: hardWarn,
+      pass: !refusal
+    };
+  } else {
+    const s = core.sField;
+    const lambda_e = Ke / (s * s);
+    const ku = cd * (1.0 + Math.sqrt(1.0 + lambda_e / (cd * cd)));
+    const Qu = E_blow / (ku * s);
+    const Qa_cap = Qu / core.fsJanbu;
+    const FS_act = core.Qa > 0 ? (Qu / core.Qa) : 0;
+    const pass = Qa_cap >= core.Qa - 1e-7;
+    const hardWarn = core.s10Field < 0.5;
+    janbu = {
+      cd: cd,
+      lambda_e: lambda_e,
+      ku: ku,
+      Qu_req: core.Qa * core.fsJanbu,
+      Qu_cap: Qu,
+      Qa_cap: Qa_cap,
+      s: s,
+      s10: core.s10Field,
+      s10_mm: core.s10Field * 10.0,
+      N10: Math.ceil(10.0 / s),
+      N30: Math.ceil(30.0 / s),
+      FS_req: core.fsJanbu,
+      FS_act: FS_act,
+      refusal: false,
+      hardWarn: hardWarn,
+      pass: pass
+    };
+  }
+
+  return {
+    L_m: L_m,
+    L_cm: L_cm,
+    Wp: Wp,
+    wrWpRatio: Wp > 0 ? (core.Wr / Wp) : 99,
+    danish: danish,
+    hiley: hiley,
+    janbu: janbu
+  };
+}
+
+/* Forward Qa(S10) curve helper for plotting Panel 2 SVG across S10 = 0.25..15 cm/10 blows */
+function computeQaAtS10(s10_cm, L_m, core){
+  const s = Math.max(0.005, s10_cm / 10.0);
+  const L_cm = L_m * 100.0;
+  const Wp = 2.40 * (core.Ap / 10000.0) * L_m;
+  const E_blow = core.eh * core.Wr * core.H_cm;
+  const EA = core.Ap * core.Ep;
+
+  // Danish
+  const s0 = Math.sqrt((E_blow * L_cm) / (2.0 * EA));
+  const Qa_danish = (E_blow / (s + s0)) / core.fsDanish;
+
+  // Hiley
+  const ei = calcHileyImpactEff(core.Wr, Wp, core.nRest);
+  const E_eff = E_blow * ei;
+  const alpha2 = L_cm / (2.0 * EA);
+  let Qu_h;
+  if (core.cMode === 'auto' && alpha2 > 0){
+    const bH = s + 0.5 * (core.C1 + core.C3);
+    Qu_h = (-bH + Math.sqrt(bH * bH + 2.0 * alpha2 * E_eff)) / alpha2;
+  } else {
+    Qu_h = E_eff / (s + 0.5 * (core.C1 + core.C2 + core.C3));
+  }
+  const Qa_hiley = Qu_h / core.fsHiley;
+
+  // Modified Janbu
+  const cd = 0.75 + 0.15 * (Wp / core.Wr);
+  const Ke = (E_blow * L_cm) / EA;
+  const Qu_j = E_blow / (cd * s + Math.sqrt(cd * cd * s * s + Ke));
+  const Qa_janbu = Qu_j / core.fsJanbu;
+
+  return { danish: Qa_danish, hiley: Qa_hiley, janbu: Qa_janbu };
+}
+
+/* ============================================================================
+   3. Main Pure Calculation Engine — window.PileCalc.compute(state)
+   ============================================================================ */
+function compute(rawState){
+  const st = Object.assign(defaultState(), rawState || {});
+
+  const calcMode = st.calcMode === 'checkField' ? 'checkField' : 'findBlow';
+  const Qa       = Math.max(0.5, Number(st.Qa) || 25);
+  const s10Field = Math.max(0.05, Number(st.s10Field) || 4.5);
+  const sField   = s10Field / 10.0;
+
+  const pileSpec = findPileSpec(st.pileCode, st.customAp);
+  const Ap       = pileSpec.Ap;
+  const L        = Math.max(2.0, Number(st.L) || 18);
+  const fc       = Math.max(100, Number(st.fc) || 350);
+  const Ep       = (Number(st.Ep_custom) > 0) ? Number(st.Ep_custom) : (15.1 * Math.sqrt(fc)); // tons/cm²
+
+  const eh       = Math.min(1.0, Math.max(0.25, Number(st.eh) || 0.75));
+  const Wr       = Math.max(0.3, Number(st.Wr) || 4.0);
+  const H        = Math.max(0.05, Number(st.H) || 0.50);
+  const H_cm     = H * 100.0;
+
+  // Strictly fix Excel bug: restitution coefficient n bounded to [0.05, 0.65]
+  const rawN     = Number(st.nRest);
+  const nRest    = isNaN(rawN) ? 0.30 : Math.min(0.65, Math.max(0.05, rawN));
+  const cMode    = st.cMode === 'manual' ? 'manual' : 'auto';
+  const C1       = Math.max(0, isNaN(Number(st.C1)) ? 0.20 : Number(st.C1));
+  const C2       = Math.max(0, isNaN(Number(st.C2)) ? 0.50 : Number(st.C2));
+  const C3       = Math.max(0, isNaN(Number(st.C3)) ? 0.20 : Number(st.C3));
+
+  const fsDanish = Math.max(1.2, Number(st.fsDanish) || 3.0);
+  const fsHiley  = Math.max(1.2, Number(st.fsHiley) || 3.0);
+  const fsJanbu  = Math.max(1.2, Number(st.fsJanbu) || 3.5);
+
+  const core = {
+    calcMode: calcMode,
+    Qa: Qa,
+    s10Field: s10Field,
+    sField: sField,
+    Ap: Ap,
+    fc: fc,
+    Ep: Ep,
+    eh: eh,
+    Wr: Wr,
+    H: H,
+    H_cm: H_cm,
+    nRest: nRest,
+    cMode: cMode,
+    C1: C1,
+    C2: C2,
+    C3: C3,
+    fsDanish: fsDanish,
+    fsHiley: fsHiley,
+    fsJanbu: fsJanbu
+  };
+
+  const main = evaluateThreeFormulasAtLength(L, core);
+  const Wp = main.Wp;
+  const wrWpRatio = main.wrWpRatio;
+  const lowHammerWarn = wrWpRatio < 0.50;
+  const E_blow = eh * Wr * H_cm;
+
+  // Multi-Length Field Control Table: [L-4, L-2, L, L+2, L+4] (clamped >= 2 m)
+  const offsets = [-4, -2, 0, 2, 4];
+  const seenLens = {};
+  const multiLengths = [];
+  offsets.forEach(function(off){
+    const Lm = Math.max(2.0, Number((L + off).toFixed(2)));
+    const key = Lm.toFixed(2);
+    if (!seenLens[key]){
+      seenLens[key] = true;
+      const ev = evaluateThreeFormulasAtLength(Lm, core);
+      ev.isDesignLen = Math.abs(Lm - L) < 1e-6;
+      ev.offset = Lm - L;
+      multiLengths.push(ev);
+    }
+  });
+
+  // Build Checklist Sections for CalcKit
+  const F = CK.fmt;
+  const d = main.danish;
+  const h = main.hiley;
+  const j = main.janbu;
+
+  // Section 2: Danish Checklist
+  const dState = !d.pass ? 'fail' : ((d.hardWarn || lowHammerWarn) ? 'warn' : 'pass');
+  const dLabel = !d.pass
+    ? (calcMode === 'findBlow' ? '✕ ตอกไม่ลง (s ≤ 0)' : '✕ กำลังไม่ผ่าน')
+    : (d.hardWarn ? '⚠ ตอกแข็ง (<0.5 ซม.)' : '✓ ผ่านเกณฑ์');
+
+  const items2 = [
+    CK.makeCheckItem('2.1', 'พลังงานสุทธิต่อการตอก 1 ครั้ง (eh·Wr·H) และสัดส่วนตุ้ม Wr/Wp',
+      F(E_blow, 1) + ' ตัน-ซม.', '–',
+      lowHammerWarn ? 'warn' : 'pass',
+      lowHammerWarn ? ('⚠ Wr/Wp = ' + F(wrWpRatio, 2) + ' < 0.50') : ('✓ Wr/Wp = ' + F(wrWpRatio, 2)),
+      'E_blow = eh · Wr · H_cm ,  Wp = 2.40 · Ap · L / 10,000',
+      F(eh, 2) + ' × ' + F(Wr, 2) + ' × ' + F(H_cm, 0) + ' = ' + F(E_blow, 1) + ' ตัน-ซม. (Wp = ' + F(Wp, 2) + ' ตัน)',
+      'แนะนำ Wr ≥ 0.50·Wp เพื่อลดการสูญเสียพลังงานและป้องกันหัวเข็มแตก'),
+    CK.makeCheckItem('2.2', 'พจน์การหดตัวยืดหยุ่นของเสาเข็ม (Danish Elastic Set s₀)',
+      F(d.s0, 3), 'ซม.', 'info', 'ℹ Ep=' + F(Ep, 1) + ' t/cm²',
+      's₀ = √[ (eh · Wr · H_cm · L_cm) / (2 · Ap · Ep) ]',
+      '√[ (' + F(E_blow, 1) + ' × ' + F(main.L_cm, 0) + ') / (2 × ' + F(Ap, 1) + ' × ' + F(Ep, 1) + ') ]',
+      'Danish Formula (Olsen & Flaate)'),
+    calcMode === 'findBlow'
+      ? CK.makeCheckItem('2.3', 'ระยะจมสูงสุดที่ยอมให้ 10 ครั้งสุดท้าย S₁₀ (Danish, FS = ' + F(fsDanish, 1) + ')',
+          d.refusal ? 'ตอกไม่ลง (s ≤ 0)' : (F(d.s10, 2) + ' ซม. (' + F(d.s10_mm, 1) + ' มม.)'),
+          d.refusal ? '–' : '/10 ครั้ง',
+          dState, dLabel,
+          's = (eh · Wr · H_cm) / (FS · Qa) − s₀ ,  S₁₀ = 10·s',
+          '(' + F(E_blow, 1) + ' / ' + F(d.Qu_req, 1) + ') − ' + F(d.s0, 3) + ' = ' + F(d.s, 3) + ' ซม./ครั้ง' + (d.refusal ? ' ≤ 0 (ต้องเพิ่ม Wr หรือ H)' : (' · N₃₀ = ' + d.N30 + ' ครั้ง/30ซม.')),
+          'เกณฑ์ปฏิเสธการตอกทางปฏิบัติ S₁₀ ≥ 0.5 ซม./10 ครั้ง')
+      : CK.makeCheckItem('2.3', 'กำลังรับน้ำหนักปลอดภัย Qa จากผลตอกจริง (Danish, FS = ' + F(fsDanish, 1) + ')',
+          F(d.Qa_cap, 2) + ' / ' + F(Qa, 2), 'ตัน/ต้น',
+          dState,
+          d.pass ? ('✓ FS จริง = ' + F(d.FS_act, 2)) : ('✕ FS จริง = ' + F(d.FS_act, 2)),
+          'Qu = (eh · Wr · H_cm) / (s + s₀) ,  Qa = Qu / FS',
+          'Qu = ' + F(E_blow, 1) + ' / (' + F(sField, 3) + ' + ' + F(d.s0, 3) + ') = ' + F(d.Qu_cap, 2) + ' ตัน -> Qa = ' + F(d.Qa_cap, 2) + ' ตัน',
+          'Danish Formula (S₁₀ จริง = ' + F(s10Field, 2) + ' ซม./10 ครั้ง)')
+  ];
+
+  // Section 3: Hiley Checklist
+  const hState = !h.pass ? 'fail' : ((h.hardWarn || lowHammerWarn) ? 'warn' : 'pass');
+  const hLabel = !h.pass
+    ? (calcMode === 'findBlow' ? '✕ ตอกไม่ลง (s ≤ 0)' : '✕ กำลังไม่ผ่าน')
+    : (h.hardWarn ? '⚠ ตอกแข็ง (<0.5 ซม.)' : '✓ ผ่านเกณฑ์');
+
+  const items3 = [
+    CK.makeCheckItem('3.1', 'ประสิทธิภาพการปะทะ ei (สัมประสิทธิ์สะท้อน n = ' + F(nRest, 2) + ')',
+      F(h.ei, 3), '–', 'info', Wr > nRest * Wp ? 'ℹ Wr > n·Wp' : 'ℹ Wr ≤ n·Wp',
+      Wr > nRest * Wp
+        ? 'ei = (Wr + n²·Wp) / (Wr + Wp)'
+        : 'ei = (Wr + n²·Wp)/(Wr + Wp) − [(Wr − n·Wp)/(Wr + Wp)]²',
+      '(' + F(Wr, 2) + ' + ' + F(nRest, 2) + '²×' + F(Wp, 2) + ') / (' + F(Wr, 2) + ' + ' + F(Wp, 2) + ')',
+      'Hiley Impact Efficiency (ค่า n มาตรฐาน 0.25–0.50)'),
+    CK.makeCheckItem('3.2', 'ระยะยุบตัวชั่วคราวรวม C = C₁ + C₂ + C₃ (' + (cMode === 'auto' ? 'แก้สมการ C₂ อัตโนมัติ' : 'กำหนดเอง') + ')',
+      F(h.C, 3), 'ซม.', 'info', 'ℹ C/2 = ' + F(h.C / 2, 3) + ' ซม.',
+      cMode === 'auto'
+        ? 'C = C₁ + [Qu·L_cm / (2·Ap·Ep)] + C₃'
+        : 'C = C₁ + C₂ + C₃',
+      F(h.C1, 2) + ' + ' + F(h.C2, 3) + ' + ' + F(h.C3, 2) + ' = ' + F(h.C, 3) + ' ซม.',
+      'Temporary Elastic Compression (หัวเข็ม + ลำเข็ม + ดินปลายเข็ม)'),
+    calcMode === 'findBlow'
+      ? CK.makeCheckItem('3.3', 'ระยะจมสูงสุดที่ยอมให้ 10 ครั้งสุดท้าย S₁₀ (Hiley, FS = ' + F(fsHiley, 1) + ')',
+          h.refusal ? 'ตอกไม่ลง (s ≤ 0)' : (F(h.s10, 2) + ' ซม. (' + F(h.s10_mm, 1) + ' มม.)'),
+          h.refusal ? '–' : '/10 ครั้ง',
+          hState, hLabel,
+          's = (eh · ei · Wr · H_cm) / (FS · Qa) − C/2 ,  S₁₀ = 10·s',
+          '(' + F(E_blow * h.ei, 1) + ' / ' + F(h.Qu_req, 1) + ') − ' + F(h.C / 2, 3) + ' = ' + F(h.s, 3) + ' ซม./ครั้ง' + (h.refusal ? ' ≤ 0 (ต้องเพิ่ม Wr หรือ H)' : (' · N₃₀ = ' + h.N30 + ' ครั้ง/30ซม.')),
+          'Hiley Formula')
+      : CK.makeCheckItem('3.3', 'กำลังรับน้ำหนักปลอดภัย Qa จากผลตอกจริง (Hiley, FS = ' + F(fsHiley, 1) + ')',
+          F(h.Qa_cap, 2) + ' / ' + F(Qa, 2), 'ตัน/ต้น',
+          hState,
+          h.pass ? ('✓ FS จริง = ' + F(h.FS_act, 2)) : ('✕ FS จริง = ' + F(h.FS_act, 2)),
+          'Qu = (eh · ei · Wr · H_cm) / (s + C/2) ,  Qa = Qu / FS',
+          'Qu = ' + F(E_blow * h.ei, 1) + ' / (' + F(sField, 3) + ' + ' + F(h.C / 2, 3) + ') = ' + F(h.Qu_cap, 2) + ' ตัน -> Qa = ' + F(h.Qa_cap, 2) + ' ตัน',
+          'Hiley Formula (แก้ค่า C₂ สอดคล้องกับ Qu อัตโนมัติ)')
+  ];
+
+  // Section 4: Modified Janbu Checklist
+  const jState = !j.pass ? 'fail' : ((j.hardWarn || lowHammerWarn) ? 'warn' : 'pass');
+  const jLabel = !j.pass
+    ? (calcMode === 'findBlow' ? '✕ ตอกไม่ลง (s ≤ 0)' : '✕ กำลังไม่ผ่าน')
+    : (j.hardWarn ? '⚠ ตอกแข็ง (<0.5 ซม.)' : '✓ ผ่านเกณฑ์');
+
+  const items4 = [
+    CK.makeCheckItem('4.1', 'ตัวคูณสหสัมพันธ์การตอก cd และตัวประกอบ ku',
+      'cd = ' + F(j.cd, 3) + (isFinite(j.ku) ? (' · ku = ' + F(j.ku, 3)) : ''), '–', 'info',
+      isFinite(j.lambda_e) ? ('ℹ λe = ' + F(j.lambda_e, 2)) : 'ℹ Refusal',
+      'cd = 0.75 + 0.15·(Wp/Wr) ,  ku = cd·[1 + √(1 + λe/cd²)]',
+      'cd = 0.75 + 0.15×(' + F(Wp, 2) + '/' + F(Wr, 2) + ') = ' + F(j.cd, 3),
+      'Modified Janbu Formula (Bowles)'),
+    calcMode === 'findBlow'
+      ? CK.makeCheckItem('4.2', 'ระยะจมสูงสุดที่ยอมให้ 10 ครั้งสุดท้าย S₁₀ (Janbu, FS = ' + F(fsJanbu, 1) + ')',
+          j.refusal ? 'ตอกไม่ลง (s ≤ 0)' : (F(j.s10, 2) + ' ซม. (' + F(j.s10_mm, 1) + ' มม.)'),
+          j.refusal ? '–' : '/10 ครั้ง',
+          jState, jLabel,
+          's = [1 / (2·cd)] · [ (eh·Wr·H_cm)/Qu − (Qu·L_cm)/(Ap·Ep) ]',
+          '[1 / (2×' + F(j.cd, 3) + ')] × [ (' + F(E_blow, 1) + '/' + F(j.Qu_req, 1) + ') − (' + F(j.Qu_req, 1) + '×' + F(main.L_cm, 0) + ')/(' + F(Ap, 1) + '×' + F(Ep, 1) + ') ] = ' + F(j.s, 3) + ' ซม./ครั้ง' + (j.refusal ? ' ≤ 0' : (' · N₃₀ = ' + j.N30 + ' ครั้ง/30ซม.')),
+          'Closed-Form Inverse ของสมการ Qu = eh·Wr·H_cm / (ku·s)')
+      : CK.makeCheckItem('4.2', 'กำลังรับน้ำหนักปลอดภัย Qa จากผลตอกจริง (Janbu, FS = ' + F(fsJanbu, 1) + ')',
+          F(j.Qa_cap, 2) + ' / ' + F(Qa, 2), 'ตัน/ต้น',
+          jState,
+          j.pass ? ('✓ FS จริง = ' + F(j.FS_act, 2)) : ('✕ FS จริง = ' + F(j.FS_act, 2)),
+          'Qu = (eh · Wr · H_cm) / (ku · s) ,  Qa = Qu / FS',
+          'Qu = ' + F(E_blow, 1) + ' / (' + F(j.ku, 3) + ' × ' + F(sField, 3) + ') = ' + F(j.Qu_cap, 2) + ' ตัน -> Qa = ' + F(j.Qa_cap, 2) + ' ตัน',
+          'Modified Janbu Formula (Bowles)')
+  ];
+
+  const allItems = items2.concat(items3, items4);
+  const sumAll = CK.summarizeCheckItems(allItems);
+  const passCount = (d.pass ? 1 : 0) + (h.pass ? 1 : 0) + (j.pass ? 1 : 0);
+
+  return {
+    state: st,
+    calcMode: calcMode,
+    Qa: Qa,
+    s10Field: s10Field,
+    sField: sField,
+    pileSpec: pileSpec,
+    Ap: Ap,
+    L: L,
+    fc: fc,
+    Ep: Ep,
+    Wp: Wp,
+    eh: eh,
+    Wr: Wr,
+    H: H,
+    H_cm: H_cm,
+    E_blow: E_blow,
+    wrWpRatio: wrWpRatio,
+    lowHammerWarn: lowHammerWarn,
+    nRest: nRest,
+    cMode: cMode,
+    C1: C1,
+    C2: C2,
+    C3: C3,
+    fsDanish: fsDanish,
+    fsHiley: fsHiley,
+    fsJanbu: fsJanbu,
+    core: core,
+    danish: d,
+    hiley: h,
+    janbu: j,
+    multiLengths: multiLengths,
+    items2: items2,
+    items3: items3,
+    items4: items4,
+    sumAll: sumAll,
+    passCount: passCount
+  };
+}
+
+/* ============================================================================
+   4. Live 2-Panel SVG: Pile Section + Driving Rig AND Qa vs S10 Comparison Chart
+   ============================================================================ */
+function buildPileRigSVG(r){
+  const F = CK.fmt;
+  const p = r.pileSpec;
+
+  // Left half: True-proportion Pile Cross-Section (centered at x=82, y=126)
+  let secGraphic = '';
+  const cx = 82, cy = 122, boxR = 44;
+  if (p.shape === 'I'){
+    const x0 = cx - boxR, x1 = cx + boxR;
+    const y0 = cy - boxR, y1 = cy + boxR;
+    const tf = 16, tw = 14, cham = 10;
+    const dPath = [
+      'M', x0, y0,
+      'L', x1, y0,
+      'L', x1, y0 + tf,
+      'L', cx + tw, y0 + tf + cham,
+      'L', cx + tw, y1 - tf - cham,
+      'L', x1, y1 - tf,
+      'L', x1, y1,
+      'L', x0, y1,
+      'L', x0, y1 - tf,
+      'L', cx - tw, y1 - tf - cham,
+      'L', cx - tw, y0 + tf + cham,
+      'L', x0, y0 + tf,
+      'Z'
+    ].join(' ');
+    secGraphic = '<path d="' + dPath + '" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2.2"/>';
+  } else if (p.shape === 'SP'){
+    secGraphic =
+      '<circle cx="' + cx + '" cy="' + cy + '" r="' + boxR + '" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2.2"/>' +
+      '<circle cx="' + cx + '" cy="' + cy + '" r="' + (boxR * 0.54).toFixed(1) + '" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.8"/>';
+  } else {
+    secGraphic =
+      '<rect x="' + (cx - boxR) + '" y="' + (cy - boxR) + '" width="' + (boxR * 2) + '" height="' + (boxR * 2) + '" rx="3" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2.2"/>';
+  }
+
+  // Right half: Driving Hammer -> Cushion -> Pile -> Soil Toe schematic
+  const rx = 248;
+  const s10Summary = r.calcMode === 'findBlow'
+    ? ('S₁₀ = ' + (r.danish.refusal ? 'Refusal' : (F(r.danish.s10, 2) + ' ซม.')))
+    : ('S₁₀ จริง = ' + F(r.s10Field, 2) + ' ซม.');
+
+  return '<svg viewBox="0 0 370 270" role="img" aria-label="หน้าตัดเสาเข็มและแผนภาพการตอกเสาเข็ม">' +
+    '<defs>' +
+      '<marker id="arrDrop" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#dc2626"/></marker>' +
+    '</defs>' +
+    '<rect x="2" y="2" width="366" height="266" rx="10" fill="#ffffff" stroke="#e2e8f0"/>' +
+    '<text x="14" y="21" font-size="11.5" font-weight="700" fill="#0f172a">หน้าตัดเสาเข็ม &amp; ระบบถ่ายเทพลังงานการตอก</text>' +
+
+    // Divider
+    '<line x1="164" y1="34" x2="164" y2="248" stroke="#e2e8f0" stroke-width="1.2"/>' +
+
+    // Left: Cross Section
+    '<text x="' + cx + '" y="52" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1e3a8a">' + CK.esc(p.code) + ' (' + p.size_cm + ' ซม.)</text>' +
+    secGraphic +
+    '<text x="' + cx + '" y="188" text-anchor="middle" font-size="10.2" font-weight="700" fill="#0f172a">Ap = ' + F(r.Ap, 1) + ' ซม.²</text>' +
+    '<text x="' + cx + '" y="204" text-anchor="middle" font-size="9.5" fill="#475569">Wp = ' + F(r.Wp, 2) + ' ตัน</text>' +
+    '<text x="' + cx + '" y="220" text-anchor="middle" font-size="9.5" fill="#475569">Ep = ' + F(r.Ep, 1) + ' t/cm²</text>' +
+    '<text x="' + cx + '" y="238" text-anchor="middle" font-size="9.5" font-weight="700" fill="' + (r.lowHammerWarn ? '#b45309' : '#0c6b2e') + '">Wr/Wp = ' + F(r.wrWpRatio, 2) + '</text>' +
+
+    // Right: Driving Rig Schematic
+    // Leader mast
+    '<line x1="202" y1="34" x2="202" y2="232" stroke="#64748b" stroke-width="3.5"/>' +
+    // Ram Wr
+    '<rect x="' + (rx - 24) + '" y="36" width="48" height="28" rx="4" fill="#334155" stroke="#0f172a" stroke-width="1.5"/>' +
+    '<text x="' + rx + '" y="54" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">Wr=' + F(r.Wr, 2) + 't</text>' +
+    // Drop arrow H
+    '<line x1="' + rx + '" y1="67" x2="' + rx + '" y2="95" stroke="#dc2626" stroke-width="2" stroke-dasharray="3 2" marker-end="url(#arrDrop)"/>' +
+    '<text x="' + (rx + 8) + '" y="84" font-size="9.8" font-weight="700" fill="#dc2626">H = ' + F(r.H, 2) + ' ม. (eh=' + F(r.eh, 2) + ')</text>' +
+
+    // Helmet & Cushion (C1, n)
+    '<rect x="' + (rx - 20) + '" y="100" width="40" height="12" rx="2" fill="#f59e0b" stroke="#b45309" stroke-width="1.2"/>' +
+    '<text x="' + (rx + 25) + '" y="109" font-size="9" font-weight="600" fill="#92400e">หมวก n=' + F(r.nRest, 2) + ', C₁</text>' +
+
+    // Pile Shaft L
+    '<rect x="' + (rx - 13) + '" y="112" width="26" height="98" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.8"/>' +
+    '<text x="' + rx + '" y="164" text-anchor="middle" font-size="9.8" font-weight="700" fill="#1e3a8a">L=' + F(r.L, 1) + 'ม.</text>' +
+    // Ground surface & Bearing Layer
+    '<line x1="184" y1="142" x2="352" y2="142" stroke="#65a30d" stroke-width="1.6"/>' +
+    '<rect x="184" y="205" width="168" height="28" rx="3" fill="#fef3c7" stroke="#d97706" stroke-width="1"/>' +
+    '<polygon points="' + (rx - 13) + ',210 ' + (rx + 13) + ',210 ' + rx + ',224" fill="#93c5fd" stroke="#1d4ed8" stroke-width="1.5"/>' +
+    '<text x="346" y="223" text-anchor="end" font-size="9.2" font-weight="700" fill="#92400e">ชั้นดินรับปลายเข็ม (C₃)</text>' +
+
+    '<text x="266" y="251" text-anchor="middle" font-size="10.2" font-weight="700" fill="#0f172a">Qa เป้าหมาย ' + F(r.Qa, 1) + ' ตัน · ' + CK.esc(s10Summary) + '</text>' +
+  '</svg>';
+}
+
+function buildQaVsS10ChartSVG(r){
+  const F = CK.fmt;
+  const x0 = 46, y0 = 32, w = 304, h = 186;
+  const x1 = x0 + w, y1 = y0 + h;
+
+  // Determine X range (S10 cm/10 blows) dynamically around operating region
+  let maxOpS10 = r.calcMode === 'checkField' ? r.s10Field : Math.max(
+    r.danish.refusal ? 2 : r.danish.s10,
+    r.hiley.refusal ? 2 : r.hiley.s10,
+    r.janbu.refusal ? 2 : r.janbu.s10
+  );
+  const xMax = Math.min(30, Math.max(12, Math.ceil(maxOpS10 * 1.35)));
+
+  // Sample curves from S10 = 0.25 to xMax
+  const ptsD = [], ptsH = [], ptsJ = [];
+  let yPeak = r.Qa * 1.45;
+  const N = 46;
+  for (let i = 0; i <= N; i++){
+    const s10 = 0.25 + ((xMax - 0.25) * i) / N;
+    const q = computeQaAtS10(s10, r.L, r.core);
+    if (s10 >= 0.5){
+      yPeak = Math.max(yPeak, q.danish, q.hiley, q.janbu);
+    }
+    ptsD.push({ x: s10, y: q.danish });
+    ptsH.push({ x: s10, y: q.hiley });
+    ptsJ.push({ x: s10, y: q.janbu });
+  }
+  const yMax = Math.max(10, Math.ceil((yPeak * 1.08) / 10) * 10);
+
+  function sx(v){ return x0 + (Math.min(xMax, Math.max(0, v)) / xMax) * w; }
+  function sy(v){ return y1 - (Math.min(yMax, Math.max(0, v)) / yMax) * h; }
+
+  function toPolyline(arr){
+    return arr.map(function(pt){ return sx(pt.x).toFixed(1) + ',' + sy(pt.y).toFixed(1); }).join(' ');
+  }
+
+  // Grid lines
+  let gridSvg = '';
+  for (let i = 0; i <= 4; i++){
+    const yv = (yMax * i) / 4;
+    const yy = sy(yv);
+    gridSvg += '<line x1="' + x0 + '" y1="' + yy.toFixed(1) + '" x2="' + x1 + '" y2="' + yy.toFixed(1) + '" stroke="#e2e8f0" stroke-width="1"/>' +
+      '<text x="' + (x0 - 5) + '" y="' + (yy + 3.5).toFixed(1) + '" text-anchor="end" font-size="9.2" fill="#64748b">' + Math.round(yv) + '</text>';
+  }
+  const xStep = xMax <= 12 ? 2 : (xMax <= 20 ? 4 : 5);
+  for (let xv = 0; xv <= xMax; xv += xStep){
+    const xx = sx(xv);
+    gridSvg += '<line x1="' + xx.toFixed(1) + '" y1="' + y0 + '" x2="' + xx.toFixed(1) + '" y2="' + y1 + '" stroke="#f1f5f9" stroke-width="1"/>' +
+      '<text x="' + xx.toFixed(1) + '" y="' + (y1 + 14) + '" text-anchor="middle" font-size="9.2" fill="#64748b">' + xv + '</text>';
+  }
+
+  // Refusal zone S10 < 0.5 cm
+  const xRef = sx(0.5);
+  const refusalBand = '<rect x="' + x0 + '" y="' + y0 + '" width="' + Math.max(2, xRef - x0).toFixed(1) + '" height="' + h + '" fill="#fee2e2" opacity="0.7"/>';
+
+  // Target Qa horizontal line
+  const yTarget = sy(r.Qa);
+  const targetLine =
+    '<line x1="' + x0 + '" y1="' + yTarget.toFixed(1) + '" x2="' + x1 + '" y2="' + yTarget.toFixed(1) + '" stroke="#0f172a" stroke-width="1.3" stroke-dasharray="4 3"/>' +
+    '<text x="' + (x1 - 3) + '" y="' + Math.max(y0 + 10, yTarget - 4).toFixed(1) + '" text-anchor="end" font-size="9.3" font-weight="700" fill="#0f172a">Qa เป้าหมาย = ' + F(r.Qa, 1) + ' t</text>';
+
+  // Operating points markers
+  let markers = '';
+  if (r.calcMode === 'findBlow'){
+    if (!r.danish.refusal && r.danish.s10 <= xMax){
+      markers += '<circle cx="' + sx(r.danish.s10).toFixed(1) + '" cy="' + yTarget.toFixed(1) + '" r="4.5" fill="#005ecb" stroke="#ffffff" stroke-width="1.5"/>';
+    }
+    if (!r.hiley.refusal && r.hiley.s10 <= xMax){
+      markers += '<circle cx="' + sx(r.hiley.s10).toFixed(1) + '" cy="' + yTarget.toFixed(1) + '" r="4.5" fill="#0c8a43" stroke="#ffffff" stroke-width="1.5"/>';
+    }
+    if (!r.janbu.refusal && r.janbu.s10 <= xMax){
+      markers += '<circle cx="' + sx(r.janbu.s10).toFixed(1) + '" cy="' + yTarget.toFixed(1) + '" r="4.5" fill="#d95b00" stroke="#ffffff" stroke-width="1.5"/>';
+    }
+  } else {
+    const xFld = sx(r.s10Field);
+    markers +=
+      '<line x1="' + xFld.toFixed(1) + '" y1="' + y0 + '" x2="' + xFld.toFixed(1) + '" y2="' + y1 + '" stroke="#dc2626" stroke-width="1.3" stroke-dasharray="3 2"/>' +
+      '<circle cx="' + xFld.toFixed(1) + '" cy="' + sy(r.danish.Qa_cap).toFixed(1) + '" r="4.5" fill="#005ecb" stroke="#ffffff" stroke-width="1.5"/>' +
+      '<circle cx="' + xFld.toFixed(1) + '" cy="' + sy(r.hiley.Qa_cap).toFixed(1) + '" r="4.5" fill="#0c8a43" stroke="#ffffff" stroke-width="1.5"/>' +
+      '<circle cx="' + xFld.toFixed(1) + '" cy="' + sy(r.janbu.Qa_cap).toFixed(1) + '" r="4.5" fill="#d95b00" stroke="#ffffff" stroke-width="1.5"/>';
+  }
+
+  return '<svg viewBox="0 0 370 270" role="img" aria-label="กราฟเปรียบเทียบ Qa กับ S10 ทั้ง 3 สูตร">' +
+    '<rect x="2" y="2" width="366" height="266" rx="10" fill="#ffffff" stroke="#e2e8f0"/>' +
+    '<text x="14" y="20" font-size="11.2" font-weight="700" fill="#0f172a">กราฟ Qa (ตัน) เทียบระยะจม S₁₀ (ซม./10 ครั้ง)</text>' +
+    refusalBand +
+    gridSvg +
+    '<rect x="' + x0 + '" y="' + y0 + '" width="' + w + '" height="' + h + '" fill="none" stroke="#94a3b8" stroke-width="1.1"/>' +
+    targetLine +
+    '<polyline fill="none" stroke="#005ecb" stroke-width="2.3" points="' + toPolyline(ptsD) + '"/>' +
+    '<polyline fill="none" stroke="#0c8a43" stroke-width="2.2" stroke-dasharray="6 3" points="' + toPolyline(ptsH) + '"/>' +
+    '<polyline fill="none" stroke="#d95b00" stroke-width="2.2" points="' + toPolyline(ptsJ) + '"/>' +
+    markers +
+    '<text x="' + (x0 + w / 2) + '" y="246" text-anchor="middle" font-size="9.8" font-weight="700" fill="#334155">ระยะจม 10 ครั้งสุดท้าย S₁₀ (ซม./10 ครั้ง)</text>' +
+    // Legend
+    '<line x1="50" y1="259" x2="68" y2="259" stroke="#005ecb" stroke-width="2.5"/><text x="72" y="262" font-size="9.3" font-weight="700" fill="#005ecb">Danish (FS=' + F(r.fsDanish, 1) + ')</text>' +
+    '<line x1="158" y1="259" x2="176" y2="259" stroke="#0c8a43" stroke-width="2.5" stroke-dasharray="5 2"/><text x="180" y="262" font-size="9.3" font-weight="700" fill="#0c8a43">Hiley (FS=' + F(r.fsHiley, 1) + ')</text>' +
+    '<line x1="258" y1="259" x2="276" y2="259" stroke="#d95b00" stroke-width="2.5"/><text x="280" y="262" font-size="9.3" font-weight="700" fill="#d95b00">Janbu (FS=' + F(r.fsJanbu, 1) + ')</text>' +
+  '</svg>';
+}
+
+/* ============================================================================
+   5. Multi-Length Field Control Table, Summary Table & Clean A4 Report
+   ============================================================================ */
+function fmtS10Cell(res){
+  if (res.refusal) return '<span style="color:var(--bad);font-weight:700">ตอกไม่ลง</span>';
+  const warnTag = res.hardWarn ? ' ⚠' : '';
+  return '<b>' + CK.fmt(res.s10, 2) + '</b> ซม. <span style="color:var(--mute);font-size:0.78em">(' + CK.fmt(res.s10_mm, 0) + ' มม.)</span>' + warnTag;
+}
+
+function buildMultiLengthTableHTML(r){
+  const F = CK.fmt;
+  if (r.calcMode === 'checkField'){
+    let html = '<p style="margin:0 0 8px;font-size:0.84rem;color:var(--mute)">เปรียบเทียบกำลังรับน้ำหนักปลอดภัย <b>Qa (ตัน/ต้น)</b> ที่ระยะจมจริง S₁₀ = ' + F(r.s10Field, 2) + ' ซม./10 ครั้ง หากความยาวเข็มจริงเปลี่ยนแปลง ±2 ถึง ±4 ม.:</p>';
+    html += '<div class="sum-tbl-wrap" style="display:block;margin-bottom:0"><table class="sumtbl"><thead><tr>' +
+      '<th class="c">ความยาว L (ม.)</th><th>น้ำหนักเข็ม Wp (ตัน)</th><th>Danish Qa (ตัน)</th><th>Hiley Qa (ตัน)</th><th>Janbu Qa (ตัน)</th><th class="c">ผลเทียบ Qa=' + F(r.Qa, 1) + ' t</th>' +
+    '</tr></thead><tbody>';
+    r.multiLengths.forEach(function(ml){
+      const allPass = ml.danish.pass && ml.hiley.pass && ml.janbu.pass;
+      const anyPass = ml.danish.pass || ml.hiley.pass || ml.janbu.pass;
+      html += '<tr' + (ml.isDesignLen ? ' class="crit"' : '') + '>' +
+        '<td class="c"><b>' + F(ml.L_m, 1) + '</b>' + (ml.isDesignLen ? ' ★' : '') + '</td>' +
+        '<td>' + F(ml.Wp, 2) + '</td>' +
+        '<td>' + F(ml.danish.Qa_cap, 2) + '</td>' +
+        '<td>' + F(ml.hiley.Qa_cap, 2) + '</td>' +
+        '<td>' + F(ml.janbu.Qa_cap, 2) + '</td>' +
+        '<td class="c">' + CK.badgeHTML(allPass ? 'pass' : (anyPass ? 'warn' : 'fail'), allPass ? '✓ ผ่านครบ 3 สูตร' : (anyPass ? '⚠ ผ่านบางสูตร' : '✕ ไม่ผ่าน')) + '</td>' +
+      '</tr>';
+    });
+    html += '</tbody></table></div>';
+    return html;
+  }
+
+  let html = '<p style="margin:0 0 8px;font-size:0.84rem;color:var(--mute)">ตารางคุมตอกสนามสำหรับ <b>Qa = ' + F(r.Qa, 1) + ' ตัน/ต้น</b> (ตุ้ม Wr = ' + F(r.Wr, 2) + ' ตัน, ยก H = ' + F(r.H, 2) + ' ม.) — ต้องตอกให้ระยะจม 10 ครั้งสุดท้าย <b>ไม่เกินค่า S₁₀ ในตาราง</b>:</p>';
+  html += '<div class="sum-tbl-wrap" style="display:block;margin-bottom:0"><table class="sumtbl"><thead><tr>' +
+    '<th class="c">ความยาวเข็ม L</th><th>Wp (ตัน)</th><th>Danish S₁₀</th><th>Hiley S₁₀</th><th>Janbu S₁₀</th><th class="c">N₃₀ (Danish/Janbu)</th>' +
+  '</tr></thead><tbody>';
+  r.multiLengths.forEach(function(ml){
+    const n30Txt = (ml.danish.refusal ? '–' : ml.danish.N30) + ' / ' + (ml.janbu.refusal ? '–' : ml.janbu.N30);
+    html += '<tr' + (ml.isDesignLen ? ' class="crit"' : '') + '>' +
+      '<td class="c"><b>' + F(ml.L_m, 1) + ' ม.</b>' + (ml.isDesignLen ? ' ★' : '') + '</td>' +
+      '<td>' + F(ml.Wp, 2) + '</td>' +
+      '<td>' + fmtS10Cell(ml.danish) + '</td>' +
+      '<td>' + fmtS10Cell(ml.hiley) + '</td>' +
+      '<td>' + fmtS10Cell(ml.janbu) + '</td>' +
+      '<td class="c">' + CK.esc(n30Txt) + '</td>' +
+    '</tr>';
+  });
+  html += '</tbody></table></div>';
+  return html;
+}
+
+function buildComparisonTableHTML(r){
+  const F = CK.fmt;
+  const list = [
+    { name: '1. Danish Formula',         res: r.danish },
+    { name: '2. Hiley Formula',          res: r.hiley },
+    { name: '3. Modified Janbu (Bowles)', res: r.janbu }
+  ];
+
+  if (r.calcMode === 'findBlow'){
+    let html = '<div class="sum-tbl-wrap" style="display:block;margin-bottom:0"><table class="sumtbl"><thead><tr>' +
+      '<th class="l">สูตรพลศาสตร์</th><th>FS</th><th>Qu ที่ต้องการ (ตัน)</th><th>S₁₀ ควบคุม (ซม./10ครั้ง)</th><th>S₁₀ (มม./10ครั้ง)</th><th>N₃₀ (ครั้ง/30ซม.)</th><th class="c">สถานะ</th>' +
+    '</tr></thead><tbody>';
+    list.forEach(function(it){
+      const x = it.res;
+      const bType = x.refusal ? 'fail' : (x.hardWarn ? 'warn' : 'pass');
+      const bTxt  = x.refusal ? '✕ พลังงานค้อนไม่พอ' : (x.hardWarn ? '⚠ แข็ง (<0.5 ซม.)' : '✓ ตอกได้จริง');
+      html += '<tr>' +
+        '<td class="l"><b>' + CK.esc(it.name) + '</b></td>' +
+        '<td>' + F(x.FS_req, 1) + '</td>' +
+        '<td>' + F(x.Qu_req, 1) + '</td>' +
+        '<td><b>' + (x.refusal ? '≤ 0' : F(x.s10, 2)) + '</b></td>' +
+        '<td>' + (x.refusal ? '–' : F(x.s10_mm, 1)) + '</td>' +
+        '<td>' + (x.refusal ? 'Refusal' : CK.fmtInt(x.N30)) + '</td>' +
+        '<td class="c">' + CK.badgeHTML(bType, bTxt) + '</td>' +
+      '</tr>';
+    });
+    html += '</tbody></table></div>';
+    return html;
+  }
+
+  let html = '<div class="sum-tbl-wrap" style="display:block;margin-bottom:0"><table class="sumtbl"><thead><tr>' +
+    '<th class="l">สูตรพลศาสตร์</th><th>Qu คำนวณได้ (ตัน)</th><th>FS เกณฑ์</th><th>Qa ที่รับได้ (ตัน/ต้น)</th><th>FS จริง (Qu/Qa)</th><th class="c">ผลเทียบ Qa=' + F(r.Qa, 1) + ' t</th>' +
+  '</tr></thead><tbody>';
+  list.forEach(function(it){
+    const x = it.res;
+    const bType = !x.pass ? 'fail' : (x.hardWarn ? 'warn' : 'pass');
+    const bTxt  = !x.pass ? '✕ ไม่ผ่าน' : (x.hardWarn ? '⚠ ผ่าน (ตอกแข็ง)' : '✓ ผ่าน');
+    html += '<tr>' +
+      '<td class="l"><b>' + CK.esc(it.name) + '</b></td>' +
+      '<td>' + F(x.Qu_cap, 2) + '</td>' +
+      '<td>' + F(x.FS_req, 1) + '</td>' +
+      '<td><b>' + F(x.Qa_cap, 2) + '</b></td>' +
+      '<td>' + F(x.FS_act, 2) + '</td>' +
+      '<td class="c">' + CK.badgeHTML(bType, bTxt) + '</td>' +
+    '</tr>';
+  });
+  html += '</tbody></table></div>';
+  return html;
+}
+
+function buildVerdictInfo(r){
+  const F = CK.fmt;
+  if (r.calcMode === 'findBlow'){
+    const cls = r.passCount === 0 ? 'bad' : ((r.passCount < 3 || r.lowHammerWarn || r.danish.hardWarn || r.hiley.hardWarn || r.janbu.hardWarn) ? 'warn' : 'ok');
+    const title = r.passCount === 3
+      ? ('✓ คำนวณเกณฑ์ควบคุม Last 10 Blows สำเร็จครบทั้ง 3 สูตร (Qa = ' + F(r.Qa, 1) + ' ตัน/ต้น)')
+      : (r.passCount === 0
+          ? '✕ พลังงานค้อนตอกไม่เพียงพอ (s ≤ 0 ทุกสูตร) — กรุณาเพิ่มน้ำหนักตุ้ม Wr หรือระยะยก H'
+          : ('⚠ ตอกได้ ' + r.passCount + '/3 สูตร (บางสูตรเกิด Refusal s ≤ 0 — แนะนำเพิ่มน้ำหนักตุ้มหรือระยะยก)'));
+    const sub = 'Danish S₁₀ ≤ ' + (r.danish.refusal ? 'Refusal' : (F(r.danish.s10, 2) + ' ซม.')) +
+      ' · Hiley S₁₀ ≤ ' + (r.hiley.refusal ? 'Refusal' : (F(r.hiley.s10, 2) + ' ซม.')) +
+      ' · Janbu S₁₀ ≤ ' + (r.janbu.refusal ? 'Refusal' : (F(r.janbu.s10, 2) + ' ซม./10 ครั้ง'));
+    return { cls: cls, title: title, sub: sub };
+  } else {
+    const cls = r.passCount === 0 ? 'bad' : ((r.passCount < 3 || r.lowHammerWarn || r.s10Field < 0.5) ? 'warn' : 'ok');
+    const title = r.passCount === 3
+      ? ('✓ ผลตอกจริง S₁₀ = ' + F(r.s10Field, 2) + ' ซม./10 ครั้ง ผ่านเกณฑ์กำลังรับน้ำหนักทั้ง 3 สูตร')
+      : (r.passCount === 0
+          ? ('✕ ผลตอกจริง S₁₀ = ' + F(r.s10Field, 2) + ' ซม./10 ครั้ง ไม่ผ่านเกณฑ์กำลังรับน้ำหนัก (' + F(r.Qa, 1) + ' ตัน/ต้น)')
+          : ('⚠ ผลตอกจริง S₁₀ = ' + F(r.s10Field, 2) + ' ซม./10 ครั้ง ผ่านเกณฑ์ ' + r.passCount + ' ใน 3 สูตร'));
+    const sub = 'Danish Qa = ' + F(r.danish.Qa_cap, 2) + ' t (FS=' + F(r.danish.FS_act, 2) + ')' +
+      ' · Hiley Qa = ' + F(r.hiley.Qa_cap, 2) + ' t (FS=' + F(r.hiley.FS_act, 2) + ')' +
+      ' · Janbu Qa = ' + F(r.janbu.Qa_cap, 2) + ' t (FS=' + F(r.janbu.FS_act, 2) + ')';
+    return { cls: cls, title: title, sub: sub };
+  }
+}
+
+function buildReportHTML(state, meta, itemName){
+  const r = compute(state);
+  const F = CK.fmt;
+  const v = buildVerdictInfo(r);
+  const hamObj = HAMMER_PRESETS[r.state.hammerPreset] || HAMMER_PRESETS.custom;
+
+  return CK.buildPrintDocHeaderHTML({
+      title: 'รายการคำนวณเสาเข็มตอก (Driven Pile — Last 10 Blows)',
+      subtitle: r.calcMode === 'findBlow' ? 'กำหนดเกณฑ์ควบคุมการตอกสนาม' : 'ตรวจสอบผลตอกจริงจากสนาม',
+      standard: 'Danish · Hiley · Modified Janbu (มอก. 396)',
+      meta: meta,
+      itemName: itemName
+    }) +
+    '<div class="print-sec-title">1. ข้อมูลเสาเข็ม ตุ้มตอก และเงื่อนไขการคำนวณ</div>' +
+    '<table class="ptbl"><tbody>' +
+      '<tr><th>ชนิดและขนาดเสาเข็ม</th><td><b>' + CK.esc(r.pileSpec.label) + '</b> (Ap = ' + F(r.Ap, 1) + ' ซม.²)</td><th>ความยาว L / น้ำหนัก Wp</th><td>L = ' + F(r.L, 2) + ' ม. · Wp = ' + F(r.Wp, 2) + ' ตัน</td></tr>' +
+      '<tr><th>คอนกรีตเสาเข็ม f\'c / Ep</th><td>f\'c = ' + F(r.fc, 0) + ' ksc · Ep = ' + F(r.Ep, 1) + ' ตัน/ซม.²</td><th>ประเภทค้อนตอก / eh</th><td>' + CK.esc(hamObj.label) + ' (eh = ' + F(r.eh, 2) + ')</td></tr>' +
+      '<tr><th>น้ำหนักตุ้ม Wr / ระยะยก H</th><td>Wr = ' + F(r.Wr, 2) + ' ตัน · H = ' + F(r.H, 2) + ' ม. (Wr/Wp = ' + F(r.wrWpRatio, 2) + ')</td><th>พารามิเตอร์ Hiley</th><td>n = ' + F(r.nRest, 2) + ' · C₁=' + F(r.hiley.C1, 2) + ', C₂=' + F(r.hiley.C2, 3) + ', C₃=' + F(r.hiley.C3, 2) + ' ซม.</td></tr>' +
+      '<tr><th>น้ำหนักปลอดภัยเป้าหมาย Qa</th><td><b>' + F(r.Qa, 2) + ' ตัน/ต้น</b></td><th>' + (r.calcMode === 'checkField' ? 'ระยะจมวัดจริง S₁₀' : 'Safety Factor (FS)') + '</th><td>' + (r.calcMode === 'checkField' ? ('<b>S₁₀ = ' + F(r.s10Field, 2) + ' ซม./10 ครั้ง</b> (s = ' + F(r.sField, 3) + ' ซม./ครั้ง)') : ('Danish=' + F(r.fsDanish, 1) + ' · Hiley=' + F(r.fsHiley, 1) + ' · Janbu=' + F(r.fsJanbu, 1))) + '</td></tr>' +
+    '</tbody></table>' +
+    '<div class="print-draw-grid">' +
+      '<div class="print-draw-cell"><h4>หน้าตัดเสาเข็มและระบบถ่ายเทพลังงาน</h4>' + buildPileRigSVG(r) + '</div>' +
+      '<div class="print-draw-cell"><h4>กราฟเปรียบเทียบ Qa กับ S₁₀ ทั้ง 3 สูตร</h4>' + buildQaVsS10ChartSVG(r) + '</div>' +
+    '</div>' +
+    CK.buildVerdictHTML(v.cls, v.title, v.sub) +
+    '<div class="print-sec-title">2. สรุปเปรียบเทียบผลการคำนวณทั้ง 3 สูตรพลศาสตร์</div>' +
+    buildComparisonTableHTML(r) +
+    '<div class="print-sec-title">3. รายละเอียดการแทนค่าสูตร Danish, Hiley และ Modified Janbu</div>' +
+    CK.buildPrintSingleTableHTML(r.items2.concat(r.items3, r.items4)) +
+    '<div class="print-sec-title">4. ตารางควบคุมการตอกหน้างานหลายความยาว (L−4 ถึง L+4 ม.)</div>' +
+    buildMultiLengthTableHTML(r) +
+    CK.buildPrintSignHTML(meta);
+}
+
+// Expose pure calculation engine & catalog for automated Node.js verification
+window.PileCalc = {
+  compute: compute,
+  PILE_CATALOG: PILE_CATALOG,
+  defaultState: defaultState
+};
+
+if (!document.getElementById('appHeader')) return;
+
+const expanded2 = new Set(['2.2', '2.3']);
+const expanded3 = new Set(['3.2', '3.3']);
+const expanded4 = new Set(['4.1', '4.2']);
+
+let lastCalc = null;
+
+function populatePileSelect(){
+  const sel = document.getElementById('in_pileCode');
+  if (!sel) return;
+  const groups = {};
+  const order = [];
+  PILE_CATALOG.forEach(function(p){
+    if (!groups[p.group]){
+      groups[p.group] = [];
+      order.push(p.group);
+    }
+    groups[p.group].push(p);
+  });
+  let html = '';
+  order.forEach(function(g){
+    html += '<optgroup label="' + CK.esc(g) + '">';
+    groups[g].forEach(function(p){
+      const apTxt = p.code === 'CUSTOM' ? '' : (' · Ap = ' + CK.fmt(p.Ap, 1) + ' ซม.²');
+      html += '<option value="' + CK.esc(p.code) + '">' + CK.esc(p.label + apTxt) + '</option>';
+    });
+    html += '</optgroup>';
+  });
+  sel.innerHTML = html;
+}
+populatePileSelect();
+
+const tool = CK.initTool({
+  toolId: 'pile',
+  toolTitle: 'รายการคำนวณเสาเข็มตอก Last 10 Blows (Danish, Hiley, Janbu)',
+  itemLabel: 'เข็ม',
+  defaults: defaultState,
+  helpMap: HELP_MAP,
+  buildReportHTML: buildReportHTML,
+  onResetOrImport: function(st){
+    syncInputsFromState(st);
+    renderAll();
+  },
+  openDrawingSheet: function(st, openSheet, trig){
+    const r = lastCalc || compute(st);
+    openSheet('หน้าตัดเสาเข็มและกราฟ Qa เทียบ S₁₀',
+      '<div class="draw-grid">' +
+        '<div class="draw-box svg-wrap"><h4>หน้าตัดเสาเข็ม &amp; ระบบตอก</h4>' + buildPileRigSVG(r) + '</div>' +
+        '<div class="draw-box svg-wrap"><h4>กราฟเปรียบเทียบ 3 สูตร</h4>' + buildQaVsS10ChartSVG(r) + '</div>' +
+      '</div>', trig, true);
+  },
+  openSummarySheet: function(st, openSheet, trig){
+    const r = lastCalc || compute(st);
+    const v = buildVerdictInfo(r);
+    openSheet('สรุปผลเปรียบเทียบเสาเข็มตอก 3 สูตร',
+      CK.buildVerdictHTML(v.cls, v.title, v.sub) +
+      buildComparisonTableHTML(r) +
+      '<div style="margin-top:14px"><h4 style="margin:0 0 6px">ตารางควบคุมหลายความยาว (L−4 ถึง L+4 ม.)</h4>' +
+      buildMultiLengthTableHTML(r) + '</div>', trig, true);
+  }
+});
+
+const NUM_KEYS = ['Qa','s10Field','customAp','L','fc','eh','Wr','H','nRest','C1','C2','C3','fsDanish','fsHiley','fsJanbu'];
+
+function syncInputsFromState(st){
+  const pSel = document.getElementById('in_pileCode');
+  if (pSel){
+    const spec = findPileSpec(st.pileCode, st.customAp);
+    pSel.value = spec.code;
+  }
+  const hSel = document.getElementById('in_hammerPreset');
+  if (hSel) hSel.value = HAMMER_PRESETS[st.hammerPreset] ? st.hammerPreset : 'custom';
+
+  const cSel = document.getElementById('in_cushionPreset');
+  if (cSel) cSel.value = CUSHION_PRESETS[st.cushionPreset] ? st.cushionPreset : 'custom';
+
+  NUM_KEYS.forEach(function(k){
+    const el = document.getElementById('in_' + k);
+    if (el && st[k] !== undefined) el.value = st[k];
+  });
+
+  document.querySelectorAll('.seg-btn[data-seg]').forEach(function(btn){
+    const seg = btn.dataset.seg;
+    btn.setAttribute('aria-pressed', String(st[seg]) === btn.dataset.val ? 'true' : 'false');
+  });
+
+  const isCheck = st.calcMode === 'checkField';
+  document.getElementById('row_s10Field').classList.toggle('is-hidden', !isCheck);
+  document.getElementById('lbl_Qa').textContent = isCheck ? 'น้ำหนักปลอดภัยที่ต้องการ Qa' : 'น้ำหนักปลอดภัยเป้าหมาย Qa';
+
+  const isCustomPile = findPileSpec(st.pileCode, st.customAp).code === 'CUSTOM';
+  document.getElementById('row_customAp').classList.toggle('is-hidden', !isCustomPile);
+
+  const isManualC = st.cMode === 'manual';
+  document.getElementById('row_C2').classList.toggle('is-hidden', !isManualC);
+}
+
+function renderKpiCards(r){
+  const F = CK.fmt;
+  const defs = [
+    { cls: '',      title: 'Danish (FS=' + F(r.fsDanish, 1) + ')', x: r.danish },
+    { cls: 'hiley', title: 'Hiley (FS=' + F(r.fsHiley, 1) + ')',   x: r.hiley },
+    { cls: 'janbu', title: 'Modified Janbu (FS=' + F(r.fsJanbu, 1) + ')', x: r.janbu }
+  ];
+  let html = '';
+  defs.forEach(function(d){
+    const x = d.x;
+    const bType = !x.pass ? 'fail' : (x.hardWarn ? 'warn' : 'pass');
+    if (r.calcMode === 'findBlow'){
+      const bTxt = x.refusal ? 'ตอกไม่ลง' : (x.hardWarn ? 'แข็งมาก' : 'ตอกได้');
+      html += '<div class="kpi-card ' + d.cls + '">' +
+        '<div class="kpi-card-top"><span class="kpi-card-name">' + CK.esc(d.title) + '</span>' + CK.badgeHTML(bType, bTxt) + '</div>' +
+        '<div class="kpi-big">' + (x.refusal ? 's ≤ 0' : (F(x.s10, 2) + '<small>ซม./10ครั้ง</small>')) + '</div>' +
+        '<div class="kpi-sub">' + (x.refusal ? 'ต้องเพิ่มน้ำหนักตุ้ม Wr หรือระยะยก H' : ('= ' + F(x.s10_mm, 1) + ' มม./10ครั้ง · N₃₀ = ' + CK.fmtInt(x.N30) + ' ครั้ง/30ซม.')) + '</div>' +
+      '</div>';
+    } else {
+      const bTxt = x.pass ? '✓ ผ่าน' : '✕ ไม่ผ่าน';
+      html += '<div class="kpi-card ' + d.cls + '">' +
+        '<div class="kpi-card-top"><span class="kpi-card-name">' + CK.esc(d.title) + '</span>' + CK.badgeHTML(bType, bTxt) + '</div>' +
+        '<div class="kpi-big">Qa = ' + F(x.Qa_cap, 2) + '<small>ตัน/ต้น</small></div>' +
+        '<div class="kpi-sub">Qu = ' + F(x.Qu_cap, 1) + ' ตัน · FS จริง = ' + F(x.FS_act, 2) + '</div>' +
+      '</div>';
+    }
+  });
+  document.getElementById('kpiTriGrid').innerHTML = html;
+}
+
+function renderAll(){
+  const st = tool.getState();
+  const r = compute(st);
+  lastCalc = r;
+  const F = CK.fmt;
+
+  document.getElementById('livePileBadge').textContent = r.pileSpec.code + ' · L = ' + F(r.L, 1) + ' ม.';
+  document.getElementById('pilePropStrip').innerHTML =
+    '<div class="prop-cell"><small>พื้นที่ Ap</small><b>' + F(r.Ap, 1) + ' ซม.²</b></div>' +
+    '<div class="prop-cell"><small>น้ำหนักเข็ม Wp</small><b>' + F(r.Wp, 2) + ' ตัน</b></div>' +
+    '<div class="prop-cell"><small>โมดูลัส Ep</small><b>' + F(r.Ep, 1) + ' t/cm²</b></div>';
+
+  const alertEl = document.getElementById('wrWpAlert');
+  if (r.lowHammerWarn){
+    alertEl.style.display = 'block';
+    alertEl.textContent = '⚠ น้ำหนักตุ้ม Wr/Wp = ' + F(r.wrWpRatio, 2) + ' (< 0.50) ตุ้มเบาเกินไปเมื่อเทียบกับน้ำหนักเข็ม แนะนำใช้ตุ้ม Wr ≥ ' + F(0.5 * r.Wp, 2) + ' ตัน';
+  } else {
+    alertEl.style.display = 'none';
+  }
+
+  renderKpiCards(r);
+  document.getElementById('svgRigBox').innerHTML = buildPileRigSVG(r);
+  document.getElementById('svgCurveBox').innerHTML = buildQaVsS10ChartSVG(r);
+
+  CK.renderCheckList('chkSec2', 'badgeSec2', r.items2, null, expanded2);
+  CK.renderCheckList('chkSec3', 'badgeSec3', r.items3, null, expanded3);
+  CK.renderCheckList('chkSec4', 'badgeSec4', r.items4, null, expanded4);
+
+  document.getElementById('multiLenCard').innerHTML = buildMultiLengthTableHTML(r);
+
+  const v = buildVerdictInfo(r);
+  document.getElementById('verdictBox').innerHTML = CK.buildVerdictHTML(v.cls, v.title, v.sub);
+  document.getElementById('summaryCard').innerHTML = buildComparisonTableHTML(r);
+  tool.updateHeaderStatus(v.cls, v.title);
+}
+
+// Event Listeners
+document.getElementById('in_pileCode').addEventListener('change', function(e){
+  const st = tool.getState();
+  st.pileCode = e.target.value;
+  tool.saveState();
+  syncInputsFromState(st);
+  renderAll();
+});
+
+document.getElementById('in_hammerPreset').addEventListener('change', function(e){
+  const st = tool.getState();
+  const k = e.target.value;
+  st.hammerPreset = k;
+  if (HAMMER_PRESETS[k] && HAMMER_PRESETS[k].eh !== null){
+    st.eh = HAMMER_PRESETS[k].eh;
+    document.getElementById('in_eh').value = st.eh;
+  }
+  tool.saveState();
+  renderAll();
+});
+
+document.getElementById('in_cushionPreset').addEventListener('change', function(e){
+  const st = tool.getState();
+  const k = e.target.value;
+  st.cushionPreset = k;
+  if (CUSHION_PRESETS[k] && CUSHION_PRESETS[k].n !== null){
+    st.nRest = CUSHION_PRESETS[k].n;
+    document.getElementById('in_nRest').value = st.nRest;
+  }
+  tool.saveState();
+  renderAll();
+});
+
+NUM_KEYS.forEach(function(k){
+  const el = document.getElementById('in_' + k);
+  if (!el) return;
+  const onChg = function(){
+    const st = tool.getState();
+    const v = Number(el.value);
+    if (!isNaN(v)) st[k] = v;
+    if (k === 'eh'){
+      const p = HAMMER_PRESETS[st.hammerPreset];
+      if (p && p.eh !== null && Math.abs(v - p.eh) > 0.005){
+        st.hammerPreset = 'custom';
+        document.getElementById('in_hammerPreset').value = 'custom';
+      }
+    }
+    if (k === 'nRest'){
+      const p = CUSHION_PRESETS[st.cushionPreset];
+      if (p && p.n !== null && Math.abs(v - p.n) > 0.005){
+        st.cushionPreset = 'custom';
+        document.getElementById('in_cushionPreset').value = 'custom';
+      }
+    }
+    tool.saveState();
+    renderAll();
+  };
+  el.addEventListener('input', onChg);
+  el.addEventListener('change', onChg);
+});
+
+document.querySelectorAll('.seg-btn[data-seg]').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    const seg = btn.dataset.seg;
+    const val = btn.dataset.val;
+    const st = tool.getState();
+    st[seg] = val;
+    tool.saveState();
+    syncInputsFromState(st);
+    renderAll();
+  });
+});
+
+document.getElementById('btnReset').addEventListener('click', function(){
+  tool.resetAll();
+});
+document.getElementById('btnOpenReportBottom').addEventListener('click', function(e){
+  tool.openReportOverlay(e.currentTarget);
+});
+
+syncInputsFromState(tool.getState());
+renderAll();
+
+})();
+</script>
+</body>
+</html>

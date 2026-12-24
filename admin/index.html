@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>ระบบออกรหัสปลดล็อก PDF (ผู้ดูแลระบบ)</title>
+<link rel="stylesheet" href="../shared/calc-kit.css">
+<style>
+.adm-wrap{max-width:540px;margin:24px auto;padding:0 14px 48px}
+.adm-out{width:100%;min-height:110px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--input-bg);color:var(--ink);font:0.85rem/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;resize:vertical}
+</style>
+</head>
+<body>
+<div class="adm-wrap">
+  <div class="sec-hdr">
+    <div>
+      <h1 style="margin:0;font-size:1.35rem">ออกรหัสปลดล็อกรายงาน PDF</h1>
+      <p class="sec-sub">ทำงานแบบออฟไลน์ในเบราว์เซอร์ 100% ด้วย ECDSA P-256 (ไม่ต้องต่อเซิร์ฟเวอร์)</p>
+    </div>
+    <a href="../" class="btn-ios tinted" style="text-decoration:none">‹ หน้าหลัก</a>
+  </div>
+
+  <div class="ios-card ios-pad" style="margin-bottom:14px">
+    <div style="display:grid;gap:12px">
+      <div>
+        <label for="admPass" style="display:block;font-size:0.875rem;font-weight:700;margin-bottom:4px">รหัสผ่านผู้ดูแล (Master Passphrase)</label>
+        <input class="field-input txt" id="admPass" type="password" autocomplete="current-password" placeholder="กรอกรหัสผ่านผู้ดูแลของคุณ" style="text-align:left">
+      </div>
+
+      <div>
+        <span style="display:block;font-size:0.875rem;font-weight:700;margin-bottom:4px">ประเภทการปลดล็อก</span>
+        <div class="seg-ctrl" style="width:100%">
+          <button type="button" class="seg-btn" data-mode="report" aria-pressed="true">รายชิ้นงาน (50฿)</button>
+          <button type="button" class="seg-btn" data-mode="daypass" aria-pressed="false">เหมาทุกหมวด 24 ชม. (100฿)</button>
+        </div>
+      </div>
+
+      <div id="refWrap">
+        <label for="admRef" style="display:block;font-size:0.875rem;font-weight:700;margin-bottom:4px">รหัสอ้างอิงรายงาน 4 หลักของลูกค้า (เช่น 4821)</label>
+        <input class="field-input txt" id="admRef" type="text" inputmode="numeric" maxlength="5" placeholder="เช่น 4821" style="text-align:left;font-size:1.15rem;font-weight:700">
+      </div>
+
+      <div id="hrsWrap" style="display:none">
+        <label for="admHrs" style="display:block;font-size:0.875rem;font-weight:700;margin-bottom:4px">จำนวนชั่วโมงที่ให้สิทธิ์ (แนะนำ 26 ชม. เผื่อเวลาให้ลูกค้า)</label>
+        <input class="field-input txt" id="admHrs" type="number" min="1" max="720" value="26" style="text-align:left">
+      </div>
+
+      <button type="button" class="btn-ios primary" id="btnGen" style="width:100%">สร้างรหัสปลดล็อก + ข้อความตอบ LINE</button>
+      <div class="ck-status-note" id="admStatus" role="status"></div>
+    </div>
+  </div>
+
+  <div class="ios-card ios-pad" id="outCard" style="display:none">
+    <h3 style="margin:0 0 6px;font-size:0.95rem">1. รหัสปลดล็อกล้วน (ส่งให้ลูกค้าวางในช่องปลดล็อก)</h3>
+    <input class="ck-share-url" id="outToken" type="text" readonly style="margin-top:0;margin-bottom:8px;font-family:monospace">
+    <button type="button" class="btn-ios tinted" id="btnCopyToken" style="width:100%;margin-bottom:14px">คัดลอกเฉพาะรหัสปลดล็อก</button>
+
+    <h3 style="margin:0 0 6px;font-size:0.95rem">2. ข้อความพร้อมส่งตอบลูกค้าใน LINE</h3>
+    <textarea class="adm-out" id="outLineMsg" readonly></textarea>
+    <button type="button" class="btn-ios primary" id="btnCopyLine" style="width:100%;margin-top:8px">คัดลอกข้อความตอบ LINE ทั้งหมด</button>
+  </div>
+</div>
+
+<script src="../shared/config.js"></script>
+<script src="../shared/calc-kit.js"></script>
+<script>
+(function(){
+'use strict';
+
+/* Encrypted ECDSA P-256 scalar d (AES-256-GCM + PBKDF2-SHA256 250,000 iter, AAD="calc-admin-v1") */
+const ENC_BUNDLE = {
+  salt: 'wNX9qaRmpPjxs05ToDPUFA',
+  iv:   'q76l7CA8yiSWekUj',
+  ct:   'm2p2CNnjOu9mmufyGUX7tgpOVfMJ-cT3v6iLL31Y4vQhpNEpsT-IfZVFfNXQu3U2'
+};
+
+const P256_N  = 0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551n;
+const P256_P  = 0xffffffff00000001000000000000000000000000ffffffffffffffffffffffffn;
+const P256_A  = P256_P - 3n;
+const P256_GX = 0x6b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296n;
+const P256_GY = 0x4fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5n;
+
+function b64uToBytes(s){
+  const b64 = s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4);
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+function bytesToB64u(u8){
+  let bin = '';
+  for (let i = 0; i < u8.length; i++) bin += String.fromCharCode(u8[i]);
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function bytesToBigInt(u8){
+  let v = 0n;
+  for (let i = 0; i < u8.length; i++) v = (v << 8n) | BigInt(u8[i]);
+  return v;
+}
+
+function bigIntTo32Bytes(v){
+  const out = new Uint8Array(32);
+  let x = v;
+  for (let i = 31; i >= 0; i--){ out[i] = Number(x & 0xffn); x >>= 8n; }
+  return out;
+}
+
+function modP(a, m){ const r = a % m; return r >= 0n ? r : r + m; }
+function modInv(a, m){
+  let t = 0n, newT = 1n, r = m, newR = modP(a, m);
+  while (newR !== 0n){
+    const q = r / newR;
+    const tmpT = t - q * newT; t = newT; newT = tmpT;
+    const tmpR = r - q * newR; r = newR; newR = tmpR;
+  }
+  return modP(t, m);
+}
+function ecAdd(P, Q){
+  if (!P) return Q;
+  if (!Q) return P;
+  const x1 = P[0], y1 = P[1], x2 = Q[0], y2 = Q[1];
+  if (x1 === x2){
+    if (modP(y1 + y2, P256_P) === 0n) return null;
+    const lam = modP((3n * x1 * x1 + P256_A) * modInv(2n * y1, P256_P), P256_P);
+    const x3 = modP(lam * lam - 2n * x1, P256_P);
+    const y3 = modP(lam * (x1 - x3) - y1, P256_P);
+    return [x3, y3];
+  }
+  const lam = modP((y2 - y1) * modInv(x2 - x1, P256_P), P256_P);
+  const x3 = modP(lam * lam - x1 - x2, P256_P);
+  const y3 = modP(lam * (x1 - x3) - y1, P256_P);
+  return [x3, y3];
+}
+function ecMul(k, P){
+  let R = null, A = P, n = k;
+  while (n > 0n){ if (n & 1n) R = ecAdd(R, A); A = ecAdd(A, A); n >>= 1n; }
+  return R;
+}
+
+async function decryptScalarD(passphrase){
+  const enc = new TextEncoder();
+  const baseKey = await crypto.subtle.importKey('raw', enc.encode(passphrase), 'PBKDF2', false, ['deriveKey']);
+  const aesKey = await crypto.subtle.deriveKey(
+    { name: 'PBKDF2', salt: b64uToBytes(ENC_BUNDLE.salt), iterations: 250000, hash: 'SHA-256' },
+    baseKey,
+    { name: 'AES-GCM', length: 256 },
+    false,
+    ['decrypt']
+  );
+  const plain = await crypto.subtle.decrypt(
+    { name: 'AES-GCM', iv: b64uToBytes(ENC_BUNDLE.iv), additionalData: enc.encode('calc-admin-v1') },
+    aesKey,
+    b64uToBytes(ENC_BUNDLE.ct)
+  );
+  return bytesToBigInt(new Uint8Array(plain));
+}
+
+async function signMessageP256(dScalar, msgAscii){
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(msgAscii));
+  const z = bytesToBigInt(new Uint8Array(digest));
+  while (true){
+    const kBytes = crypto.getRandomValues(new Uint8Array(32));
+    const k = modP(bytesToBigInt(kBytes), P256_N - 1n) + 1n;
+    const pt = ecMul(k, [P256_GX, P256_GY]);
+    if (!pt) continue;
+    const r = modP(pt[0], P256_N);
+    if (r === 0n) continue;
+    const s = modP(modInv(k, P256_N) * (z + r * dScalar), P256_N);
+    if (s === 0n) continue;
+    const sig = new Uint8Array(64);
+    sig.set(bigIntTo32Bytes(r), 0);
+    sig.set(bigIntTo32Bytes(s), 32);
+    return bytesToB64u(sig);
+  }
+}
+
+let mode = 'report';
+document.querySelectorAll('.seg-btn[data-mode]').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    mode = btn.dataset.mode;
+    document.querySelectorAll('.seg-btn[data-mode]').forEach(function(b){
+      b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+    });
+    document.getElementById('refWrap').style.display = mode === 'report' ? '' : 'none';
+    document.getElementById('hrsWrap').style.display = mode === 'daypass' ? '' : 'none';
+  });
+});
+
+document.getElementById('btnGen').addEventListener('click', async function(){
+  const st = document.getElementById('admStatus');
+  const pass = document.getElementById('admPass').value;
+  if (!pass){
+    st.textContent = 'กรุณากรอกรหัสผ่านผู้ดูแล (Master Passphrase)';
+    st.className = 'ck-status-note err';
+    return;
+  }
+  let dScalar;
+  try {
+    dScalar = await decryptScalarD(pass);
+  } catch (e){
+    st.textContent = 'รหัสผ่านผู้ดูแลไม่ถูกต้อง';
+    st.className = 'ck-status-note err';
+    return;
+  }
+
+  let token = '', reply = '';
+  if (mode === 'report'){
+    const ref4 = document.getElementById('admRef').value.trim().replace(/^#/, '');
+    if (!/^\d{4}$/.test(ref4)){
+      st.textContent = 'กรุณากรอกรหัสอ้างอิงรายงานเป็นตัวเลข 4 หลัก (เช่น 4821)';
+      st.className = 'ck-status-note err';
+      return;
+    }
+    const sig = await signMessageP256(dScalar, 'R1:' + ref4);
+    token = 'CR1.' + ref4 + '.' + sig;
+    reply = 'ขอบคุณที่สนับสนุนครับ รหัสปลดล็อกรายงาน #' + ref4 + ' (ไร้ลายน้ำ) ของคุณคือ:\n\n' + token + '\n\nคัดลอกรหัสนี้ไปวางในช่อง "ปลดล็อก" บนหน้าตัวอย่างรายงานได้เลยครับ (สามารถแก้ไขตัวเลขและกดดาวน์โหลดซ้ำในรายงานนี้ได้ตลอดครับ)';
+  } else {
+    const hrs = Math.max(1, Number(document.getElementById('admHrs').value) || 26);
+    const expMin = Math.floor(Date.now() / 60000) + Math.round(hrs * 60);
+    const sig = await signMessageP256(dScalar, 'D1:' + expMin);
+    token = 'CD1.' + expMin + '.' + sig;
+    reply = 'ขอบคุณที่สนับสนุนครับ รหัสปลดล็อกพิมพ์รายงาน PDF ไร้ลายน้ำทุกหมวด (24 ชม.) ของคุณคือ:\n\n' + token + '\n\nคัดลอกรหัสนี้ไปวางในช่อง "ปลดล็อก" บนหน้าตัวอย่างรายงานหมวดใดก็ได้ ระบบจะปลดล็อกให้ครบทั้ง 10 หมวดทันทีครับ';
+  }
+
+  // Self-check against public verifier
+  const check = window.CalcKit.verifyAndSaveUnlockToken(token, mode === 'report' ? document.getElementById('admRef').value.trim().replace(/^#/, '') : null);
+  if (!check.ok){
+    st.textContent = 'เกิดข้อผิดพลาดในการตรวจลายเซ็น: ' + check.msg;
+    st.className = 'ck-status-note err';
+    return;
+  }
+
+  document.getElementById('outToken').value = token;
+  document.getElementById('outLineMsg').value = reply;
+  document.getElementById('outCard').style.display = '';
+  st.textContent = '✓ สร้างรหัสปลดล็อกและตรวจยืนยันลายเซ็นดิจิทัลผ่านเรียบร้อย';
+  st.className = 'ck-status-note ok';
+});
+
+document.getElementById('btnCopyToken').addEventListener('click', function(){
+  const v = document.getElementById('outToken').value;
+  navigator.clipboard.writeText(v);
+  this.textContent = '✓ คัดลอกรหัสแล้ว';
+  const self = this;
+  setTimeout(function(){ self.textContent = 'คัดลอกเฉพาะรหัสปลดล็อก'; }, 1800);
+});
+
+document.getElementById('btnCopyLine').addEventListener('click', function(){
+  const v = document.getElementById('outLineMsg').value;
+  navigator.clipboard.writeText(v);
+  this.textContent = '✓ คัดลอกข้อความตอบ LINE แล้ว';
+  const self = this;
+  setTimeout(function(){ self.textContent = 'คัดลอกข้อความตอบ LINE ทั้งหมด'; }, 1800);
+});
+
+})();
+</script>
+</body>
+</html>

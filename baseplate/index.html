@@ -1,0 +1,1067 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>รายการคำนวณเพลทรองเสาเหล็กและสลักเกลียวสมอ ตาม AISC 360-22 &amp; Design Guide 1</title>
+<meta name="description" content="รายการคำนวณออกแบบเพลทรองเสาเหล็ก (Steel Column Base Plate) และสลักเกลียวสมอ (Anchor Rod) รับแรงอัด แรงดึงถอน โมเมนต์ดัด และแรงเฉือน ตามมาตรฐาน AISC 360-22 และ AISC Design Guide 1">
+<link rel="stylesheet" href="../shared/calc-kit.css">
+<style>
+.svg-wrap svg{width:100%;height:auto;display:block;margin:0 auto}
+</style>
+</head>
+<body>
+
+<header class="app-header noprint" id="appHeader">
+  <div class="hdr-inner">
+    <div class="hdr-top">
+      <a class="hdr-back" href="../" aria-label="กลับไปหน้ารายการคำนวณทั้งหมด">
+        <span class="chev" aria-hidden="true">‹</span><span>กลับ</span>
+      </a>
+      <h1 class="hdr-title">เพลทรองเสาเหล็ก <span class="sub-std">AISC 360-22 / DG1</span>
+        <button type="button" class="col-chip" id="btnItem" aria-haspopup="dialog" aria-label="ตั้งชื่อเพลทรองเสาและสลับชิ้นงาน"><span class="col-chip-ic" aria-hidden="true">🏷</span><span id="itemChipTxt">ตั้งชื่อเพลท</span><span class="col-chip-ar" aria-hidden="true">▾</span></button>
+      </h1>
+      <div class="hdr-actions">
+        <button type="button" class="hdr-btn" id="btnDraw" aria-haspopup="dialog" aria-label="ดูแบบแปลนเพลทและแผนภาพหน่วยแรง">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/>
+          </svg>
+          <span><span class="lbl-extra">ดู</span>แบบ</span>
+        </button>
+        <button type="button" class="hdr-btn hdr-btn-status ok" id="btnSummary" aria-haspopup="dialog" aria-label="ผลรวมการตรวจสอบทั้งหมด">
+          <span aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/><path d="M8.5 12.5l2.5 2.5 4.8-5.2"/>
+            </svg>
+          </span>
+          <span>ผลรวม</span>
+        </button>
+        <button type="button" class="hdr-btn" id="btnReport" aria-haspopup="dialog" aria-label="รายการคำนวณ A4 ดูตัวอย่างและพิมพ์ PDF">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/>
+          </svg>
+          <span>รายการ<span class="lbl-extra">คำนวณ</span></span>
+        </button>
+      </div>
+    </div>
+
+    <nav class="nav-rail" id="navRail" aria-label="นำทางตามหัวข้อการคำนวณ">
+      <a class="nav-chip active" href="#sec-1" data-sec="sec-1"><span class="nav-chip-pill">1 ข้อมูล</span></a>
+      <a class="nav-chip" href="#sec-2" data-sec="sec-2"><span class="nav-chip-pill">2 แบกทาน &amp; Y</span></a>
+      <a class="nav-chip" href="#sec-3" data-sec="sec-3"><span class="nav-chip-pill">3 ความหนาเพลท</span></a>
+      <a class="nav-chip" href="#sec-4" data-sec="sec-4"><span class="nav-chip-pill">4 Anchor Rod</span></a>
+      <a class="nav-chip" href="#sec-5" data-sec="sec-5"><span class="nav-chip-pill">5 สรุปผล</span></a>
+      <a class="nav-chip" href="#sec-6" data-sec="sec-6"><span class="nav-chip-pill">6 ข้อมูลรายงาน</span></a>
+    </nav>
+  </div>
+</header>
+
+<div class="page-shell">
+  <main class="main-layout">
+    <!-- คอลัมน์ซ้าย: ข้อมูลนำเข้า -->
+    <section class="app-sec input-col noprint" id="sec-1" aria-labelledby="h-sec-1">
+      <div class="warn-callout" role="note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+        <div><b>ข้อควรระวัง:</b> ตรวจสอบกำลังแผ่นเหล็ก แบกทานคอนกรีต และกำลังเหล็กสลักเกลียวสมอตาม AISC 360-22 &amp; Design Guide 1 (ต้องตรวจระยะฝังยึดและ Concrete Breakout ของตอม่อเพิ่มเติมตาม ACI 318 บทที่ 17)</div>
+      </div>
+
+      <div class="sec-hdr">
+        <div>
+          <h2 id="h-sec-1">1. ข้อมูลเสา เพลท ตอม่อ และแรงกระทำ</h2>
+          <p class="sec-sub">รองรับทั้งวิธี ASD (ใช้งาน) และ LRFD (กำลังประลัย)</p>
+        </div>
+        <div class="unit-pill-bar" role="group" aria-label="วิธีออกแบบ AISC">
+          <button type="button" class="unit-pill-btn" id="methodBtnASD" aria-pressed="true">ASD (Ω)</button>
+          <button type="button" class="unit-pill-btn" id="methodBtnLRFD" aria-pressed="false">LRFD (φ)</button>
+        </div>
+      </div>
+
+      <!-- 1.1 แรงกระทำที่โคนเสา -->
+      <div class="grp-block">
+        <div class="grp-head">
+          <h3 class="grp-title">1.1 แรงกระทำที่ฐานเสา</h3>
+          <span class="use-tag" id="tagLoadMode">แรงใช้งาน ASD</span>
+        </div>
+        <div class="ios-card field-list">
+          <div class="field-row">
+            <label class="field-lbl" for="in_P">แรงตามแนวแกน P (+กด / −ดึงถอน)</label>
+            <input class="field-input" id="in_P" type="number" inputmode="decimal" step="any">
+            <span class="field-unit">ตัน</span>
+            <button type="button" class="info-btn" data-help="P" aria-label="คำอธิบายแรงตามแนวแกน P"></button>
+          </div>
+          <div class="field-row">
+            <label class="field-lbl" for="in_M">โมเมนต์ดัดรอบแกนหลัก M</label>
+            <input class="field-input" id="in_M" type="number" inputmode="decimal" step="any" min="0">
+            <span class="field-unit">ตัน-ม.</span>
+            <button type="button" class="info-btn" data-help="M" aria-label="คำอธิบายโมเมนต์ M"></button>
+          </div>
+          <div class="field-row">
+            <label class="field-lbl" for="in_V">แรงเฉือนแนวราบ V</label>
+            <input class="field-input" id="in_V" type="number" inputmode="decimal" step="any" min="0">
+            <span class="field-unit">ตัน</span>
+            <button type="button" class="info-btn" data-help="V" aria-label="คำอธิบายแรงเฉือน V"></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1.2 หน้าตัดเสาเหล็ก -->
+      <div class="grp-block">
+        <div class="grp-head">
+          <h3 class="grp-title">1.2 หน้าตัดเสาเหล็ก</h3>
+          <span class="use-tag">H-Beam / เหล็กกล่อง</span>
+        </div>
+        <div class="ios-card field-list">
+          <div class="seg-row">
+            <div class="seg-head">
+              <span class="field-lbl">ประเภทหน้าตัดเสาเหล็ก</span>
+              <button type="button" class="info-btn" data-help="colType" aria-label="คำอธิบายประเภทเสา"></button>
+            </div>
+            <div class="seg-ctrl cols-3" role="group" aria-label="ประเภทหน้าตัดเสา">
+              <button type="button" class="seg-btn" data-seg="colType" data-val="H" aria-pressed="true">H-Beam</button>
+              <button type="button" class="seg-btn" data-seg="colType" data-val="HSS" aria-pressed="false">เสากล่อง</button>
+              <button type="button" class="seg-btn" data-seg="colType" data-val="CUSTOM" aria-pressed="false">กำหนดเอง</button>
+            </div>
+          </div>
+          <div class="field-row is-select" id="row_colPreset">
+            <label class="field-lbl" for="in_colPreset">เลือกขนาดเสามาตรฐาน</label>
+            <select class="field-input" id="in_colPreset"></select>
+            <button type="button" class="info-btn" data-help="colPreset" aria-label="คำอธิบายขนาดเสา"></button>
+          </div>
+          <div class="field-row">
+            <label class="field-lbl" for="in_d">ความลึกหน้าตัดเสา d</label>
+            <input class="field-input" id="in_d" type="number" inputmode="decimal" step="any" min="5">
+            <span class="field-unit">ซม.</span>
+            <button type="button" class="info-btn" data-help="d" aria-label="คำอธิบายความลึกเสา d"></button>
+          </div>
+          <div class="field-row">
+            <label class="field-lbl" for="in_bf">ความกว้างปีกเสา bf</label>
+            <input class="field-input" id="in_bf" type="number" inputmode="decimal" step="any" min="5">
+            <span class="field-unit">ซม.</span>
+            <button type="button" class="info-btn" data-help="bf" aria-label="คำอธิบายความกว้างเสา bf"></button>
+          </div>
+          <div class="field-row">
+            <label class="field-lbl" for="in_tf">ความหนาปีก/ผนังเสา tf</label>
+            <input class="field-input" id="in_tf" type="number" inputmode="decimal" step="any" min="0.2">
+            <span class="field-unit">ซม.</span>
+            <button type="button" class="info-btn" data-help="tf" aria-label="คำอธิบายความหนาปีกเสา tf"></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1.3 ขนาดเพลทรองเสาและตอม่อคอนกรีต -->
+      <div class="grp-block">
+        <div class="grp-head">
+          <h3 class="grp-title">1.3 เพลทรองเสาและตอม่อคอนกรีต</h3>
+          <span class="use-tag">AISC §J8</span>
+        </div>
+        <div class="ios-card field-list">
+          <div class="field-row">
+            <label class="field-lbl" for="in_N">ความยาวเพลทแนวรับดัด N</label>
+            <input class="field-input" id="in_N" type="number" inputmode="decimal" step="any" min="10">
+            <span class="field-unit">ซม.</span>
+            <button type="button" class="info-btn" data-help="N" aria-label="คำอธิบายความยาวเพลท N"></button>
+          </div>
+          <div class="field-row">
+            <label class="field-lbl" for="in_B">ความกว้างเพลท B</label>
+            <input class="field-input" id="in_B" type="number" inputmode="decimal" step="any" min="10">
+            <span class="field-unit">ซม.</span>
+            <button type="button" class="info-btn" data-help="B" aria-label="คำอธิบายความกว้างเพลท B"></button>
+          </div>
+          <div class="field-row">
+            <label class="field-lbl" for="in_tp">ความหนาแผ่นเพลท tp</label>
+            <input class="field-input" id="in_tp" type="number" inputmode="decimal" step="any" min="4">
+            <span class="field-unit">มม.</span>
+            <button type="button" class="info-btn" data-help="tp" aria-label="คำอธิบายความหนาเพลท tp"></button>
+          </div>
+          <div class="field-row is-select">
+            <label class="field-lbl" for="in_Fyp">ชั้นคุณภาพเหล็กเพลท Fyp</label>
+            <select class="field-input" id="in_Fyp">
+              <option value="2400">SS400 / A36 (Fy = 2,400 ksc)</option>
+              <option value="2500">SS400 มอก. (Fy = 2,500 ksc)</option>
+              <option value="3250">SM490 (Fy = 3,250 ksc)</option>
+              <option value="3500">A572 Gr.50 (Fy = 3,500 ksc)</option>
+            </select>
+            <button type="button" class="info-btn" data-help="Fyp" aria-label="คำอธิบายกำลังครากเพลท"></button>
+          </div>
+          <div class="field-row">
+            <label class="field-lbl" for="in_Nc">ขนาดตอม่อคอนกรีตแนว N (Nc)</label>
+            <input class="field-input" id="in_Nc" type="number" inputmode="decimal" step="any" min="10">
+            <span class="field-unit">ซม.</span>
+            <button type="button" class="info-btn" data-help="Nc" aria-label="คำอธิบายขนาดตอม่อ Nc"></button>
+          </div>
+          <div class="field-row">
+            <label class="field-lbl" for="in_Bc">ขนาดตอม่อคอนกรีตแนว B (Bc)</label>
+            <input class="field-input" id="in_Bc" type="number" inputmode="decimal" step="any" min="10">
+            <span class="field-unit">ซม.</span>
+            <button type="button" class="info-btn" data-help="Bc" aria-label="คำอธิบายขนาดตอม่อ Bc"></button>
+          </div>
+          <div class="field-row">
+            <label class="field-lbl" for="in_fc">กำลังอัดคอนกรีตตอม่อ f'c</label>
+            <input class="field-input" id="in_fc" type="number" inputmode="decimal" step="any" min="50">
+            <span class="field-unit">ksc</span>
+            <button type="button" class="info-btn" data-help="fc" aria-label="คำอธิบายกำลังอัดคอนกรีตตอม่อ"></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1.4 สลักเกลียวสมอ (Anchor Rods) -->
+      <div class="grp-block">
+        <div class="grp-head">
+          <h3 class="grp-title">1.4 สลักเกลียวสมอ (Anchor Rods)</h3>
+          <span class="use-tag">AISC §J3.6–J3.7</span>
+        </div>
+        <div class="ios-card field-list">
+          <div class="field-row is-select">
+            <label class="field-lbl" for="in_boltDia">ขนาดสลักเกลียวสมอ</label>
+            <select class="field-input" id="in_boltDia">
+              <option value="12">M12 (Ab = 1.131 ซม.²)</option>
+              <option value="16">M16 (Ab = 2.011 ซม.²)</option>
+              <option value="20">M20 (Ab = 3.142 ซม.²)</option>
+              <option value="22">M22 (Ab = 3.801 ซม.²)</option>
+              <option value="24">M24 (Ab = 4.524 ซม.²)</option>
+              <option value="27">M27 (Ab = 5.726 ซม.²)</option>
+              <option value="30">M30 (Ab = 7.069 ซม.²)</option>
+              <option value="36">M36 (Ab = 10.179 ซม.²)</option>
+            </select>
+            <button type="button" class="info-btn" data-help="boltDia" aria-label="คำอธิบายขนาดสลักเกลียว"></button>
+          </div>
+          <div class="field-row is-select">
+            <label class="field-lbl" for="in_boltGrade">เกรดเหล็กสลักเกลียว (Fu)</label>
+            <select class="field-input" id="in_boltGrade">
+              <option value="SS400">SS400 / A307 / F1554 Gr.36 (Fu = 4,080 ksc)</option>
+              <option value="GR55">F1554 Gr.55 (Fu = 5,270 ksc)</option>
+              <option value="A325">A325 / F1554 Gr.105 (Fu = 8,440 ksc)</option>
+            </select>
+            <button type="button" class="info-btn" data-help="boltGrade" aria-label="คำอธิบายเกรดเหล็กสลักเกลียว"></button>
+          </div>
+          <div class="field-row is-select">
+            <label class="field-lbl" for="in_nTotal">จำนวนสลักเกลียวทั้งหมด</label>
+            <select class="field-input" id="in_nTotal">
+              <option value="4">4 ตัว (แถวละ 2 ตัว)</option>
+              <option value="6">6 ตัว (แถวละ 3 ตัว)</option>
+              <option value="8">8 ตัว (แถวละ 4 ตัว)</option>
+            </select>
+            <button type="button" class="info-btn" data-help="nTotal" aria-label="คำอธิบายจำนวนสลักเกลียว"></button>
+          </div>
+          <div class="field-row">
+            <label class="field-lbl" for="in_edge">ระยะขอบเพลทถึงศูนย์โบลต์ e_edge</label>
+            <input class="field-input" id="in_edge" type="number" inputmode="decimal" step="any" min="2">
+            <span class="field-unit">ซม.</span>
+            <button type="button" class="info-btn" data-help="edge" aria-label="คำอธิบายระยะขอบโบลต์"></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="reset-wrap">
+        <button type="button" class="btn-ios tinted" id="btnReset">รีเซ็ตเป็นค่าเริ่มต้น</button>
+      </div>
+    </section>
+
+    <!-- คอลัมน์ขวา: รูปแปลน-รูปด้านสด + รายการคำนวณ -->
+    <div class="results-col">
+      <div class="live-draw-card noprint">
+        <div class="live-draw-hdr">
+          <h3>แปลนเพลทรองเสาและแผนภาพแรงแบกทาน-แรงดึงโบลต์</h3>
+          <span class="badge info" id="livePlateLabel">35×35 ซม. หนา 20 มม.</span>
+        </div>
+        <div class="draw-grid">
+          <div class="draw-box svg-wrap" id="svgPlanBox"></div>
+          <div class="draw-box svg-wrap" id="svgElevBox"></div>
+        </div>
+      </div>
+
+      <!-- 2. แรงแบกทานคอนกรีตและความเยื้องศูนย์ -->
+      <section class="app-sec" id="sec-2" aria-labelledby="h-sec-2">
+        <div class="sec-hdr">
+          <div>
+            <h2 id="h-sec-2">2. กำลังแบกทานคอนกรีต ความเยื้องศูนย์ และระยะกดทับ Y</h2>
+            <p class="sec-sub">AISC 360-22 ข้อ J8 และ AISC Design Guide 1 (แยกกรณี e ≤ e_crit, e &gt; e_crit และแรงดึงถอน)</p>
+          </div>
+          <div id="badgeSec2"></div>
+        </div>
+        <div class="ios-card" id="chkSec2"></div>
+      </section>
+
+      <!-- 3. ความหนาเพลทรองเสา -->
+      <section class="app-sec" id="sec-3" aria-labelledby="h-sec-3">
+        <div class="sec-hdr">
+          <div>
+            <h2 id="h-sec-3">3. ตรวจสอบความหนาแผ่นเพลทรองเสา (tp)</h2>
+            <p class="sec-sub">ตรวจระยะยื่น m, n, λn' ฝั่งรับแรงอัด และโมเมนต์ดัดเพลทจากแรงดึงสลักเกลียวฝั่งรับแรงดึง</p>
+          </div>
+          <div id="badgeSec3"></div>
+        </div>
+        <div class="ios-card" id="chkSec3"></div>
+      </section>
+
+      <!-- 4. สลักเกลียวสมอ รับแรงดึงและแรงเฉือนร่วม -->
+      <section class="app-sec" id="sec-4" aria-labelledby="h-sec-4">
+        <div class="sec-hdr">
+          <div>
+            <h2 id="h-sec-4">4. สลักเกลียวสมอ รับแรงดึง แรงเฉือน และแรงร่วม (AISC §J3.6–J3.7)</h2>
+            <p class="sec-sub">ใช้กำลังดึง Fnt = 0.75·Fu และกำลังเฉือน Fnv = 0.45·Fu ตามตาราง J3.2 พร้อมสมการแรงร่วม J3-3</p>
+          </div>
+          <div id="badgeSec4"></div>
+        </div>
+        <div class="ios-card" id="chkSec4"></div>
+      </section>
+
+      <!-- 5. สรุปผลการตรวจสอบ -->
+      <section class="app-sec" id="sec-5" aria-labelledby="h-sec-5">
+        <div class="sec-hdr">
+          <div>
+            <h2 id="h-sec-5">5. สรุปผลการตรวจสอบเพลทรองเสาเหล็ก</h2>
+            <p class="sec-sub">เทียบอัตราส่วนการใช้งานทุกองค์ประกอบ</p>
+          </div>
+        </div>
+        <div id="verdictBox"></div>
+        <div class="ios-card ios-pad" id="summaryCard"></div>
+      </section>
+
+      <!-- 6. ข้อมูลรายงาน -->
+      <section class="app-sec noprint" id="sec-6" aria-labelledby="h-sec-6">
+        <div class="sec-hdr">
+          <div>
+            <h2 id="h-sec-6">6. ข้อมูลหัวกระดาษรายงาน A4</h2>
+            <p class="sec-sub">กรอกชื่อโครงการและผู้คำนวณเพื่อแสดงในรายงาน PDF (ไม่บังคับ)</p>
+          </div>
+        </div>
+        <div class="ios-card field-list">
+          <div class="field-row no-unit">
+            <label class="field-lbl" for="pj_proj">ชื่อโครงการ</label>
+            <input class="field-input txt" id="pj_proj" type="text" placeholder="ระบุชื่อโครงการ">
+            <button type="button" class="info-btn" data-help="proj" aria-label="คำอธิบายชื่อโครงการ"></button>
+          </div>
+          <div class="field-row no-unit">
+            <label class="field-lbl" for="pj_by">วิศวกรผู้คำนวณ</label>
+            <input class="field-input txt" id="pj_by" type="text" placeholder="ชื่อ-สกุล ผู้คำนวณ">
+            <button type="button" class="info-btn" data-help="by" aria-label="คำอธิบายผู้คำนวณ"></button>
+          </div>
+          <div class="field-row no-unit">
+            <label class="field-lbl" for="pj_lic">เลขทะเบียนใบอนุญาต</label>
+            <input class="field-input txt" id="pj_lic" type="text" placeholder="เช่น ภย.XXXXX / วย.XXXX">
+            <button type="button" class="info-btn" data-help="lic" aria-label="คำอธิบายเลขใบอนุญาต"></button>
+          </div>
+          <div class="field-row no-unit">
+            <label class="field-lbl" for="pj_date">วันที่คำนวณ</label>
+            <input class="field-input txt" id="pj_date" type="date">
+            <button type="button" class="info-btn" data-help="date" aria-label="คำอธิบายวันที่"></button>
+          </div>
+        </div>
+        <div style="margin-top:12px">
+          <button type="button" class="btn-ios primary" id="btnOpenReportBottom">📄 เปิดตัวอย่างรายงาน A4 และพิมพ์ PDF</button>
+        </div>
+      </section>
+
+      <div id="ckFooterContainer"></div>
+    </div>
+  </main>
+</div>
+
+<!-- Bottom Sheet -->
+<div class="sheet-backdrop noprint" id="sheetBackdrop" aria-hidden="true">
+  <div class="sheet-panel" id="sheetPanel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-handle-zone" aria-hidden="true"><div class="sheet-handle"></div></div>
+    <div class="sheet-hdr">
+      <h3 class="sheet-title" id="sheetTitle">รายละเอียด</h3>
+      <button type="button" class="sheet-close" id="sheetCloseBtn">ปิด</button>
+    </div>
+    <div class="sheet-body" id="sheetBody"></div>
+  </div>
+</div>
+
+<!-- A4 Report Preview Overlay -->
+<div class="report-overlay noprint" id="reportOverlay" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="reportTitle">
+  <div class="report-topbar">
+    <h3 class="report-title" id="reportTitle">รายการคำนวณเพลทรองเสาเหล็ก (A4)</h3>
+    <div class="report-actions">
+      <button type="button" class="report-print-btn" id="btnReportPrint">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        <span>พิมพ์ PDF (ฟรี มีลายน้ำ)</span>
+      </button>
+      <button type="button" class="sheet-close" id="btnReportClose">ปิด</button>
+    </div>
+  </div>
+  <div class="report-viewport" id="reportViewport">
+    <div class="a4-scale-outer" id="a4ScaleOuter">
+      <div class="a4-sheet" id="a4Sheet"></div>
+    </div>
+  </div>
+</div>
+
+<script src="../shared/config.js"></script>
+<script src="../shared/calc-kit.js"></script>
+<script>
+(function(){
+'use strict';
+
+const CK = window.CalcKit;
+
+const H_SECTIONS = [
+  { id: 'H-100x100x6x8',    d: 10.0, bf: 10.0, tf: 0.8 },
+  { id: 'H-125x125x6.5x9',  d: 12.5, bf: 12.5, tf: 0.9 },
+  { id: 'H-150x150x7x10',   d: 15.0, bf: 15.0, tf: 1.0 },
+  { id: 'H-175x175x7.5x11', d: 17.5, bf: 17.5, tf: 1.1 },
+  { id: 'H-200x200x8x12',   d: 20.0, bf: 20.0, tf: 1.2 },
+  { id: 'H-250x250x9x14',   d: 25.0, bf: 25.0, tf: 1.4 },
+  { id: 'H-300x300x10x15',  d: 30.0, bf: 30.0, tf: 1.5 },
+  { id: 'H-350x350x12x19',  d: 35.0, bf: 35.0, tf: 1.9 },
+  { id: 'H-400x400x13x21',  d: 40.0, bf: 40.0, tf: 2.1 }
+];
+
+const HSS_SECTIONS = [
+  { id: '□-100x100x4.5', d: 10.0, bf: 10.0, tf: 0.45 },
+  { id: '□-125x125x4.5', d: 12.5, bf: 12.5, tf: 0.45 },
+  { id: '□-150x150x6.0', d: 15.0, bf: 15.0, tf: 0.60 },
+  { id: '□-200x200x6.0', d: 20.0, bf: 20.0, tf: 0.60 },
+  { id: '□-250x250x9.0', d: 25.0, bf: 25.0, tf: 0.90 }
+];
+
+const ANCHOR_GRADES = {
+  SS400: { name: 'SS400 / A307 / F1554 Gr.36', Fu: 4080, Fy: 2450 },
+  GR55:  { name: 'ASTM F1554 Gr.55',           Fu: 5270, Fy: 3870 },
+  A325:  { name: 'A325 / F1554 Gr.105',        Fu: 8440, Fy: 7380 }
+};
+
+function defaultState(){
+  return {
+    method: 'ASD',       // 'ASD' | 'LRFD'
+    P: 18.0,             // ตัน (+กด, -ดึงถอน)
+    M: 2.20,             // ตัน-ม.
+    V: 1.80,             // ตัน
+    colType: 'H',        // 'H' | 'HSS' | 'CUSTOM'
+    colPreset: 'H-200x200x8x12',
+    d: 20.0,             // ซม.
+    bf: 20.0,            // ซม.
+    tf: 1.2,             // ซม.
+    N: 35.0,             // ซม.
+    B: 35.0,             // ซม.
+    tp: 25,              // มม.
+    Fyp: 2400,           // ksc
+    Nc: 45.0,            // ซม.
+    Bc: 45.0,            // ซม.
+    fc: 240,             // ksc
+    boltDia: 20,         // มม. (M20)
+    boltGrade: 'SS400',
+    nTotal: 4,           // 4 | 6 | 8
+    edge: 4.5            // ซม.
+  };
+}
+
+function compute(raw){
+  const isLRFD = raw.method === 'LRFD';
+  const P_ton = Number(raw.P) || 0;
+  const M_tm  = Math.max(0, Math.abs(Number(raw.M) || 0));
+  const V_ton = Math.max(0, Math.abs(Number(raw.V) || 0));
+
+  const d  = Math.max(4, Number(raw.d) || 20);
+  const bf = Math.max(4, Number(raw.bf) || 20);
+  const tf = Math.max(0.2, Number(raw.tf) || 1.0);
+
+  const N  = Math.max(d + 2, Number(raw.N) || 35);
+  const B  = Math.max(bf + 2, Number(raw.B) || 35);
+  const tp_mm = Math.max(3, Number(raw.tp) || 20);
+  const tp_cm = tp_mm / 10;
+  const Fyp = Math.max(1000, Number(raw.Fyp) || 2400);
+
+  const Nc = Math.max(N, Number(raw.Nc) || N);
+  const Bc = Math.max(B, Number(raw.Bc) || B);
+  const fc = Math.max(50, Number(raw.fc) || 240);
+
+  const boltDia_mm = Math.max(10, Number(raw.boltDia) || 20);
+  const boltDia_cm = boltDia_mm / 10;
+  const Ab_cm2 = Math.PI * boltDia_cm * boltDia_cm / 4;
+  const gInfo = ANCHOR_GRADES[raw.boltGrade] || ANCHOR_GRADES.SS400;
+  const Fu = gInfo.Fu;
+
+  const nTotal = Math.max(4, Math.round(Number(raw.nTotal) || 4));
+  const nRow = Math.max(2, Math.round(nTotal / 2)); // bolts on tension edge
+  const edge = Math.max(1.5, Math.min(N / 2 - 1, Number(raw.edge) || 4.5));
+  const f_arm = Math.max(1.0, N / 2 - edge); // distance from column centerline to tension bolt row (cm)
+
+  // Concrete Bearing Strength (AISC 360-22 §J8)
+  const A1 = B * N;
+  const A2 = Bc * Bc > 0 ? (Bc * Nc) : A1;
+  const sqrtRatio = Math.min(2.0, Math.sqrt(Math.max(1.0, A2 / A1)));
+  const fp_nom = 0.85 * fc * sqrtRatio; // ksc
+  const omegaC = 2.31, phiC = 0.65;
+  const fp_max = isLRFD ? (phiC * fp_nom) : (fp_nom / omegaC); // ksc
+  const q_max  = fp_max * B; // kg/cm
+
+  const P_kg = P_ton * 1000;
+  const M_kgcm = M_tm * 100000;
+  const V_kg = V_ton * 1000;
+
+  let regime = '';
+  let e_cm = 0, e_crit = 0;
+  let Y = 0;           // bearing length (cm)
+  let fp_act = 0;      // active bearing stress (ksc)
+  let T_row_kg = 0;    // total tension in tension-side anchor row (kg)
+  let plateSizeOk = true;
+
+  if (P_kg > 0){
+    e_cm = M_kgcm / P_kg;
+    e_crit = Math.max(0, N / 2 - P_kg / (2 * q_max));
+    if (P_kg > q_max * N && M_kgcm === 0){
+      // Concentric overload
+      regime = 'แรงอัดเกินกำลังแบกทานเต็มแผ่น (Overloaded Bearing)';
+      Y = N;
+      fp_act = P_kg / (B * N);
+      T_row_kg = 0;
+      plateSizeOk = false;
+    } else if (e_cm <= e_crit + 1e-7){
+      // Small or Moderate Eccentricity (AISC DG1 §3.3): No anchor tension required!
+      regime = e_cm <= N / 6
+        ? 'ความเยื้องศูนย์น้อย (e ≤ N/6 และ e ≤ e_crit — ไม่เกิดแรงดึงโบลต์)'
+        : 'ความเยื้องศูนย์ปานกลาง (N/6 < e ≤ e_crit — ไม่เกิดแรงดึงโบลต์)';
+      Y = Math.max(0.01, N - 2 * e_cm);
+      fp_act = P_kg / (B * Y);
+      T_row_kg = 0;
+      plateSizeOk = fp_act <= fp_max + 1e-5;
+    } else {
+      // Large Eccentricity (e > e_crit) — AISC DG1 Eq. 3-20
+      regime = 'ความเยื้องศูนย์สูง (e > e_crit — เกิดแรงดึงใน Anchor Rod)';
+      const bHalf = N / 2 + f_arm;
+      const cTerm = (2 * (M_kgcm + P_kg * f_arm)) / q_max;
+      const disc = bHalf * bHalf - cTerm;
+      if (disc < 0){
+        plateSizeOk = false;
+        Y = bHalf;
+        fp_act = fp_max * 1.5;
+        T_row_kg = Math.max(0, M_kgcm / Math.max(1, 2 * f_arm));
+      } else {
+        Y = bHalf - Math.sqrt(disc);
+        fp_act = fp_max;
+        T_row_kg = Math.max(0, q_max * Y - P_kg);
+        if (Y <= 0 || Y > N) plateSizeOk = false;
+      }
+    }
+  } else {
+    // Net Uplift (P_kg <= 0): P_up = -P_kg >= 0
+    const P_up = -P_kg;
+    e_cm = P_up > 0 ? (M_kgcm / P_up) : 999;
+    e_crit = 0;
+    if (M_kgcm <= P_up * f_arm + 1e-5){
+      // Pure tension across both bolt rows, zero concrete bearing
+      regime = 'แรงดึงถอนสุทธิ (Uplift — โบลต์รับแรงดึงทั้งสองฝั่ง Y = 0)';
+      Y = 0;
+      fp_act = 0;
+      T_row_kg = (P_up / 2) + (M_kgcm / (2 * f_arm));
+    } else {
+      // Uplift + High Moment causing compression toe on one side
+      regime = 'แรงดึงถอนร่วมกับโมเมนต์ดัดสูง (Uplift + Moment)';
+      const bHalf = N / 2 + f_arm;
+      const cTerm = (2 * (M_kgcm - P_up * f_arm)) / q_max;
+      const disc = bHalf * bHalf - cTerm;
+      if (disc < 0){
+        plateSizeOk = false;
+        Y = bHalf;
+        fp_act = fp_max * 1.5;
+        T_row_kg = P_up + q_max * (N / 2);
+      } else {
+        Y = bHalf - Math.sqrt(disc);
+        fp_act = fp_max;
+        T_row_kg = P_up + q_max * Y;
+      }
+    }
+  }
+
+  const okBearing = plateSizeOk && (fp_act <= fp_max + 1e-4);
+  const ratioBearing = fp_max > 0 ? (fp_act / fp_max) : 0;
+
+  // 3. Base Plate Thickness (AISC DG1 §3.1–3.4)
+  const isHSS = raw.colType === 'HSS';
+  const m = Math.max(0, (N - 0.95 * d) / 2);
+  const n = Math.max(0, (B - (isHSS ? 0.95 : 0.80) * bf) / 2);
+  let lam_n_prime = 0;
+  if (!isHSS){
+    let lam = 1.0;
+    if (P_kg > 0 && M_kgcm === 0){
+      const X = Math.min(1.0, ((4 * d * bf) / Math.pow(d + bf, 2)) * (fp_act / fp_max));
+      lam = Math.min(1.0, (2 * Math.sqrt(X)) / (1 + Math.sqrt(Math.max(0, 1 - X))));
+    }
+    lam_n_prime = lam * Math.sqrt(d * bf) / 4;
+  }
+
+  // Unit bending moment on compression side (kg-cm / cm)
+  let Mpl_m = 0, Mpl_n = 0;
+  if (Y > 0 && fp_act > 0){
+    Mpl_m = (Y >= m) ? (fp_act * m * m / 2) : (fp_act * Y * (m - Y / 2));
+    const nEff = Math.max(n, lam_n_prime);
+    Mpl_n = fp_act * nEff * nEff / 2;
+  }
+
+  // Unit bending moment on tension anchor side (AISC DG1 Eq. 3-25)
+  const xt = Math.max(0, f_arm - (d - tf) / 2);
+  const Mpl_t = T_row_kg > 0 ? ((T_row_kg * xt) / B) : 0;
+  const Mpl_gov = Math.max(Mpl_m, Mpl_n, Mpl_t);
+
+  const omegaB = 1.67, phiB = 0.90;
+  const tp_req_cm = isLRFD
+    ? Math.sqrt((4 * Mpl_gov) / (phiB * Fyp))
+    : Math.sqrt((4 * omegaB * Mpl_gov) / Fyp);
+  const tp_req_mm = tp_req_cm * 10;
+  const ratioPlate = tp_cm > 0 ? (tp_req_cm / tp_cm) : 999;
+  const okPlate = tp_mm >= tp_req_mm - 1e-4 && plateSizeOk;
+
+  // 4. Anchor Rod Tension, Shear & Combined Interaction (AISC 360-22 §J3.6–J3.7, Table J3.2)
+  const Fnt = 0.75 * Fu;  // Nominal tensile stress on gross unthreaded area Ab
+  const Fnv = 0.450 * Fu; // Nominal shear stress (threads not excluded from shear plane)
+  const omegaT = 2.00, phiT = 0.75;
+  const omegaV = 2.00, phiV = 0.75;
+
+  const Ft_avail = isLRFD ? (phiT * Fnt) : (Fnt / omegaT);
+  const Fv_avail = isLRFD ? (phiV * Fnv) : (Fnv / omegaV);
+
+  const T_per_bolt_kg = T_row_kg / nRow;
+  const V_per_bolt_kg = V_kg / nTotal;
+  const frt = T_per_bolt_kg / Ab_cm2; // ksc
+  const frv = V_per_bolt_kg / Ab_cm2; // ksc
+
+  const ratioShear = Fv_avail > 0 ? (frv / Fv_avail) : 0;
+  const okBoltShear = frv <= Fv_avail + 1e-5;
+
+  // Combined Tension & Shear modified tensile stress F'nt (AISC 360-22 Eq. J3-3a / J3-3b)
+  let Ft_mod_avail = Ft_avail;
+  let interactionActive = false;
+  if (frt / Ft_avail > 0.30 && frv / Fv_avail > 0.30){
+    interactionActive = true;
+    const Fnt_prime = isLRFD
+      ? Math.min(Fnt, 1.3 * Fnt - (Fnt / (phiV * Fnv)) * frv)
+      : Math.min(Fnt, 1.3 * Fnt - ((omegaV * Fnt) / Fnv) * frv);
+    Ft_mod_avail = Math.max(0, isLRFD ? (phiT * Fnt_prime) : (Fnt_prime / omegaT));
+  }
+  const ratioTension = Ft_mod_avail > 0 ? (frt / Ft_mod_avail) : (frt > 0 ? 999 : 0);
+  const okBoltTension = frt <= Ft_mod_avail + 1e-5;
+
+  // Build Checklist Items
+  const F = CK.fmt;
+  const items2 = [
+    CK.makeCheckItem('2.1', 'กำลังแบกทานสูงสุดของคอนกรีตตอม่อ fp(max)',
+      F(fp_max, 2), 'ksc',
+      'info', '√(A2/A1)=' + F(sqrtRatio, 2),
+      isLRFD ? 'fp(max) = φc · 0.85 · f\'c · min(√(A2/A1), 2.0) (φc = 0.65)' : 'fp(max) = 0.85 · f\'c · min(√(A2/A1), 2.0) / Ωc (Ωc = 2.31)',
+      (isLRFD ? '0.65 × ' : '') + '0.85 × ' + F(fc, 0) + ' × ' + F(sqrtRatio, 2) + (isLRFD ? '' : ' / 2.31'),
+      'AISC 360-22 §J8'),
+    CK.makeCheckItem('2.2', 'จำแนกความเยื้องศูนย์ e เทียบกับ e_crit และระยะกดทับ Y',
+      'Y = ' + F(Y, 2) + ' (e = ' + F(e_cm, 2) + ')', 'ซม.',
+      plateSizeOk ? 'info' : 'fail', plateSizeOk ? (P_kg > 0 ? ('e_crit=' + F(e_crit, 2)) : 'Uplift') : '✕ เพลทเล็กเกินไป',
+      P_kg > 0 ? 'e = M/P, e_crit = N/2 − P/(2·B·fp(max)) ; หาก e > e_crit แก้สมการกำลังสอง DG1 Eq. 3-20' : 'สมดุลแรงดึงถอนและโมเมนต์รอบแนวสลักเกลียวรับแรงดึง',
+      regime,
+      'AISC Design Guide 1 §3.3–3.4'),
+    CK.makeCheckItem('2.3', 'หน่วยแรงแบกทานคอนกรีตที่เกิดขึ้น fp ≤ fp(max)',
+      F(fp_act, 2) + ' / ≤ ' + F(fp_max, 2), 'ksc',
+      okBearing ? 'pass' : 'fail', (okBearing ? '✓ ผ่าน ' : '✕ เกินกำลังแบกทาน ') + '(' + F(ratioBearing * 100, 1) + '%)',
+      'fp ≤ fp(max) และขนาดเพลท N×B เพียงพอให้เกิดสมดุลแรง',
+      'แรงดึงรวมในสลักเกลียวแถวรับดึง T_total = ' + F(T_row_kg / 1000, 2) + ' ตัน',
+      'AISC 360-22 §J8 & DG1'),
+    CK.makeCheckItem('2.4', 'ตรวจสอบระยะขอบสลักเกลียว e_edge ≥ 1.75·db',
+      F(edge, 2) + ' / ≥ ' + F(1.75 * boltDia_cm, 2), 'ซม.',
+      edge >= 1.75 * boltDia_cm - 1e-5 ? 'pass' : 'warn',
+      edge >= 1.75 * boltDia_cm - 1e-5 ? '✓ ผ่าน' : '⚠ ใกล้ขอบเพลท',
+      'f = N/2 − e_edge ; แนะนำระยะขอบเพลท ≥ 1.75–2.0 เท่าของขนาดโบลต์ (เผื่อรู Oversized)',
+      'f = ' + F(N / 2, 2) + ' − ' + F(edge, 2) + ' = ' + F(f_arm, 2) + ' ซม.',
+      'AISC 360-22 Table J3.4 & DG1 Table 2.3')
+  ];
+
+  const items3 = [
+    CK.makeCheckItem('3.1', 'ระยะยื่นดัดของเพลท m, n และ λn\'',
+      'm=' + F(m, 2) + ', n=' + F(n, 2) + (!isHSS ? (', λn\'=' + F(lam_n_prime, 2)) : ''), 'ซม.',
+      'info', 'xt = ' + F(xt, 2) + ' ซม.',
+      isHSS ? 'm = (N − 0.95d)/2 , n = (B − 0.95bf)/2' : 'm = (N − 0.95d)/2 , n = (B − 0.80bf)/2 , λn\' = λ·√(d·bf)/4',
+      'Mpl,m = ' + F(Mpl_m, 1) + ', Mpl,n = ' + F(Mpl_n, 1) + ', Mpl,tension = ' + F(Mpl_t, 1) + ' กก.-ซม./ซม.',
+      'AISC Design Guide 1 §3.1–3.4'),
+    CK.makeCheckItem('3.2', 'ความหนาแผ่นเพลทที่ต้องการ tp,req เทียบกับ tp ที่ใช้',
+      'ใช้ ' + F(tp_mm, 1) + ' / ต้องการ ' + F(tp_req_mm, 1), 'มม.',
+      okPlate ? 'pass' : 'fail', (okPlate ? '✓ ผ่าน ' : '✕ เพลทบางเกินไป ') + '(' + F(ratioPlate * 100, 1) + '%)',
+      isLRFD ? 'tp,req = √[ 4 · Mpl,max / (0.90 · Fyp) ]' : 'tp,req = √[ 4 · 1.67 · Mpl,max / Fyp ]',
+      'Mpl,max = ' + F(Mpl_gov, 1) + ' กก.-ซม./ซม., Fyp = ' + F(Fyp, 0) + ' ksc → tp,req = ' + F(tp_req_mm, 2) + ' มม.',
+      'AISC Design Guide 1 Eq. 3-15 / 3-26')
+  ];
+
+  const items4 = [
+    CK.makeCheckItem('4.1', 'หน่วยแรงเฉือนต่อโบลต์ frv เทียบกับกำลังเฉือน ' + (isLRFD ? 'φv·Fnv' : 'Fnv/Ωv'),
+      F(frv, 1) + ' / ≤ ' + F(Fv_avail, 1), 'ksc',
+      okBoltShear ? 'pass' : 'fail', (okBoltShear ? '✓ ผ่าน ' : '✕ เฉือนเกิน ') + '(' + F(ratioShear * 100, 1) + '%)',
+      'Fnv = 0.450·Fu ; frv = (V / n_total) / Ab',
+      'V/ตัว = ' + F(V_per_bolt_kg / 1000, 2) + ' ตัน, Ab = ' + F(Ab_cm2, 3) + ' ซม.² (M' + boltDia_mm + ', ' + nTotal + ' ตัว)',
+      'AISC 360-22 Table J3.2'),
+    CK.makeCheckItem('4.2', 'หน่วยแรงดึงต่อโบลต์ frt เทียบกับกำลังดึง (รวมผลแรงเฉือนร่วม)',
+      F(frt, 1) + ' / ≤ ' + F(Ft_mod_avail, 1), 'ksc',
+      okBoltTension ? 'pass' : 'fail', (okBoltTension ? '✓ ผ่าน ' : '✕ ดึงเกิน ') + '(' + F(ratioTension * 100, 1) + '%)',
+      interactionActive
+        ? 'F\'nt = min(0.75Fu, 1.3·Fnt − (Fnt/Fv,avail)·frv) (คิดแรงดึง+เฉือนร่วม Eq. J3-3)'
+        : 'Fnt = 0.75·Fu (ไม่ต้องลดค่าจากแรงเฉือนร่วมเนื่องจาก frt หรือ frv ≤ 30%)',
+      'T/ตัว = ' + F(T_per_bolt_kg / 1000, 2) + ' ตัน (' + nRow + ' ตัวฝั่งรับดึง), Fu = ' + F(Fu, 0) + ' ksc',
+      'AISC 360-22 §J3.6 & §J3.7')
+  ];
+
+  const allItems = items2.concat(items3, items4);
+  const sumAll = CK.summarizeCheckItems(allItems);
+
+  return {
+    isLRFD: isLRFD, method: raw.method,
+    P_ton: P_ton, M_tm: M_tm, V_ton: V_ton,
+    colType: raw.colType, colPreset: raw.colPreset, d: d, bf: bf, tf: tf,
+    N: N, B: B, tp_mm: tp_mm, Fyp: Fyp, Nc: Nc, Bc: Bc, fc: fc,
+    boltDia_mm: boltDia_mm, Ab_cm2: Ab_cm2, gInfo: gInfo, Fu: Fu, nTotal: nTotal, nRow: nRow, edge: edge, f_arm: f_arm,
+    sqrtRatio: sqrtRatio, fp_max: fp_max, fp_act: fp_act, Y: Y, e_cm: e_cm, e_crit: e_crit, regime: regime,
+    T_row_ton: T_row_kg / 1000, T_per_bolt_ton: T_per_bolt_kg / 1000,
+    m: m, n: n, lam_n_prime: lam_n_prime, Mpl_gov: Mpl_gov, tp_req_mm: tp_req_mm,
+    frv: frv, Fv_avail: Fv_avail, frt: frt, Ft_mod_avail: Ft_mod_avail,
+    ratioBearing: ratioBearing, ratioPlate: ratioPlate, ratioShear: ratioShear, ratioTension: ratioTension,
+    okBearing: okBearing, okPlate: okPlate, okBoltShear: okBoltShear, okBoltTension: okBoltTension,
+    items2: items2, items3: items3, items4: items4, allItems: allItems, sumAll: sumAll
+  };
+}
+
+function buildPlatePlanSVG(r){
+  const W = 310, H = 260;
+  const sc = Math.min(185 / r.Nc, 170 / r.Bc);
+  const pcW = Math.max(120, r.Nc * sc);
+  const pcH = Math.max(115, r.Bc * sc);
+  const pxW = Math.max(84, (r.N / r.Nc) * pcW);
+  const pxH = Math.max(84, (r.B / r.Bc) * pcH);
+
+  const xPed = (W - pcW) / 2;
+  const yPed = (H - pcH) / 2 - 4;
+  const xPl  = (W - pxW) / 2;
+  const yPl  = (H - pxH) / 2 - 4;
+
+  const colW = (r.d / r.N) * pxW;
+  const colH = (r.bf / r.B) * pxH;
+  const xc = W / 2 - colW / 2;
+  const yc = yPl + (pxH - colH) / 2;
+
+  // Column shape SVG
+  let colSvg = '';
+  if (r.colType === 'HSS'){
+    colSvg = '<rect x="' + xc.toFixed(1) + '" y="' + yc.toFixed(1) + '" width="' + colW.toFixed(1) + '" height="' + colH.toFixed(1) + '" rx="3" fill="none" stroke="#0f172a" stroke-width="3.2"/>';
+  } else {
+    const tfPx = Math.max(3.5, (r.tf / r.N) * pxW);
+    colSvg =
+      '<rect x="' + xc.toFixed(1) + '" y="' + yc.toFixed(1) + '" width="' + tfPx.toFixed(1) + '" height="' + colH.toFixed(1) + '" fill="#1e293b"/>' +
+      '<rect x="' + (xc + colW - tfPx).toFixed(1) + '" y="' + yc.toFixed(1) + '" width="' + tfPx.toFixed(1) + '" height="' + colH.toFixed(1) + '" fill="#1e293b"/>' +
+      '<rect x="' + (xc + tfPx).toFixed(1) + '" y="' + (yPl + pxH / 2 - 2).toFixed(1) + '" width="' + Math.max(2, colW - 2 * tfPx).toFixed(1) + '" height="4" fill="#1e293b"/>';
+  }
+
+  // Bolts on left (tension) and right (compression) edges
+  const ePx = Math.max(8, (r.edge / r.N) * pxW);
+  const ePy = Math.max(8, (r.edge / r.B) * pxH);
+  let bolts = '';
+  for (let i = 0; i < r.nRow; i++){
+    const by = r.nRow === 1 ? (yPl + pxH / 2) : (yPl + ePy + (pxH - 2 * ePy) * (i / (r.nRow - 1)));
+    const isTens = r.T_row_ton > 0.001;
+    bolts += '<circle cx="' + (xPl + ePx).toFixed(1) + '" cy="' + by.toFixed(1) + '" r="4.6" fill="' + (isTens ? '#dc2626' : '#2563eb') + '" stroke="#ffffff" stroke-width="1"/>';
+    bolts += '<circle cx="' + (xPl + pxW - ePx).toFixed(1) + '" cy="' + by.toFixed(1) + '" r="4.6" fill="#2563eb" stroke="#ffffff" stroke-width="1"/>';
+  }
+
+  return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="แปลนเพลทรองเสาเหล็กและตำแหน่งสลักเกลียวสมอ">' +
+    '<text x="' + (W / 2) + '" y="16" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">แปลนเพลท ' + CK.fmt(r.N, 0) + '×' + CK.fmt(r.B, 0) + ' ซม. บนตอม่อ ' + CK.fmt(r.Nc, 0) + '×' + CK.fmt(r.Bc, 0) + '</text>' +
+    '<rect x="' + xPed.toFixed(1) + '" y="' + yPed.toFixed(1) + '" width="' + pcW.toFixed(1) + '" height="' + pcH.toFixed(1) + '" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="5,3"/>' +
+    '<rect x="' + xPl.toFixed(1) + '" y="' + yPl.toFixed(1) + '" width="' + pxW.toFixed(1) + '" height="' + pxH.toFixed(1) + '" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>' +
+    colSvg +
+    bolts +
+    '<text x="' + (W / 2) + '" y="' + (yPed + pcH + 17) + '" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1e293b">N = ' + CK.fmt(r.N, 1) + ' ซม. · โบลต์ ' + r.nTotal + '-M' + r.boltDia_mm + '</text>' +
+    '<text x="' + (W / 2) + '" y="248" text-anchor="middle" font-size="9.5" fill="#475569">จุดสีแดง = แถวโบลต์รับแรงดึง · เส้นประ = ขอบตอม่อ คสล.</text>' +
+  '</svg>';
+}
+
+function buildPlateElevSVG(r){
+  const W = 310, H = 260;
+  const xPl = 52, plW = 206, yPl = 114, plH = 14;
+  const colW = Math.max(46, Math.min(115, (r.d / r.N) * plW));
+  const xc = xPl + (plW - colW) / 2;
+  const ePx = Math.max(12, (r.edge / r.N) * plW);
+  const yPedTop = yPl + plH;
+
+  // Bearing block Y on right side
+  const yLenPx = Math.max(0, Math.min(plW, (r.Y / r.N) * plW));
+  const xBear = xPl + plW - yLenPx;
+
+  return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="รูปด้านเพลทรองเสาและแผนภาพแรงแบกทาน">' +
+    '<text x="' + (W / 2) + '" y="16" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">รูปด้านข้าง &amp; สมดุลแรง (' + r.method + ')</text>' +
+    // Column
+    '<rect x="' + xc.toFixed(1) + '" y="44" width="' + colW.toFixed(1) + '" height="' + (yPl - 44) + '" fill="#cbd5e1" stroke="#1e293b" stroke-width="1.8"/>' +
+    // Axial P arrow
+    '<line x1="' + (W / 2) + '" y1="22" x2="' + (W / 2) + '" y2="42" stroke="#1e293b" stroke-width="2.2"/>' +
+    '<text x="' + (W / 2 + 8) + '" y="35" font-size="10" font-weight="700" fill="#1e293b">P=' + CK.fmt(r.P_ton, 1) + ' ตัน, M=' + CK.fmt(r.M_tm, 2) + '</text>' +
+    // Base Plate
+    '<rect x="' + xPl + '" y="' + yPl + '" width="' + plW + '" height="' + plH + '" fill="#475569" stroke="#0f172a" stroke-width="1.5"/>' +
+    '<text x="' + (xPl + plW + 5) + '" y="' + (yPl + 11) + '" font-size="9.5" font-weight="700" fill="#1e293b">tp=' + r.tp_mm + 'มม.</text>' +
+    // Pedestal outline
+    '<rect x="' + (xPl - 14) + '" y="' + yPedTop + '" width="' + (plW + 28) + '" height="78" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>' +
+    // Anchor rods embedded
+    '<line x1="' + (xPl + ePx).toFixed(1) + '" y1="' + (yPl - 8) + '" x2="' + (xPl + ePx).toFixed(1) + '" y2="' + (yPedTop + 56) + '" stroke="' + (r.T_row_ton > 0 ? '#dc2626' : '#2563eb') + '" stroke-width="3.2"/>' +
+    '<line x1="' + (xPl + plW - ePx).toFixed(1) + '" y1="' + (yPl - 8) + '" x2="' + (xPl + plW - ePx).toFixed(1) + '" y2="' + (yPedTop + 56) + '" stroke="#2563eb" stroke-width="3.2"/>' +
+    // Bearing block
+    (yLenPx > 1
+      ? ('<rect x="' + xBear.toFixed(1) + '" y="' + (yPedTop + 4) + '" width="' + yLenPx.toFixed(1) + '" height="34" fill="rgba(10,107,54,0.16)" stroke="#0a6b36" stroke-width="1.5"/>' +
+         '<text x="' + (xBear + yLenPx / 2).toFixed(1) + '" y="' + (yPedTop + 24) + '" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0a6b36">Y=' + CK.fmt(r.Y, 1) + ' ซม. (' + CK.fmt(r.fp_act, 1) + ' ksc)</text>')
+      : '') +
+    (r.T_row_ton > 0.001
+      ? ('<text x="' + (xPl + ePx).toFixed(1) + '" y="' + (yPedTop + 72) + '" text-anchor="middle" font-size="9.5" font-weight="700" fill="#dc2626">T = ' + CK.fmt(r.T_row_ton, 2) + ' ตัน</text>')
+      : '<text x="' + (W / 2) + '" y="' + (yPedTop + 70) + '" text-anchor="middle" font-size="9.5" fill="#475569">ไม่เกิดแรงดึงในสลักเกลียวสมอ (T = 0)</text>') +
+  '</svg>';
+}
+
+function buildSummaryTableHTML(r){
+  const F = CK.fmt;
+  const rows = [
+    { name: 'แรงแบกทานคอนกรีตตอม่อ (fp vs fp,max)', d: F(r.fp_act, 2) + ' ksc', c: F(r.fp_max, 2) + ' ksc', ratio: r.ratioBearing, ok: r.okBearing },
+    { name: 'ความหนาแผ่นเพลทรองเสา (tp,req vs tp)', d: F(r.tp_req_mm, 1) + ' มม.', c: F(r.tp_mm, 1) + ' มม.', ratio: r.ratioPlate, ok: r.okPlate },
+    { name: 'แรงเฉือนสลักเกลียวสมอ (' + r.nTotal + '-M' + r.boltDia_mm + ')', d: F(r.frv, 1) + ' ksc', c: F(r.Fv_avail, 1) + ' ksc', ratio: r.ratioShear, ok: r.okBoltShear },
+    { name: 'แรงดึงสลักเกลียวสมอ (รวมแรงเฉือนร่วม)', d: F(r.frt, 1) + ' ksc', c: F(r.Ft_mod_avail, 1) + ' ksc', ratio: r.ratioTension, ok: r.okBoltTension }
+  ];
+  let html = '<div class="sum-tbl-wrap" style="display:block"><table class="sumtbl"><thead><tr><th>รายการตรวจสอบ</th><th class="r">ค่าต้องการ</th><th class="r">กำลังออกแบบ</th><th class="r">อัตราส่วน</th><th class="c">ผล</th></tr></thead><tbody>';
+  rows.forEach(function(rw){
+    html += '<tr><td><b>' + CK.esc(rw.name) + '</b></td><td class="r">' + CK.esc(rw.d) + '</td><td class="r">' + CK.esc(rw.c) + '</td><td class="r">' + F(rw.ratio, 2) + '</td><td class="c">' + CK.badgeHTML(rw.ok ? 'pass' : 'fail', rw.ok ? '✓ ผ่าน' : '✕ ไม่ผ่าน') + '</td></tr>';
+  });
+  html += '</tbody></table></div>';
+  return html;
+}
+
+const HELP_MAP = {
+  P:         { title: 'แรงตามแนวแกนเสา (P)', desc: 'ใส่ค่าบวก (+) สำหรับแรงอัดลงฐานเสา และใส่ค่าลบ (−) สำหรับแรงดึงถอนขึ้น (Uplift)', rec: 'ใช้แรงใช้งานเมื่อเลือก ASD หรือแรงคูณตัวคูณประลัยเมื่อเลือก LRFD', std: 'AISC Design Guide 1' },
+  M:         { title: 'โมเมนต์ดัดที่โคนเสา (M)', desc: 'โมเมนต์ดัดในระนาบความยาวเพลท N ทำให้เกิดความเยื้องศูนย์ e = M / P', rec: 'ฐานเสายึดหมุน (Pinned Base) ใส่ M = 0; ฐานเสายึดแน่น (Fixed Base) ใส่โมเมนต์จากการวิเคราะห์โครงสร้าง', std: 'AISC Design Guide 1 §3.3–3.4' },
+  V:         { title: 'แรงเฉือนแนวราบที่โคนเสา (V)', desc: 'แรงเฉือนถ่ายผ่านสลักเกลียวสมอลงสู่ตอม่อคอนกรีต', rec: 'หากแรงเฉือนสูงมาก สามารถติดตั้งเหล็กกันเลื่อน (Shear Lug) ใต้เพลทแทนการรับด้วยโบลต์', std: 'AISC Design Guide 1 §3.5' },
+  colType:   { title: 'ประเภทหน้าตัดเสาเหล็ก', desc: 'กำหนดเส้นดัดวิกฤตของเพลท: เสา H-Beam ใช้ 0.95d และ 0.80bf ส่วนเสากล่อง HSS ใช้ 0.95d และ 0.95bf', rec: 'เลือกขนาดมาตรฐานจากรายการ หรือเลือก "กำหนดเอง" เพื่อพิมพ์ขนาดเอง', std: 'AISC Design Guide 1' },
+  colPreset: { title: 'ขนาดเสาเหล็กมาตรฐาน', desc: 'เลือกขนาดเสา H-Beam หรือเสากล่องมาตรฐานเพื่อดึงค่า d, bf, tf อัตโนมัติ', rec: 'สามารถแก้ตัวเลข d, bf, tf เพิ่มเติมได้หลังเลือก' },
+  d:         { title: 'ความลึกหน้าตัดเสา (d)', desc: 'ความลึกเสาในทิศทางเดียวกับความยาวเพลท N (ระนาบรับโมเมนต์ดัด)', rec: 'หน่วยเป็นเซนติเมตร (ซม.)' },
+  bf:        { title: 'ความกว้างปีกเสา (bf)', desc: 'ความกว้างปีกเสาในทิศทางเดียวกับความกว้างเพลท B', rec: 'หน่วยเป็นเซนติเมตร (ซม.)' },
+  tf:        { title: 'ความหนาปีกเสา (tf)', desc: 'ใช้คำนวณแขนโมเมนต์ดัดเพลท xt จากแรงดึงสลักเกลียวถึงกึ่งกลางปีกเสาฝั่งรับดึง', rec: 'หน่วยเป็นเซนติเมตร (ซม.)' },
+  N:         { title: 'ความยาวแผ่นเพลท (N)', desc: 'ขนาดแผ่นเพลทในระนาบโมเมนต์ดัด ต้องใหญ่กว่าความลึกเสา d เผื่อระยะเชื่อมและรูสลักเกลียว', rec: 'ทั่วไป N ≥ d + 12 ถึง 20 ซม.' },
+  B:         { title: 'ความกว้างแผ่นเพลท (B)', desc: 'ขนาดแผ่นเพลทตั้งฉากกับระนาบโมเมนต์ดัด', rec: 'ทั่วไป B ≥ bf + 10 ถึง 16 ซม.' },
+  tp:        { title: 'ความหนาแผ่นเพลท (tp)', desc: 'ความหนาเหล็กแผ่นเพลทรองเสา (มม.)', rec: 'ขนาดมาตรฐานในท้องตลาด: 9, 12, 15, 16, 19, 20, 22, 25, 28, 32, 38 มม.' },
+  Fyp:       { title: 'กำลังครากแผ่นเพลท (Fyp)', desc: 'หน่วยแรงครากต่ำสุดของเหล็กแผ่นเพลท', rec: 'เหล็กแผ่น SS400 ทั่วไปใช้ 2,400–2,500 ksc, SM490 ใช้ 3,250 ksc', std: 'มอก. 1479 / JIS G3101' },
+  Nc:        { title: 'ขนาดตอม่อคอนกรีตแนว N (Nc)', desc: 'ขนาดหน้าตัดตอม่อคอนกรีตเสริมเหล็กในแนวเดียวกับ N ใช้คิดตัวคูณขยายกำลังแบกทาน √(A2/A1) ≤ 2.0', rec: 'ควรใหญ่กว่าเพลทอย่างน้อยด้านละ 5–10 ซม.', std: 'AISC 360-22 §J8' },
+  Bc:        { title: 'ขนาดตอม่อคอนกรีตแนว B (Bc)', desc: 'ขนาดหน้าตัดตอม่อคอนกรีตเสริมเหล็กในแนวเดียวกับ B', rec: 'ไม่น้อยกว่า B', std: 'AISC 360-22 §J8' },
+  fc:        { title: 'กำลังอัดคอนกรีตตอม่อ (f\'c)', desc: 'กำลังอัดประลัยทรงกระบอกที่ 28 วันของคอนกรีตตอม่อ/ปูนเกราท์นอนชริงค์ (ใช้ค่าที่ต่ำกว่าระหว่างตอม่อกับเกราท์)', rec: 'คอนกรีตโครงสร้างทั่วไป 210–280 ksc', std: 'AISC 360-22 §J8' },
+  boltDia:   { title: 'ขนาดสลักเกลียวสมอ (Anchor Rod)', desc: 'เส้นผ่านศูนย์กลางระบุของสลักเกลียวสมอ (มม.) คำนวณกำลังจาก Fnt = 0.75·Fu คูณพื้นที่หน้าตัดก้านโบลต์ Ab ตาม AISC ตาราง J3.2', rec: 'เสาโครงสร้างทั่วไปนิยมใช้ M16, M20, M24 หรือ M30 (ขั้นต่ำ 4 ตัวต่อเสาตามมาตรฐาน OSHA/AISC)', std: 'AISC 360-22 Table J3.2' },
+  boltGrade: { title: 'เกรดเหล็กสลักเกลียวสมอ (Fu)', desc: 'กำลังดึงประลัยต่ำสุด (Tensile Strength Fu) ของเหล็กสลักเกลียวสมอ (แก้ไขข้อผิดพลาดของชีตที่เผลอใช้ Fy แทน 0.75Fu)', rec: 'เหล็ก SS400 / ASTM F1554 Gr.36 ใช้ Fu = 4,080 ksc (58 ksi)', std: 'AISC 360-22 Table J3.2' },
+  nTotal:    { title: 'จำนวนสลักเกลียวสมอทั้งหมด', desc: 'จัดเรียงสมมาตร 2 ฝั่ง (ฝั่งรับแรงดึง = ครึ่งหนึ่งของจำนวนทั้งหมด)', rec: 'ขั้นต่ำ 4 ตัวต่อฐานเสาเพื่อความปลอดภัยระหว่างติดตั้งเสา', std: 'AISC Design Guide 1' },
+  edge:      { title: 'ระยะจากขอบเพลทถึงศูนย์สลักเกลียว (e_edge)', desc: 'ใช้คำนวณระยะ f = N/2 − e_edge และตรวจสอบระยะขอบขั้นต่ำ', rec: 'แนะนำ 4.0–6.0 ซม. (ไม่น้อยกว่า 1.75–2.0 เท่าของขนาดโบลต์)', std: 'AISC 360-22 Table J3.4' }
+};
+
+function buildReportHTML(state, meta, itemName){
+  const r = compute(state);
+  const F = CK.fmt;
+  const cls = r.sumAll.nFail > 0 ? 'bad' : (r.sumAll.nWarn > 0 ? 'warn' : 'ok');
+  const title = r.sumAll.nFail > 0
+    ? ('✕ เพลทรองเสาเหล็กไม่ผ่านเกณฑ์ (' + r.sumAll.nFail + ' รายการ)')
+    : '✓ เพลทรองเสาเหล็กและ Anchor Rod ผ่านเกณฑ์ตาม AISC 360-22';
+  const sub = 'วิธี ' + r.method + ' · เพลท ' + F(r.N, 0) + '×' + F(r.B, 0) + ' ซม. หนา ' + r.tp_mm + ' มม. (ต้องการ ' + F(r.tp_req_mm, 1) + ' มม.) · โบลต์ ' + r.nTotal + '-M' + r.boltDia_mm;
+
+  return CK.buildPrintDocHeaderHTML({
+      title: 'รายการคำนวณเพลทรองเสาเหล็กและสลักเกลียวสมอ (Base Plate & Anchor Rod)',
+      subtitle: 'วิธีออกแบบ ' + (r.isLRFD ? 'LRFD (Load and Resistance Factor Design)' : 'ASD (Allowable Strength Design)'),
+      standard: 'AISC 360-22 & AISC Design Guide 1',
+      meta: meta,
+      itemName: itemName
+    }) +
+    '<div class="print-sec-title">1. ข้อมูลแรงกระทำ หน้าตัดเสา เพลท ตอม่อ และสลักเกลียวสมอ</div>' +
+    '<table class="ptbl"><tbody>' +
+      '<tr><th>แรงกระทำ (' + r.method + ')</th><td>P = ' + F(r.P_ton, 2) + ' ตัน, M = ' + F(r.M_tm, 2) + ' ตัน-ม., V = ' + F(r.V_ton, 2) + ' ตัน</td><th>หน้าตัดเสาเหล็ก</th><td>' + CK.esc(r.colType === 'CUSTOM' ? 'กำหนดเอง' : r.colPreset) + ' (d=' + F(r.d, 1) + ', bf=' + F(r.bf, 1) + ', tf=' + F(r.tf, 2) + ' ซม.)</td></tr>' +
+      '<tr><th>แผ่นเพลท N × B × tp</th><td>' + F(r.N, 1) + ' × ' + F(r.B, 1) + ' ซม. × หนา ' + r.tp_mm + ' มม. (Fyp = ' + F(r.Fyp, 0) + ' ksc)</td><th>ตอม่อ คสล. Nc × Bc</th><td>' + F(r.Nc, 1) + ' × ' + F(r.Bc, 1) + ' ซม. (f\'c = ' + F(r.fc, 0) + ' ksc)</td></tr>' +
+      '<tr><th>สลักเกลียวสมอ</th><td>' + r.nTotal + ' - M' + r.boltDia_mm + ' (' + CK.esc(r.gInfo.name) + ', Fu = ' + F(r.Fu, 0) + ' ksc)</td><th>ระยะขอบโบลต์ e_edge</th><td>' + F(r.edge, 2) + ' ซม. (ระยะ f = ' + F(r.f_arm, 2) + ' ซม.)</td></tr>' +
+    '</tbody></table>' +
+    '<div class="print-draw-grid">' +
+      '<div class="print-draw-cell"><h4>แปลนเพลทรองเสาและสลักเกลียวสมอ</h4>' + buildPlatePlanSVG(r) + '</div>' +
+      '<div class="print-draw-cell"><h4>รูปด้านข้างและสมดุลแรงแบกทาน</h4>' + buildPlateElevSVG(r) + '</div>' +
+    '</div>' +
+    CK.buildVerdictHTML(cls, title, sub) +
+    '<div class="print-sec-title">2. ตรวจสอบกำลังแบกทานคอนกรีตและความเยื้องศูนย์ (AISC 360-22 §J8 & DG1)</div>' +
+    CK.buildPrintSingleTableHTML(r.items2) +
+    '<div class="print-sec-title">3. ตรวจสอบความหนาแผ่นเพลทรองเสา (AISC Design Guide 1 §3.1–3.4)</div>' +
+    CK.buildPrintSingleTableHTML(r.items3) +
+    '<div class="print-sec-title">4. ตรวจสอบสลักเกลียวสมอ รับแรงดึง แรงเฉือน และแรงร่วม (AISC 360-22 §J3.6–J3.7)</div>' +
+    CK.buildPrintSingleTableHTML(r.items4) +
+    CK.buildPrintSignHTML(meta);
+}
+
+window.BasePlateCalc = {
+  H_SECTIONS: H_SECTIONS,
+  HSS_SECTIONS: HSS_SECTIONS,
+  ANCHOR_GRADES: ANCHOR_GRADES,
+  defaultState: defaultState,
+  compute: compute
+};
+
+if (!document.getElementById('appHeader')) return;
+
+const expanded2 = new Set(['2.2', '2.3']);
+const expanded3 = new Set(['3.2']);
+const expanded4 = new Set(['4.1', '4.2']);
+let lastCalc = null;
+
+const tool = CK.initTool({
+  toolId: 'baseplate',
+  toolTitle: 'รายการคำนวณเพลทรองเสาเหล็ก (AISC 360-22)',
+  itemLabel: 'เพลท',
+  defaults: defaultState,
+  helpMap: HELP_MAP,
+  buildReportHTML: buildReportHTML,
+  onResetOrImport: function(st){
+    populateColPresetOptions(st.colType, st.colPreset);
+    syncInputsFromState(st);
+    renderAll();
+  },
+  openDrawingSheet: function(st, openSheet, trig){
+    const r = lastCalc || compute(st);
+    openSheet('แปลนเพลทรองเสาและแผนภาพหน่วยแรง',
+      '<div class="draw-grid">' +
+        '<div class="draw-box svg-wrap"><h4>แปลนเพลทรองเสา</h4>' + buildPlatePlanSVG(r) + '</div>' +
+        '<div class="draw-box svg-wrap"><h4>รูปด้านข้างและหน่วยแรง</h4>' + buildPlateElevSVG(r) + '</div>' +
+      '</div>', trig, true);
+  },
+  openSummarySheet: function(st, openSheet, trig){
+    const r = lastCalc || compute(st);
+    const cls = r.sumAll.nFail > 0 ? 'bad' : 'ok';
+    openSheet('สรุปผลตรวจสอบเพลทรองเสาเหล็ก',
+      CK.buildVerdictHTML(cls, r.sumAll.nFail > 0 ? ('✕ ไม่ผ่าน ' + r.sumAll.nFail + ' ข้อ') : '✓ ผ่านเกณฑ์ครบทุกข้อ',
+        'ความหนาเพลท: ใช้ ' + r.tp_mm + ' มม. (ต้องการ ' + CK.fmt(r.tp_req_mm, 1) + ' มม.)') +
+      buildSummaryTableHTML(r), trig, true);
+  }
+});
+
+const INPUT_KEYS = ['P','M','V','d','bf','tf','N','B','tp','Fyp','Nc','Bc','fc','boltDia','boltGrade','nTotal','edge'];
+
+function populateColPresetOptions(colType, selectedId){
+  const row = document.getElementById('row_colPreset');
+  const sel = document.getElementById('in_colPreset');
+  if (colType === 'CUSTOM'){
+    row.style.display = 'none';
+    return;
+  }
+  row.style.display = '';
+  const list = colType === 'HSS' ? HSS_SECTIONS : H_SECTIONS;
+  sel.innerHTML = list.map(function(s){
+    return '<option value="' + CK.esc(s.id) + '">' + CK.esc(s.id) + '</option>';
+  }).join('');
+  if (selectedId && list.some(function(s){ return s.id === selectedId; })){
+    sel.value = selectedId;
+  } else {
+    sel.value = list[Math.min(3, list.length - 1)].id;
+  }
+}
+
+function syncInputsFromState(st){
+  const isLRFD = st.method === 'LRFD';
+  document.getElementById('methodBtnASD').setAttribute('aria-pressed', isLRFD ? 'false' : 'true');
+  document.getElementById('methodBtnLRFD').setAttribute('aria-pressed', isLRFD ? 'true' : 'false');
+  document.getElementById('tagLoadMode').textContent = isLRFD ? 'แรงประลัย LRFD' : 'แรงใช้งาน ASD';
+
+  populateColPresetOptions(st.colType, st.colPreset);
+  INPUT_KEYS.forEach(function(k){
+    const el = document.getElementById('in_' + k);
+    if (el && st[k] !== undefined) el.value = st[k];
+  });
+  document.querySelectorAll('.seg-btn[data-seg]').forEach(function(btn){
+    btn.setAttribute('aria-pressed', String(st[btn.dataset.seg]) === btn.dataset.val ? 'true' : 'false');
+  });
+}
+
+function renderAll(){
+  const st = tool.getState();
+  const r = compute(st);
+  lastCalc = r;
+
+  document.getElementById('livePlateLabel').textContent =
+    CK.fmt(r.N, 0) + '×' + CK.fmt(r.B, 0) + ' ซม. · หนา ' + r.tp_mm + ' มม. (' + r.method + ')';
+  document.getElementById('svgPlanBox').innerHTML = buildPlatePlanSVG(r);
+  document.getElementById('svgElevBox').innerHTML = buildPlateElevSVG(r);
+
+  CK.renderCheckList('chkSec2', 'badgeSec2', r.items2, null, expanded2);
+  CK.renderCheckList('chkSec3', 'badgeSec3', r.items3, null, expanded3);
+  CK.renderCheckList('chkSec4', 'badgeSec4', r.items4, null, expanded4);
+
+  const cls = r.sumAll.nFail > 0 ? 'bad' : (r.sumAll.nWarn > 0 ? 'warn' : 'ok');
+  const vTitle = r.sumAll.nFail > 0
+    ? ('✕ เพลทรองเสาไม่ผ่านเกณฑ์ (' + r.sumAll.nFail + ' รายการ)')
+    : (r.sumAll.nWarn > 0 ? '⚠ กำลังหลักผ่านเกณฑ์ (ดูข้อสังเกตระยะขอบโบลต์)' : '✓ เพลทรองเสาเหล็กและสลักเกลียวสมอ ผ่านเกณฑ์ครบทุกข้อ');
+  const vSub = 'แบกทาน ' + CK.fmt(r.ratioBearing * 100, 1) + '%' +
+    ' · ความหนาเพลท ' + r.tp_mm + ' มม. (ต้องการ ' + CK.fmt(r.tp_req_mm, 1) + ' มม.)' +
+    ' · โบลต์ดึง ' + CK.fmt(r.ratioTension * 100, 1) + '% / เฉือน ' + CK.fmt(r.ratioShear * 100, 1) + '%';
+
+  document.getElementById('verdictBox').innerHTML = CK.buildVerdictHTML(cls, vTitle, vSub);
+  document.getElementById('summaryCard').innerHTML = buildSummaryTableHTML(r);
+  tool.updateHeaderStatus(cls, vTitle);
+}
+
+INPUT_KEYS.forEach(function(k){
+  const el = document.getElementById('in_' + k);
+  if (!el) return;
+  const onChg = function(){
+    const st = tool.getState();
+    st[k] = (k === 'boltGrade') ? el.value : Number(el.value);
+    if (k === 'd' || k === 'bf' || k === 'tf'){
+      st.colType = 'CUSTOM';
+      syncInputsFromState(st);
+    }
+    tool.saveState();
+    renderAll();
+  };
+  el.addEventListener('input', onChg);
+  el.addEventListener('change', onChg);
+});
+
+document.getElementById('in_colPreset').addEventListener('change', function(e){
+  const st = tool.getState();
+  const list = st.colType === 'HSS' ? HSS_SECTIONS : H_SECTIONS;
+  const found = list.find(function(s){ return s.id === e.target.value; });
+  if (found){
+    st.colPreset = found.id;
+    st.d = found.d;
+    st.bf = found.bf;
+    st.tf = found.tf;
+    tool.saveState();
+    syncInputsFromState(st);
+    renderAll();
+  }
+});
+
+document.querySelectorAll('.seg-btn[data-seg="colType"]').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    const st = tool.getState();
+    st.colType = btn.dataset.val;
+    if (st.colType !== 'CUSTOM'){
+      const list = st.colType === 'HSS' ? HSS_SECTIONS : H_SECTIONS;
+      const found = list.find(function(s){ return s.id === st.colPreset; }) || list[Math.min(3, list.length - 1)];
+      st.colPreset = found.id;
+      st.d = found.d;
+      st.bf = found.bf;
+      st.tf = found.tf;
+    }
+    tool.saveState();
+    syncInputsFromState(st);
+    renderAll();
+  });
+});
+
+document.getElementById('methodBtnASD').addEventListener('click', function(){
+  const st = tool.getState();
+  st.method = 'ASD';
+  tool.saveState();
+  syncInputsFromState(st);
+  renderAll();
+});
+document.getElementById('methodBtnLRFD').addEventListener('click', function(){
+  const st = tool.getState();
+  st.method = 'LRFD';
+  tool.saveState();
+  syncInputsFromState(st);
+  renderAll();
+});
+
+document.getElementById('btnReset').addEventListener('click', function(){ tool.resetAll(); });
+document.getElementById('btnOpenReportBottom').addEventListener('click', function(e){ tool.openReportOverlay(e.currentTarget); });
+
+syncInputsFromState(tool.getState());
+renderAll();
+
+})();
+</script>
+</body>
+</html>

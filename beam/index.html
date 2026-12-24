@@ -1,0 +1,1202 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>รายการคำนวณคาน คสล. รับโมเมนต์ดัดและแรงเฉือน ตาม ACI 318-25</title>
+<meta name="description" content="รายการคำนวณออกแบบและตรวจสอบคานคอนกรีตเสริมเหล็ก (RC Beam) รับโมเมนต์ดัดและแรงเฉือน ตามมาตรฐาน ACI 318-25 รองรับเหล็กเสริม 1-2 ชั้น เหล็กรับแรงอัด และพิมพ์รายงาน A4">
+<link rel="stylesheet" href="../shared/calc-kit.css">
+<style>
+.svg-wrap svg{width:100%;height:auto;display:block;margin:0 auto}
+.quick-note{
+  margin-top:8px;
+  padding:8px 11px;
+  border-radius:10px;
+  background:var(--card-sub);
+  border:1px solid var(--line-soft);
+  font-size:0.8125rem;
+  color:var(--ink-2);
+  line-height:1.45;
+}
+.util-meter{
+  margin-top:6px;
+  height:7px;
+  border-radius:999px;
+  background:var(--input-bg);
+  overflow:hidden;
+}
+.util-fill{
+  height:100%;
+  border-radius:999px;
+  background:var(--ios-green);
+  transition:width .2s ease;
+}
+.util-fill.warn{background:var(--ios-orange)}
+.util-fill.bad{background:var(--ios-red)}
+</style>
+</head>
+<body>
+
+<header class="app-header noprint" id="appHeader">
+  <div class="hdr-inner">
+    <div class="hdr-top">
+      <a class="hdr-back" href="../" aria-label="กลับไปหน้ารายการคำนวณทั้งหมด">
+        <span class="chev" aria-hidden="true">‹</span><span>กลับ</span>
+      </a>
+      <h1 class="hdr-title">คาน คสล. <span class="sub-std">ACI 318-25</span>
+        <button type="button" class="col-chip" id="btnItem" aria-haspopup="dialog" aria-label="ตั้งชื่อคานและสลับคานอื่น"><span class="col-chip-ic" aria-hidden="true">🏷</span><span id="itemChipTxt">ตั้งชื่อคาน</span><span class="col-chip-ar" aria-hidden="true">▾</span></button>
+      </h1>
+      <div class="hdr-actions">
+        <button type="button" class="hdr-btn" id="btnDraw" aria-haspopup="dialog" aria-label="ดูรูปหน้าตัดคานและแผนภาพหน่วยแรง">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/>
+          </svg>
+          <span><span class="lbl-extra">ดู</span>แบบ</span>
+        </button>
+        <button type="button" class="hdr-btn hdr-btn-status ok" id="btnSummary" aria-haspopup="dialog" aria-label="ผลรวมการตรวจสอบทั้งหมด">
+          <span aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/><path d="M8.5 12.5l2.5 2.5 4.8-5.2"/>
+            </svg>
+          </span>
+          <span>ผลรวม</span>
+        </button>
+        <button type="button" class="hdr-btn" id="btnReport" aria-haspopup="dialog" aria-label="รายการคำนวณ A4 ดูตัวอย่างและพิมพ์ PDF">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/>
+          </svg>
+          <span>รายการ<span class="lbl-extra">คำนวณ</span></span>
+        </button>
+      </div>
+    </div>
+
+    <nav class="nav-rail" id="navRail" aria-label="นำทางตามหัวข้อการคำนวณ">
+      <a class="nav-chip active" href="#sec-1" data-sec="sec-1"><span class="nav-chip-pill">1 ข้อมูล</span></a>
+      <a class="nav-chip" href="#sec-2" data-sec="sec-2"><span class="nav-chip-pill">2 มิติ &amp; ระยะเหล็ก</span></a>
+      <a class="nav-chip" href="#sec-3" data-sec="sec-3"><span class="nav-chip-pill">3 โมเมนต์ดัด</span></a>
+      <a class="nav-chip" href="#sec-4" data-sec="sec-4"><span class="nav-chip-pill">4 แรงเฉือน</span></a>
+      <a class="nav-chip" href="#sec-5" data-sec="sec-5"><span class="nav-chip-pill">5 สรุปผล</span></a>
+      <a class="nav-chip" href="#sec-6" data-sec="sec-6"><span class="nav-chip-pill">6 ข้อมูลรายงาน</span></a>
+    </nav>
+  </div>
+</header>
+
+<div class="page-shell">
+  <main class="main-layout">
+    <!-- คอลัมน์ซ้าย: ข้อมูลที่ต้องกรอก -->
+    <section class="app-sec input-col noprint" id="sec-1" aria-labelledby="h-sec-1">
+      <div class="warn-callout" role="note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+        <div><b>ข้อควรระวัง:</b> เครื่องมือช่วยตรวจสอบเบื้องต้นตามวิธีกำลัง (Strength Design — ACI 318-25) ต้องให้วิศวกรผู้ได้รับใบอนุญาตตรวจสอบและรับรองก่อนนำไปก่อสร้างจริง</div>
+      </div>
+
+      <div class="sec-hdr">
+        <div>
+          <h2 id="h-sec-1">1. ข้อมูลที่ต้องกรอก</h2>
+          <p class="sec-sub">แตะ ⓘ เพื่อดูคำอธิบาย · สลับหน่วยไทย / SI ได้ทันที</p>
+        </div>
+        <div class="unit-pill-bar" role="group" aria-label="ระบบหน่วยการคำนวณ">
+          <button type="button" class="unit-pill-btn" id="unitBtnTH" aria-pressed="true">ไทย (ksc, ตัน)</button>
+          <button type="button" class="unit-pill-btn" id="unitBtnSI" aria-pressed="false">SI (MPa, kN)</button>
+        </div>
+      </div>
+
+      <!-- 1.1 วัสดุ -->
+      <div class="grp-block">
+        <div class="grp-head">
+          <h3 class="grp-title">1.1 คุณสมบัติวัสดุ</h3>
+          <span class="use-tag">ACI 318-25 บทที่ 19–20</span>
+        </div>
+        <div class="ios-card field-list">
+          <div class="field-row">
+            <label class="field-lbl" for="in_fc">กำลังอัดคอนกรีต f'c</label>
+            <input class="field-input" id="in_fc" type="number" inputmode="decimal" step="any" min="1">
+            <span class="field-unit" data-u="stress">ksc</span>
+            <button type="button" class="info-btn" data-help="fc" aria-label="คำอธิบาย f'c"></button>
+          </div>
+          <div class="field-row">
+            <label class="field-lbl" for="in_fy">กำลังครากเหล็กยืน fy</label>
+            <input class="field-input" id="in_fy" type="number" inputmode="decimal" step="any" min="1">
+            <span class="field-unit" data-u="stress">ksc</span>
+            <button type="button" class="info-btn" data-help="fy" aria-label="คำอธิบาย fy"></button>
+          </div>
+          <div class="field-row">
+            <label class="field-lbl" for="in_fyt">กำลังครากเหล็กปลอก fyt</label>
+            <input class="field-input" id="in_fyt" type="number" inputmode="decimal" step="any" min="1">
+            <span class="field-unit" data-u="stress">ksc</span>
+            <button type="button" class="info-btn" data-help="fyt" aria-label="คำอธิบาย fyt"></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1.2 ขนาดหน้าตัดและช่วงคาน -->
+      <div class="grp-block">
+        <div class="grp-head">
+          <h3 class="grp-title">1.2 มิติหน้าตัดและสภาพช่วงคาน</h3>
+          <span class="use-tag">ใช้ตรวจข้อ 2–4</span>
+        </div>
+        <div class="ios-card field-list">
+          <div class="field-row">
+            <label class="field-lbl" for="in_b">ความกว้างคาน bw</label>
+            <input class="field-input" id="in_b" type="number" inputmode="decimal" step="any" min="1">
+            <span class="field-unit" data-u="len">ซม.</span>
+            <button type="button" class="info-btn" data-help="bw" aria-label="คำอธิบายความกว้างคาน"></button>
+          </div>
+          <div class="field-row">
+            <label class="field-lbl" for="in_h">ความลึกคานทั้งหมด h</label>
+            <input class="field-input" id="in_h" type="number" inputmode="decimal" step="any" min="1">
+            <span class="field-unit" data-u="len">ซม.</span>
+            <button type="button" class="info-btn" data-help="h" aria-label="คำอธิบายความลึกคาน"></button>
+          </div>
+          <div class="field-row">
+            <label class="field-lbl" for="in_cov">ระยะหุ้มคอนกรีตถึงปลอก</label>
+            <input class="field-input" id="in_cov" type="number" inputmode="decimal" step="any" min="0.5">
+            <span class="field-unit" data-u="len">ซม.</span>
+            <button type="button" class="info-btn" data-help="cov" aria-label="คำอธิบายระยะหุ้มคอนกรีต"></button>
+          </div>
+          <div class="field-row">
+            <label class="field-lbl" for="in_L">ความยาวช่วงคาน L</label>
+            <input class="field-input" id="in_L" type="number" inputmode="decimal" step="any" min="0.2">
+            <span class="field-unit">ม.</span>
+            <button type="button" class="info-btn" data-help="L" aria-label="คำอธิบายความยาวช่วงคาน"></button>
+          </div>
+          <div class="field-row is-select">
+            <label class="field-lbl" for="in_sup">สภาพความต่อเนื่อง</label>
+            <select class="field-input" id="in_sup">
+              <option value="simple">ช่วงเดี่ยว (L/16)</option>
+              <option value="one_end">ต่อเนื่องปลายเดียว (L/18.5)</option>
+              <option value="both_ends">ต่อเนื่องสองปลาย (L/21)</option>
+              <option value="cantilever">คานยื่น (L/8)</option>
+            </select>
+            <button type="button" class="info-btn" data-help="sup" aria-label="คำอธิบายสภาพความต่อเนื่อง"></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1.3 แรงประลัย -->
+      <div class="grp-block">
+        <div class="grp-head">
+          <h3 class="grp-title">1.3 แรงประลัยที่หน้าตัด (Factored Loads)</h3>
+          <span class="use-tag">วิธีคูณตัวคูณประลัย</span>
+        </div>
+        <div class="ios-card field-list">
+          <div class="seg-row">
+            <div class="seg-head">
+              <span class="field-lbl">ทิศทางโมเมนต์ดัดที่ตรวจสอบ</span>
+              <button type="button" class="info-btn" data-help="sign" aria-label="คำอธิบายทิศทางโมเมนต์"></button>
+            </div>
+            <div class="seg-ctrl" role="group" aria-label="ทิศทางโมเมนต์ดัด">
+              <button type="button" class="seg-btn" data-seg="sign" data-val="pos" aria-pressed="true">โมเมนต์บวก (เหล็กล่างดึง)</button>
+              <button type="button" class="seg-btn" data-seg="sign" data-val="neg" aria-pressed="false">โมเมนต์ลบ (เหล็กบนดึง)</button>
+            </div>
+          </div>
+          <div class="field-row">
+            <label class="field-lbl" for="in_Mu">โมเมนต์ดัดประลัย Mu</label>
+            <input class="field-input" id="in_Mu" type="number" inputmode="decimal" step="any" min="0">
+            <span class="field-unit" data-u="mom">ตัน-ม.</span>
+            <button type="button" class="info-btn" data-help="Mu" aria-label="คำอธิบาย Mu"></button>
+          </div>
+          <div class="field-row">
+            <label class="field-lbl" for="in_Vu">แรงเฉือนประลัย Vu</label>
+            <input class="field-input" id="in_Vu" type="number" inputmode="decimal" step="any" min="0">
+            <span class="field-unit" data-u="force">ตัน</span>
+            <button type="button" class="info-btn" data-help="Vu" aria-label="คำอธิบาย Vu"></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1.4 เหล็กเสริมรับแรงดึงและรับแรงอัด -->
+      <div class="grp-block">
+        <div class="grp-head">
+          <h3 class="grp-title">1.4 เหล็กยืนและเหล็กปลอก</h3>
+          <span class="use-tag">รองรับ 2 ชั้น &amp; เหล็กรับอัด</span>
+        </div>
+        <div class="ios-card field-list">
+          <div class="field-row is-select">
+            <label class="field-lbl" for="in_barT">ขนาดเหล็กรับแรงดึง</label>
+            <select class="field-input" id="in_barT">
+              <option value="DB12">DB12 (1.131 ซม.²)</option>
+              <option value="DB16">DB16 (2.011 ซม.²)</option>
+              <option value="DB20">DB20 (3.142 ซม.²)</option>
+              <option value="DB25">DB25 (4.909 ซม.²)</option>
+              <option value="DB28">DB28 (6.158 ซม.²)</option>
+              <option value="DB32">DB32 (8.042 ซม.²)</option>
+            </select>
+            <button type="button" class="info-btn" data-help="barT" aria-label="คำอธิบายขนาดเหล็กรับแรงดึง"></button>
+          </div>
+          <div class="field-row">
+            <label class="field-lbl" for="in_nt1">จำนวนเหล็กดึง ชั้นที่ 1 (ริม)</label>
+            <input class="field-input" id="in_nt1" type="number" inputmode="numeric" step="1" min="2" max="12">
+            <span class="field-unit">เส้น</span>
+            <button type="button" class="info-btn" data-help="nt1" aria-label="คำอธิบายจำนวนเหล็กชั้นที่ 1"></button>
+          </div>
+          <div class="field-row">
+            <label class="field-lbl" for="in_nt2">จำนวนเหล็กดึง ชั้นที่ 2 (ใน)</label>
+            <input class="field-input" id="in_nt2" type="number" inputmode="numeric" step="1" min="0" max="12">
+            <span class="field-unit">เส้น</span>
+            <button type="button" class="info-btn" data-help="nt2" aria-label="คำอธิบายจำนวนเหล็กชั้นที่ 2"></button>
+          </div>
+          <div class="field-row is-select">
+            <label class="field-lbl" for="in_barC">ขนาดเหล็กฝั่งรับแรงอัด</label>
+            <select class="field-input" id="in_barC">
+              <option value="DB12">DB12 (1.131 ซม.²)</option>
+              <option value="DB16">DB16 (2.011 ซม.²)</option>
+              <option value="DB20">DB20 (3.142 ซม.²)</option>
+              <option value="DB25">DB25 (4.909 ซม.²)</option>
+              <option value="DB28">DB28 (6.158 ซม.²)</option>
+            </select>
+            <button type="button" class="info-btn" data-help="barC" aria-label="คำอธิบายเหล็กฝั่งรับแรงอัด"></button>
+          </div>
+          <div class="field-row">
+            <label class="field-lbl" for="in_nc">จำนวนเหล็กฝั่งรับแรงอัด</label>
+            <input class="field-input" id="in_nc" type="number" inputmode="numeric" step="1" min="2" max="12">
+            <span class="field-unit">เส้น</span>
+            <button type="button" class="info-btn" data-help="nc" aria-label="คำอธิบายจำนวนเหล็กฝั่งรับแรงอัด"></button>
+          </div>
+          <div class="seg-row">
+            <div class="seg-head">
+              <span class="field-lbl">การคิดกำลังเหล็กรับแรงอัด A's</span>
+              <button type="button" class="info-btn" data-help="doubly" aria-label="คำอธิบายการคิดเหล็กรับแรงอัด"></button>
+            </div>
+            <div class="seg-ctrl" role="group" aria-label="การคิดเหล็กรับแรงอัด">
+              <button type="button" class="seg-btn" data-seg="doubly" data-val="yes" aria-pressed="true">คิดร่วมรับอัด (Doubly)</button>
+              <button type="button" class="seg-btn" data-seg="doubly" data-val="no" aria-pressed="false">เป็นเหล็กหิ้วปลอก (Singly)</button>
+            </div>
+          </div>
+          <div class="field-row is-select">
+            <label class="field-lbl" for="in_barV">ขนาดเหล็กปลอกรับแรงเฉือน</label>
+            <select class="field-input" id="in_barV">
+              <option value="RB6">RB6 (0.283 ซม.²)</option>
+              <option value="RB9">RB9 (0.636 ซม.²)</option>
+              <option value="DB10">DB10 (0.785 ซม.²)</option>
+              <option value="DB12">DB12 (1.131 ซม.²)</option>
+            </select>
+            <button type="button" class="info-btn" data-help="barV" aria-label="คำอธิบายขนาดเหล็กปลอก"></button>
+          </div>
+          <div class="field-row is-select">
+            <label class="field-lbl" for="in_legs">จำนวนขาเหล็กปลอก</label>
+            <select class="field-input" id="in_legs">
+              <option value="2">2 ขา (ปลอกเดี่ยว)</option>
+              <option value="3">3 ขา (ปลอกเดี่ยว + ตะขอรั้ง)</option>
+              <option value="4">4 ขา (ปลอกคู่)</option>
+            </select>
+            <button type="button" class="info-btn" data-help="legs" aria-label="คำอธิบายจำนวนขาเหล็กปลอก"></button>
+          </div>
+          <div class="field-row">
+            <label class="field-lbl" for="in_s">ระยะเรียงเหล็กปลอก s</label>
+            <input class="field-input" id="in_s" type="number" inputmode="decimal" step="any" min="2">
+            <span class="field-unit" data-u="len">ซม.</span>
+            <button type="button" class="info-btn" data-help="s" aria-label="คำอธิบายระยะเรียงเหล็กปลอก"></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="reset-wrap">
+        <button type="button" class="btn-ios tinted" id="btnReset">รีเซ็ตเป็นค่าเริ่มต้น</button>
+      </div>
+    </section>
+
+    <!-- คอลัมน์ขวา: รูปหน้าตัดสด + ผลการคำนวณทุกข้อ -->
+    <div class="results-col">
+      <!-- รูปหน้าตัดสด -->
+      <div class="live-draw-card noprint">
+        <div class="live-draw-hdr">
+          <h3>แบบหน้าตัดคานและแผนภาพความเครียด-หน่วยแรง (อัปเดตอัตโนมัติ)</h3>
+          <span class="badge info" id="liveSecLabel">25 × 50 ซม.</span>
+        </div>
+        <div class="draw-grid">
+          <div class="draw-box svg-wrap" id="svgSecBox"></div>
+          <div class="draw-box svg-wrap" id="svgStrainBox"></div>
+        </div>
+      </div>
+
+      <!-- 2. มิติหน้าตัดและระยะเรียงเหล็ก -->
+      <section class="app-sec" id="sec-2" aria-labelledby="h-sec-2">
+        <div class="sec-hdr">
+          <div>
+            <h2 id="h-sec-2">2. มิติหน้าตัด ความลึกขั้นต่ำ และระยะเรียงเหล็ก</h2>
+            <p class="sec-sub">ACI 318-25 ตาราง 9.3.1.1, ข้อ 25.2.1 และตาราง 24.3.2 (ควบคุมรอยร้าว)</p>
+          </div>
+          <div id="badgeSec2"></div>
+        </div>
+        <div class="ios-card" id="chkSec2"></div>
+      </section>
+
+      <!-- 3. กำลังรับโมเมนต์ดัด -->
+      <section class="app-sec" id="sec-3" aria-labelledby="h-sec-3">
+        <div class="sec-hdr">
+          <div>
+            <h2 id="h-sec-3">3. กำลังรับโมเมนต์ดัด (Flexural Strength)</h2>
+            <p class="sec-sub">ACI 318-25 ข้อ 9.6.1.2, 22.2 และตาราง 21.2.2 (แตะแถวเพื่อดูสูตรและการแทนค่า)</p>
+          </div>
+          <div id="badgeSec3"></div>
+        </div>
+        <div class="ios-card" id="chkSec3"></div>
+      </section>
+
+      <!-- 4. กำลังรับแรงเฉือน -->
+      <section class="app-sec" id="sec-4" aria-labelledby="h-sec-4">
+        <div class="sec-hdr">
+          <div>
+            <h2 id="h-sec-4">4. กำลังรับแรงเฉือนและเหล็กปลอก (Shear Strength)</h2>
+            <p class="sec-sub">ACI 318-25 ข้อ 22.5, ตาราง 9.6.3.4 และตาราง 9.7.6.2.2 (φv = 0.75 คูณทั้ง Vc และ Vs)</p>
+          </div>
+          <div id="badgeSec4"></div>
+        </div>
+        <div class="ios-card" id="chkSec4"></div>
+      </section>
+
+      <!-- 5. สรุปผลการตรวจสอบ -->
+      <section class="app-sec" id="sec-5" aria-labelledby="h-sec-5">
+        <div class="sec-hdr">
+          <div>
+            <h2 id="h-sec-5">5. สรุปผลการตรวจสอบทั้งหมด</h2>
+            <p class="sec-sub">เทียบอัตราส่วนกำลังต้องการต่อกำลังออกแบบ (Demand / Capacity Ratio)</p>
+          </div>
+        </div>
+        <div id="verdictBox"></div>
+        <div class="ios-card ios-pad" id="summaryCard"></div>
+      </section>
+
+      <!-- 6. ข้อมูลรายงาน A4 -->
+      <section class="app-sec noprint" id="sec-6" aria-labelledby="h-sec-6">
+        <div class="sec-hdr">
+          <div>
+            <h2 id="h-sec-6">6. ข้อมูลหัวกระดาษรายงาน A4</h2>
+            <p class="sec-sub">กรอกชื่อโครงการและผู้คำนวณเพื่อแสดงในรายงาน PDF (ไม่บังคับ)</p>
+          </div>
+        </div>
+        <div class="ios-card field-list">
+          <div class="field-row no-unit">
+            <label class="field-lbl" for="pj_proj">ชื่อโครงการ</label>
+            <input class="field-input txt" id="pj_proj" type="text" placeholder="ระบุชื่อโครงการ">
+            <button type="button" class="info-btn" data-help="proj" aria-label="คำอธิบายชื่อโครงการ"></button>
+          </div>
+          <div class="field-row no-unit">
+            <label class="field-lbl" for="pj_by">วิศวกรผู้คำนวณ</label>
+            <input class="field-input txt" id="pj_by" type="text" placeholder="ชื่อ-สกุล ผู้คำนวณ">
+            <button type="button" class="info-btn" data-help="by" aria-label="คำอธิบายผู้คำนวณ"></button>
+          </div>
+          <div class="field-row no-unit">
+            <label class="field-lbl" for="pj_lic">เลขทะเบียนใบอนุญาต</label>
+            <input class="field-input txt" id="pj_lic" type="text" placeholder="เช่น ภย.XXXXX / วย.XXXX">
+            <button type="button" class="info-btn" data-help="lic" aria-label="คำอธิบายเลขใบอนุญาต"></button>
+          </div>
+          <div class="field-row no-unit">
+            <label class="field-lbl" for="pj_date">วันที่คำนวณ</label>
+            <input class="field-input txt" id="pj_date" type="date">
+            <button type="button" class="info-btn" data-help="date" aria-label="คำอธิบายวันที่"></button>
+          </div>
+        </div>
+        <div style="margin-top:12px">
+          <button type="button" class="btn-ios primary" id="btnOpenReportBottom">📄 เปิดตัวอย่างรายงาน A4 และพิมพ์ PDF</button>
+        </div>
+      </section>
+
+      <!-- การ์ดแชร์ลิงก์ / บันทึก JSON / สนับสนุนผู้พัฒนา -->
+      <div id="ckFooterContainer"></div>
+    </div>
+  </main>
+</div>
+
+<!-- Bottom Sheet / Modal -->
+<div class="sheet-backdrop noprint" id="sheetBackdrop" aria-hidden="true">
+  <div class="sheet-panel" id="sheetPanel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-handle-zone" aria-hidden="true"><div class="sheet-handle"></div></div>
+    <div class="sheet-hdr">
+      <h3 class="sheet-title" id="sheetTitle">รายละเอียด</h3>
+      <button type="button" class="sheet-close" id="sheetCloseBtn">ปิด</button>
+    </div>
+    <div class="sheet-body" id="sheetBody"></div>
+  </div>
+</div>
+
+<!-- Full-Screen A4 Report Preview Overlay -->
+<div class="report-overlay noprint" id="reportOverlay" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="reportTitle">
+  <div class="report-topbar">
+    <h3 class="report-title" id="reportTitle">รายการคำนวณคาน คสล. (A4)</h3>
+    <div class="report-actions">
+      <button type="button" class="report-print-btn" id="btnReportPrint">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        <span>พิมพ์ PDF (ฟรี มีลายน้ำ)</span>
+      </button>
+      <button type="button" class="sheet-close" id="btnReportClose">ปิด</button>
+    </div>
+  </div>
+  <div class="report-viewport" id="reportViewport">
+    <div class="a4-scale-outer" id="a4ScaleOuter">
+      <div class="a4-sheet" id="a4Sheet"></div>
+    </div>
+  </div>
+</div>
+
+<script src="../shared/config.js"></script>
+<script src="../shared/calc-kit.js"></script>
+<script>
+(function(){
+'use strict';
+
+const CK = window.CalcKit;
+
+/* พื้นที่หน้าตัดเหล็กเส้นตาม มอก. 20 / มอก. 24 (คำนวณจาก π·d²/4 แม่นยำ) */
+const REBAR_DB = {
+  RB6:  { d_mm: 6,  area_mm2: Math.PI * 36 / 4 },
+  RB9:  { d_mm: 9,  area_mm2: Math.PI * 81 / 4 },
+  DB10: { d_mm: 10, area_mm2: Math.PI * 100 / 4 },
+  DB12: { d_mm: 12, area_mm2: Math.PI * 144 / 4 },
+  DB16: { d_mm: 16, area_mm2: Math.PI * 256 / 4 },
+  DB20: { d_mm: 20, area_mm2: Math.PI * 400 / 4 },
+  DB25: { d_mm: 25, area_mm2: Math.PI * 625 / 4 },
+  DB28: { d_mm: 28, area_mm2: Math.PI * 784 / 4 },
+  DB32: { d_mm: 32, area_mm2: Math.PI * 1024 / 4 }
+};
+
+const SPAN_DIV = {
+  simple:     { div: 16,   label: 'ช่วงเดี่ยว (Simply Supported)' },
+  one_end:    { div: 18.5, label: 'ต่อเนื่องปลายเดียว (One End Continuous)' },
+  both_ends:  { div: 21,   label: 'ต่อเนื่องสองปลาย (Both Ends Continuous)' },
+  cantilever: { div: 8,    label: 'คานยื่น (Cantilever)' }
+};
+
+function defaultState(){
+  return {
+    unit: 'TH',        // 'TH' (ksc, ซม., ตัน, ตัน-ม.) | 'SI' (MPa, มม., kN, kN-m)
+    fc: 240,           // ksc (ทรงกระบอก)
+    fy: 4000,          // ksc (SD40)
+    fyt: 2400,         // ksc (SR24)
+    b: 25,             // ซม.
+    h: 50,             // ซม.
+    cov: 3.0,          // ซม. (ระยะหุ้มถึงผิวปลอก)
+    L: 5.0,            // ม.
+    sup: 'both_ends',
+    sign: 'pos',       // 'pos' | 'neg'
+    Mu: 10.5,          // ตัน-ม.
+    Vu: 8.5,           // ตัน
+    barT: 'DB20',
+    nt1: 3,
+    nt2: 0,
+    barC: 'DB12',
+    nc: 2,
+    doubly: 'yes',     // 'yes' | 'no'
+    barV: 'RB9',
+    legs: 2,
+    s: 15              // ซม.
+  };
+}
+
+function convertStateUnits(st, targetUnit){
+  if (st.unit === targetUnit) return st;
+  const KSC_PER_MPA = 10.19716213;
+  const KN_PER_TON  = 9.80665;
+  const next = Object.assign({}, st, { unit: targetUnit });
+  const r2 = function(v, dec){ return Number(Number(v).toFixed(dec)); };
+  if (targetUnit === 'SI'){
+    next.fc  = r2(st.fc / KSC_PER_MPA, 1);
+    next.fy  = r2(st.fy / KSC_PER_MPA, 0);
+    next.fyt = r2(st.fyt / KSC_PER_MPA, 0);
+    next.b   = r2(st.b * 10, 0);
+    next.h   = r2(st.h * 10, 0);
+    next.cov = r2(st.cov * 10, 0);
+    next.s   = r2(st.s * 10, 0);
+    next.Mu  = r2(st.Mu * KN_PER_TON, 2);
+    next.Vu  = r2(st.Vu * KN_PER_TON, 2);
+  } else {
+    next.fc  = r2(st.fc * KSC_PER_MPA, 0);
+    next.fy  = r2(st.fy * KSC_PER_MPA, 0);
+    next.fyt = r2(st.fyt * KSC_PER_MPA, 0);
+    next.b   = r2(st.b / 10, 1);
+    next.h   = r2(st.h / 10, 1);
+    next.cov = r2(st.cov / 10, 2);
+    next.s   = r2(st.s / 10, 1);
+    next.Mu  = r2(st.Mu / KN_PER_TON, 2);
+    next.Vu  = r2(st.Vu / KN_PER_TON, 2);
+  }
+  return next;
+}
+
+/* ============================================================================
+   Pure Engineering Calculation Engine — ACI 318-25 (TH Metric ksc & SI MPa)
+   ============================================================================ */
+function compute(raw){
+  const isSI = raw.unit === 'SI';
+  const u = isSI
+    ? { stress: 'MPa', len: 'มม.', area: 'มม.²', force: 'kN', mom: 'kN-m' }
+    : { stress: 'ksc', len: 'ซม.', area: 'ซม.²', force: 'ตัน', mom: 'ตัน-ม.' };
+
+  const fc  = Math.max(1, Number(raw.fc) || 0);
+  const fy  = Math.max(1, Number(raw.fy) || 0);
+  const fytRaw = Math.max(1, Number(raw.fyt) || 0);
+  const fytCap = isSI ? 420 : 4200; // ACI 318-25 Table 20.2.2.4(a) shear cap
+  const fyt = Math.min(fytRaw, fytCap);
+
+  const b   = Math.max(1, Number(raw.b) || 0);
+  const h   = Math.max(1, Number(raw.h) || 0);
+  const cov = Math.max(0.1, Number(raw.cov) || 0);
+  const L_m = Math.max(0.1, Number(raw.L) || 0);
+  const Mu  = Math.max(0, Number(raw.Mu) || 0);
+  const Vu  = Math.max(0, Number(raw.Vu) || 0);
+  const s   = Math.max(0.5, Number(raw.s) || 0);
+
+  const bt = REBAR_DB[raw.barT] || REBAR_DB.DB20;
+  const bc = REBAR_DB[raw.barC] || REBAR_DB.DB12;
+  const bv = REBAR_DB[raw.barV] || REBAR_DB.RB9;
+
+  const nt1 = Math.max(2, Math.round(Number(raw.nt1) || 2));
+  const nt2 = Math.max(0, Math.round(Number(raw.nt2) || 0));
+  const nc  = Math.max(0, Math.round(Number(raw.nc) || 0));
+  const legs = Math.max(2, Math.round(Number(raw.legs) || 2));
+  const useDoubly = raw.doubly === 'yes' && nc > 0;
+
+  // Dimensions in active length unit (cm for TH, mm for SI)
+  const dbT = isSI ? bt.d_mm : (bt.d_mm / 10);
+  const dbC = isSI ? bc.d_mm : (bc.d_mm / 10);
+  const dbV = isSI ? bv.d_mm : (bv.d_mm / 10);
+  const AbT = isSI ? bt.area_mm2 : (bt.area_mm2 / 100);
+  const AbC = isSI ? bc.area_mm2 : (bc.area_mm2 / 100);
+  const AbV = isSI ? bv.area_mm2 : (bv.area_mm2 / 100);
+
+  const minVertGap = isSI ? Math.max(25, dbT) : Math.max(2.5, dbT);
+  const d1 = Math.max(dbT, h - cov - dbV - dbT / 2);
+  const d2 = nt2 > 0 ? Math.max(dbT, d1 - dbT - minVertGap) : d1;
+  const ntTotal = nt1 + nt2;
+  const d = (nt1 * d1 + nt2 * d2) / ntTotal;
+  const dt = d1; // Extreme tension steel depth for strain εt (ACI 318-25 §21.2.2)
+  const dp = cov + dbV + dbC / 2;
+
+  const As  = ntTotal * AbT;
+  const Asp = useDoubly ? (nc * AbC) : 0;
+  const AspTotal = nc * AbC;
+  const rho = As / (b * d); // Correct ρ = As / (bw · d), fixing Beam.xlsx b·h bug!
+
+  // 2.1 Minimum beam depth h_min (ACI 318-25 Table 9.3.1.1)
+  const spInfo = SPAN_DIV[raw.sup] || SPAN_DIV.both_ends;
+  const L_len = isSI ? (L_m * 1000) : (L_m * 100);
+  const fyMod = isSI ? (0.4 + fy / 700) : (0.4 + fy / 7000);
+  const hMin = (L_len / spInfo.div) * fyMod;
+  const okHMin = h >= hMin - 1e-6;
+
+  // 2.2 Clear horizontal spacing in outer tension layer (ACI 318-25 §25.2.1)
+  const innerWidth = b - 2 * cov - 2 * dbV;
+  const sClear = nt1 > 1 ? ((innerWidth - nt1 * dbT) / (nt1 - 1)) : innerWidth;
+  const sClearMin = isSI ? Math.max(25, dbT) : Math.max(2.5, dbT);
+  const okClear = sClear >= sClearMin - 1e-6;
+
+  // 2.3 Crack-control max center-to-center bar spacing (ACI 318-25 Table 24.3.2)
+  const ccBar = cov + dbV; // Clear cover to longitudinal tension bar
+  const fsService = (2 / 3) * fy;
+  const sCenter = nt1 > 1 ? ((innerWidth - dbT) / (nt1 - 1)) : innerWidth;
+  const sCrackMax = isSI
+    ? Math.min(380 * (280 / fsService) - 2.5 * ccBar, 300 * (280 / fsService))
+    : Math.min(38 * (2800 / fsService) - 2.5 * ccBar, 30 * (2800 / fsService));
+  const okCrack = nt1 <= 1 || sCenter <= sCrackMax + 1e-6;
+
+  // 3.1 Minimum flexural steel As,min (ACI 318-25 §9.6.1.2)
+  const asMin1 = isSI ? (0.25 * Math.sqrt(fc) / fy) * b * d : (0.80 * Math.sqrt(fc) / fy) * b * d;
+  const asMin2 = isSI ? (1.4 / fy) * b * d : (14 / fy) * b * d;
+  const AsMin = Math.max(asMin1, asMin2);
+  const okAsMin = As >= AsMin - 1e-6;
+
+  // 3.2 Whitney stress block factor β1 (ACI 318-25 Table 22.2.2.4.3)
+  const beta1 = isSI
+    ? (fc <= 28 ? 0.85 : Math.max(0.65, 0.85 - 0.05 * (fc - 28) / 7))
+    : (fc <= 280 ? 0.85 : Math.max(0.65, 0.85 - 0.05 * (fc - 280) / 70));
+
+  // 3.3 Exact Neutral Axis c & Nominal Moment Capacity Mn
+  const Es = isSI ? 200000 : 2040000;
+  const ety = fy / Es;
+
+  let c = 0, a = 0, fsTension = fy, fspComp = 0, compYields = false;
+  if (!useDoubly){
+    // Solve singly-reinforced (including general check if steel doesn't yield when over-reinforced)
+    let lo = 1e-5 * d, hi = 2.5 * d;
+    for (let iter = 0; iter < 64; iter++){
+      const mid = 0.5 * (lo + hi);
+      const aMid = Math.min(h, beta1 * mid);
+      const Cc = 0.85 * fc * b * aMid;
+      const es = 0.003 * (d - mid) / mid;
+      const fs = Math.max(-fy, Math.min(fy, Es * es));
+      const T  = As * fs;
+      if (Cc < T) lo = mid; else hi = mid;
+    }
+    c = 0.5 * (lo + hi);
+    a = Math.min(h, beta1 * c);
+    fsTension = Math.max(0, Math.min(fy, Es * 0.003 * (d - c) / c));
+  } else {
+    // Doubly-reinforced force equilibrium: Cc(c) + Cs(c) = T(c)
+    let lo = 1e-5 * d, hi = 2.5 * d;
+    for (let iter = 0; iter < 64; iter++){
+      const mid = 0.5 * (lo + hi);
+      const aMid = Math.min(h, beta1 * mid);
+      const Cc = 0.85 * fc * b * aMid;
+      const esp = 0.003 * (mid - dp) / mid;
+      const fspRaw = esp > 0 ? Math.min(fy, Es * esp) : 0;
+      const fspNet = (esp > 0 && aMid > dp) ? Math.max(0, fspRaw - 0.85 * fc) : Math.max(0, fspRaw);
+      const Cs = Asp * fspNet;
+      const es = 0.003 * (d - mid) / mid;
+      const fs = Math.max(-fy, Math.min(fy, Es * es));
+      const T  = As * fs;
+      if (Cc + Cs < T) lo = mid; else hi = mid;
+    }
+    c = 0.5 * (lo + hi);
+    a = Math.min(h, beta1 * c);
+    const esp = 0.003 * (c - dp) / c;
+    compYields = esp >= ety;
+    const fspRaw = esp > 0 ? Math.min(fy, Es * esp) : 0;
+    fspComp = (esp > 0 && a > dp) ? Math.max(0, fspRaw - 0.85 * fc) : Math.max(0, fspRaw);
+    fsTension = Math.max(0, Math.min(fy, Es * 0.003 * (d - c) / c));
+  }
+
+  // Forces in kg (TH) or N (SI) -> convert to ton or kN (/1000)
+  const Cc_force = (0.85 * fc * b * a) / 1000;
+  const Cs_force = (Asp * fspComp) / 1000;
+  const T_force  = (As * fsTension) / 1000;
+
+  // Nominal moment Mn about tension centroid in ton-m (TH: force_ton * cm / 100) or kN-m (SI: force_kN * mm / 1000)
+  const lenToM = isSI ? 1000 : 100;
+  const Mn = Cc_force * (d - a / 2) / lenToM + Cs_force * (d - dp) / lenToM;
+
+  // Extreme tension strain εt & φ (ACI 318-25 Table 21.2.2 & §9.3.3.1)
+  const et = 0.003 * (dt - c) / c;
+  const okStrain004 = et >= 0.004 - 1e-7;
+  let phiM = 0.90;
+  if (et <= ety) phiM = 0.65;
+  else if (et < ety + 0.003) phiM = 0.65 + 0.25 * (et - ety) / 0.003;
+  const phiMn = phiM * Mn;
+  const ratioM = phiMn > 0 ? (Mu / phiMn) : (Mu > 0 ? 999 : 0);
+  const okFlex = phiMn >= Mu - 1e-6 && okStrain004;
+
+  // 4. Shear Strength (ACI 318-25 §22.5, Table 9.6.3.4, Table 9.7.6.2.2)
+  const phiV = 0.75;
+  const Av = legs * AbV;
+  const avMinCoeff = isSI
+    ? Math.max(0.062 * Math.sqrt(fc), 0.35)
+    : Math.max(0.20 * Math.sqrt(fc), 3.5);
+  const AvMin = avMinCoeff * b * s / fyt; // Minimum Av at chosen spacing s
+  const d_mm = isSI ? d : (d * 10);
+  const lambdaS = Av >= AvMin - 1e-6 ? 1.0 : Math.min(1.0, Math.sqrt(2 / (1 + 0.004 * d_mm)));
+
+  const Vc = isSI
+    ? (0.17 * lambdaS * Math.sqrt(fc) * b * d) / 1000
+    : (0.53 * lambdaS * Math.sqrt(fc) * b * d) / 1000;
+
+  const Vs = (Av * fyt * d / s) / 1000;
+  const VsMax = isSI
+    ? (0.66 * Math.sqrt(fc) * b * d) / 1000
+    : (2.12 * Math.sqrt(fc) * b * d) / 1000;
+  const okVsMax = Vs <= VsMax + 1e-6;
+
+  const VsLimSpacing = isSI
+    ? (0.33 * Math.sqrt(fc) * b * d) / 1000
+    : (1.06 * Math.sqrt(fc) * b * d) / 1000;
+  const sMax = Vs <= VsLimSpacing
+    ? Math.min(d / 2, isSI ? 600 : 60)
+    : Math.min(d / 4, isSI ? 300 : 30);
+
+  const needAvMin = Vu > 0.5 * phiV * Vc; // ACI 318-25 §9.6.3.1
+  const okAvMin = !needAvMin || (Av >= AvMin - 1e-6);
+  const okSMax  = !needAvMin || (s <= sMax + 1e-6);
+
+  // CRITICAL FIX vs Beam.xlsx: Multiply BOTH Vc and Vs by φv = 0.75!
+  const phiVc = phiV * Vc;
+  const phiVs = phiV * Math.min(Vs, VsMax);
+  const phiVn = phiVc + phiVs;
+  const ratioV = phiVn > 0 ? (Vu / phiVn) : (Vu > 0 ? 999 : 0);
+  const okShear = phiVn >= Vu - 1e-6 && okVsMax;
+
+  // Build Checklist Items
+  const dLen = isSI ? 0 : 2;
+  const dArea = isSI ? 0 : 2;
+  const F = CK.fmt;
+
+  const items2 = [
+    CK.makeCheckItem('2.1', 'ความลึกคานขั้นต่ำ h_min (ไม่คำนวณแอ่นตัวละเอียด)', F(h, dLen) + ' / ≥ ' + F(hMin, dLen), u.len,
+      okHMin ? 'pass' : 'warn', okHMin ? '✓ ผ่าน' : '⚠ ตรวจแอ่นตัว',
+      isSI ? 'h_min = (L / ' + spInfo.div + ') · (0.4 + fy / 700)' : 'h_min = (L / ' + spInfo.div + ') · (0.4 + fy / 7000)',
+      '(' + F(L_len, 0) + ' / ' + spInfo.div + ') × ' + F(fyMod, 3) + ' = ' + F(hMin, dLen) + ' ' + u.len + ' (h ที่ใช้ = ' + F(h, dLen) + ')',
+      'ACI 318-25 Table 9.3.1.1'),
+    CK.makeCheckItem('2.2', 'ความลึกประสิทธิผล d (ศูนย์ถ่วงเหล็กดึง) และ dt', 'd = ' + F(d, isSI ? 1 : 2), u.len,
+      'info', 'ℹ ข้อมูล',
+      nt2 > 0 ? 'd = (n1·d1 + n2·d2) / (n1 + n2), d1 = h − cov − dst − db/2' : 'd = h − cov − dst − db/2',
+      nt2 > 0
+        ? '(' + nt1 + '×' + F(d1, 2) + ' + ' + nt2 + '×' + F(d2, 2) + ') / ' + ntTotal
+        : F(h, dLen) + ' − ' + F(cov, dLen) + ' − ' + F(dbV, 2) + ' − ' + F(dbT / 2, 2),
+      'ACI 318-25 §22.2'),
+    CK.makeCheckItem('2.3', 'ช่องว่างสุทธิระหว่างเหล็กดึงชั้นนอก s_clear', F(sClear, isSI ? 1 : 2) + ' / ≥ ' + F(sClearMin, isSI ? 0 : 2), u.len,
+      okClear ? 'pass' : 'fail', okClear ? '✓ ผ่าน' : '✕ แคบเกินไป',
+      's_clear = (bw − 2·cov − 2·dst − n1·db) / (n1 − 1) ≥ max(25 มม., db)',
+      '(' + F(b, dLen) + ' − 2×' + F(cov, dLen) + ' − 2×' + F(dbV, 2) + ' − ' + nt1 + '×' + F(dbT, 2) + ') / ' + Math.max(1, nt1 - 1),
+      'ACI 318-25 §25.2.1'),
+    CK.makeCheckItem('2.4', 'ระยะเรียงเหล็กควบคุมรอยร้าว s ≤ s_max', F(sCenter, isSI ? 1 : 2) + ' / ≤ ' + F(sCrackMax, isSI ? 0 : 2), u.len,
+      okCrack ? 'pass' : 'fail', okCrack ? '✓ ผ่าน' : '✕ ห่างเกินไป',
+      isSI ? 's_max = min(380·(280/fs) − 2.5·cc, 300·(280/fs)), fs = (2/3)·fy' : 's_max = min(38·(2800/fs) − 2.5·cc, 30·(2800/fs)), fs = (2/3)·fy',
+      'fs = ' + F(fsService, 0) + ' ' + u.stress + ', cc = ' + F(ccBar, 2) + ' ' + u.len + ' → s_max = ' + F(sCrackMax, isSI ? 0 : 2),
+      'ACI 318-25 Table 24.3.2')
+  ];
+
+  const items3 = [
+    CK.makeCheckItem('3.1', 'พื้นที่เหล็กรับแรงดึง As และอัตราส่วน ρ = As/(bw·d)', F(As, dArea) + ' (ρ=' + F(rho * 100, 2) + '%)', u.area,
+      okAsMin ? 'pass' : 'fail', okAsMin ? '✓ As ≥ As,min' : '✕ น้อยกว่า As,min',
+      isSI ? 'As,min = max(0.25√f\'c/fy, 1.4/fy)·bw·d' : 'As,min = max(0.80√f\'c/fy, 14/fy)·bw·d',
+      ntTotal + ' × ' + F(AbT, isSI ? 1 : 3) + ' = ' + F(As, dArea) + ' ' + u.area + ' (As,min = ' + F(AsMin, dArea) + ' ' + u.area + ')',
+      'ACI 318-25 §9.6.1.2'),
+    CK.makeCheckItem('3.2', 'ความลึกแกนสะเทิน c และกล่องหน่วยแรง a = β1·c', 'a = ' + F(a, 2) + ' (c = ' + F(c, 2) + ')', u.len,
+      'info', 'β1 = ' + F(beta1, 2),
+      useDoubly ? 'สมดุลแรง Cc + Cs = T → 0.85·f\'c·bw·a + A\'s·f\'s = As·fs' : 'a = As·fy / (0.85·f\'c·bw), c = a / β1',
+      'Cc = ' + F(Cc_force, 2) + (useDoubly ? (', Cs = ' + F(Cs_force, 2) + (compYields ? ' (เหล็กอัดคราก)' : ' (เหล็กอัดยังไม่คราก)')) : '') + ', T = ' + F(T_force, 2) + ' ' + u.force,
+      'ACI 318-25 §22.2.2.4'),
+    CK.makeCheckItem('3.3', 'ความเครียดเหล็กดึงริมนอก εt และตัวคูณลดกำลัง φ', 'εt = ' + F(et, 5) + ' (φ = ' + F(phiM, 2) + ')', '–',
+      okStrain004 ? (phiM >= 0.899 ? 'pass' : 'warn') : 'fail',
+      okStrain004 ? (phiM >= 0.899 ? '✓ Tension-Controlled' : '⚠ Transition Zone') : '✕ εt < 0.004 เปราะ',
+      'εt = 0.003 · (dt − c) / c ≥ 0.004 (และ ≥ εty + 0.003 เพื่อใช้ φ = 0.90)',
+      '0.003 × (' + F(dt, 2) + ' − ' + F(c, 2) + ') / ' + F(c, 2) + ' (εty = ' + F(ety, 5) + ')',
+      'ACI 318-25 §9.3.3.1 & Table 21.2.2'),
+    CK.makeCheckItem('3.4', 'กำลังรับโมเมนต์ดัดออกแบบ φMn เทียบกับ Mu', F(phiMn, 2) + ' / Mu ' + F(Mu, 2), u.mom,
+      okFlex ? 'pass' : 'fail', (okFlex ? '✓ ผ่าน ' : '✕ ไม่ผ่าน ') + '(' + F(ratioM * 100, 1) + '%)',
+      useDoubly ? 'φMn = φ · [Cc·(d − a/2) + Cs·(d − d\')] ≥ Mu' : 'φMn = φ · As·fs·(d − a/2) ≥ Mu',
+      F(phiM, 2) + ' × ' + F(Mn, 2) + ' = ' + F(phiMn, 2) + ' ' + u.mom + ' (Mu/φMn = ' + F(ratioM, 3) + ')',
+      'ACI 318-25 §22.2 & §9.5.1.1')
+  ];
+
+  const items4 = [
+    CK.makeCheckItem('4.1', 'กำลังรับแรงเฉือนของคอนกรีต φVc (φv = 0.75)', F(phiVc, 2), u.force,
+      'info', 'Vc = ' + F(Vc, 2),
+      isSI ? 'φVc = 0.75 · 0.17 · λs · √f\'c · bw · d / 1000' : 'φVc = 0.75 · 0.53 · λs · √f\'c · bw · d / 1000',
+      '0.75 × ' + (isSI ? '0.17' : '0.53') + ' × ' + F(lambdaS, 2) + ' × √' + F(fc, 1) + ' × ' + F(b, dLen) + ' × ' + F(d, 2) + ' / 1000',
+      'ACI 318-25 Table 22.5.5.1'),
+    CK.makeCheckItem('4.2', 'กำลังรับแรงเฉือนของเหล็กปลอก φVs และขีดจำกัดหน้าตัด', F(phiVs, 2), u.force,
+      okVsMax ? 'pass' : 'fail', okVsMax ? '✓ Vs ≤ Vs,max' : '✕ หน้าตัดเล็กเกินไป',
+      'Vs = Av·fyt·d / s ≤ Vs,max ; φVs = 0.75 · Vs',
+      'Av = ' + legs + '×' + F(AbV, isSI ? 1 : 3) + ' = ' + F(Av, dArea) + ' ' + u.area + ' → Vs = ' + F(Vs, 2) + ' ≤ Vs,max = ' + F(VsMax, 2) + ' ' + u.force,
+      'ACI 318-25 §22.5.1.2 & §22.5.8.5.3'),
+    CK.makeCheckItem('4.3', 'ปริมาณเหล็กปลอกขั้นต่ำ Av ≥ Av,min', F(Av, dArea) + ' / ≥ ' + F(needAvMin ? AvMin : 0, dArea), u.area,
+      okAvMin ? 'pass' : 'fail', okAvMin ? (needAvMin ? '✓ ผ่าน' : '✓ Vu ≤ 0.5φVc') : '✕ ปลอกน้อยกว่าขั้นต่ำ',
+      isSI ? 'Av,min = max(0.062√f\'c, 0.35) · bw · s / fyt' : 'Av,min = max(0.20√f\'c, 3.5) · bw · s / fyt',
+      needAvMin ? ('Av = ' + F(Av, dArea) + ' เทียบกับ Av,min = ' + F(AvMin, dArea) + ' ' + u.area) : 'Vu ≤ 0.5·φVc ไม่บังคับ Av,min แต่แนะนำใส่ปลอกยึดโครงเหล็ก',
+      'ACI 318-25 Table 9.6.3.4'),
+    CK.makeCheckItem('4.4', 'ระยะเรียงเหล็กปลอกสูงสุด s ≤ s_max', F(s, dLen) + ' / ≤ ' + F(sMax, isSI ? 0 : 1), u.len,
+      okSMax ? 'pass' : 'fail', okSMax ? '✓ ผ่าน' : '✕ ปลอกห่างเกินเกณฑ์',
+      's_max = min(d/2, 60 ซม.) หรือ min(d/4, 30 ซม.) เมื่อ Vs > 1.06√f\'c·bw·d',
+      's ที่ใช้ = ' + F(s, dLen) + ' ' + u.len + ', s_max = ' + F(sMax, isSI ? 0 : 1) + ' ' + u.len,
+      'ACI 318-25 Table 9.7.6.2.2'),
+    CK.makeCheckItem('4.5', 'กำลังรับแรงเฉือนรวมออกแบบ φVn = φ(Vc + Vs) เทียบกับ Vu', F(phiVn, 2) + ' / Vu ' + F(Vu, 2), u.force,
+      okShear ? 'pass' : 'fail', (okShear ? '✓ ผ่าน ' : '✕ ไม่ผ่าน ') + '(' + F(ratioV * 100, 1) + '%)',
+      'φVn = φVc + φVs = 0.75·(Vc + Vs) ≥ Vu',
+      F(phiVc, 2) + ' + ' + F(phiVs, 2) + ' = ' + F(phiVn, 2) + ' ' + u.force + ' (Vu/φVn = ' + F(ratioV, 3) + ')',
+      'ACI 318-25 Eq. 22.5.1.1')
+  ];
+
+  const allItems = items2.concat(items3, items4);
+  const sumAll = CK.summarizeCheckItems(allItems);
+
+  return {
+    isSI: isSI, u: u,
+    fc: fc, fy: fy, fyt: fyt, b: b, h: h, cov: cov, L_m: L_m,
+    spInfo: spInfo, sign: raw.sign || 'pos',
+    Mu: Mu, Vu: Vu,
+    barT: raw.barT, nt1: nt1, nt2: nt2, ntTotal: ntTotal,
+    barC: raw.barC, nc: nc, useDoubly: useDoubly,
+    barV: raw.barV, legs: legs, s: s,
+    dbT: dbT, dbC: dbC, dbV: dbV,
+    d1: d1, d2: d2, d: d, dt: dt, dp: dp,
+    As: As, Asp: Asp, AspTotal: AspTotal, AsMin: AsMin, rho: rho,
+    hMin: hMin, sClear: sClear, sClearMin: sClearMin, sCenter: sCenter, sCrackMax: sCrackMax,
+    beta1: beta1, c: c, a: a, et: et, ety: ety, phiM: phiM,
+    Cc_force: Cc_force, Cs_force: Cs_force, T_force: T_force,
+    Mn: Mn, phiMn: phiMn, ratioM: ratioM,
+    Vc: Vc, Vs: Vs, VsMax: VsMax, phiVc: phiVc, phiVs: phiVs, phiVn: phiVn, ratioV: ratioV,
+    Av: Av, AvMin: AvMin, sMax: sMax,
+    items2: items2, items3: items3, items4: items4, allItems: allItems,
+    sumAll: sumAll,
+    allOk: sumAll.nFail === 0
+  };
+}
+
+/* ============================================================================
+   SVG Cross-Section & Strain/Stress Diagrams (Clean Vector for Screen & Print)
+   ============================================================================ */
+function buildCrossSectionSVG(r){
+  const W = 310, H = 290;
+  const maxDim = Math.max(r.b, r.h, 1);
+  const scale = Math.min(150 / r.b, 185 / r.h);
+  const bwPx = Math.max(66, r.b * scale);
+  const bhPx = Math.max(90, r.h * scale);
+  const x0 = Math.round((W - bwPx) / 2) - 10;
+  const y0 = Math.round((H - bhPx) / 2) - 4;
+
+  const isNeg = r.sign === 'neg';
+  const covPx = Math.max(7, Math.min(20, (r.cov / r.h) * bhPx));
+  const aPx   = Math.min(bhPx, (r.a / r.h) * bhPx);
+  const cPx   = Math.min(bhPx, (r.c / r.h) * bhPx);
+
+  const compTop = !isNeg; // positive moment -> compression at top
+  const yBlock = compTop ? y0 : (y0 + bhPx - aPx);
+  const yNA    = compTop ? (y0 + cPx) : (y0 + bhPx - cPx);
+
+  const yT1 = compTop ? (y0 + (r.d1 / r.h) * bhPx) : (y0 + bhPx - (r.d1 / r.h) * bhPx);
+  const yT2 = compTop ? (y0 + (r.d2 / r.h) * bhPx) : (y0 + bhPx - (r.d2 / r.h) * bhPx);
+  const yC  = compTop ? (y0 + (r.dp / r.h) * bhPx) : (y0 + bhPx - (r.dp / r.h) * bhPx);
+
+  const rBarT = Math.max(3.6, Math.min(7.5, (r.dbT / r.b) * bwPx * 0.55));
+  const rBarC = Math.max(3.0, Math.min(6.2, (r.dbC / r.b) * bwPx * 0.55));
+
+  function drawRow(n, yPos, rad, color){
+    if (n <= 0) return '';
+    const left = x0 + covPx + rad + 2;
+    const right = x0 + bwPx - covPx - rad - 2;
+    let out = '';
+    for (let i = 0; i < n; i++){
+      const cx = n === 1 ? (x0 + bwPx / 2) : (left + (right - left) * (i / (n - 1)));
+      out += '<circle cx="' + cx.toFixed(1) + '" cy="' + yPos.toFixed(1) + '" r="' + rad.toFixed(1) + '" fill="' + color + '" stroke="#ffffff" stroke-width="0.9"/>';
+    }
+    return out;
+  }
+
+  // Internal stirrup legs if legs > 2
+  let extraLegs = '';
+  if (r.legs === 3){
+    const xm = x0 + bwPx / 2;
+    extraLegs = '<line x1="' + xm.toFixed(1) + '" y1="' + (y0 + covPx) + '" x2="' + xm.toFixed(1) + '" y2="' + (y0 + bhPx - covPx) + '" stroke="#2563eb" stroke-width="1.6" stroke-dasharray="3,2"/>';
+  } else if (r.legs >= 4){
+    const x1 = x0 + covPx + (bwPx - 2 * covPx) * 0.33;
+    const x2 = x0 + covPx + (bwPx - 2 * covPx) * 0.67;
+    extraLegs = '<rect x="' + x1.toFixed(1) + '" y="' + (y0 + covPx) + '" width="' + (x2 - x1).toFixed(1) + '" height="' + (bhPx - 2 * covPx) + '" rx="3" fill="none" stroke="#2563eb" stroke-width="1.5"/>';
+  }
+
+  const dLen = r.isSI ? 0 : 1;
+  return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="รูปหน้าตัดคานคอนกรีตเสริมเหล็ก">' +
+    '<rect x="' + x0 + '" y="' + y0 + '" width="' + bwPx + '" height="' + bhPx + '" fill="#f8fafc" stroke="#1e293b" stroke-width="2"/>' +
+    '<rect x="' + x0 + '" y="' + yBlock.toFixed(1) + '" width="' + bwPx + '" height="' + Math.max(2, aPx).toFixed(1) + '" fill="rgba(29,78,216,0.14)"/>' +
+    '<line x1="' + (x0 - 8) + '" y1="' + yNA.toFixed(1) + '" x2="' + (x0 + bwPx + 8) + '" y2="' + yNA.toFixed(1) + '" stroke="#dc2626" stroke-width="1.2" stroke-dasharray="4,3"/>' +
+    '<text x="' + (x0 - 10) + '" y="' + (yNA + 3).toFixed(1) + '" text-anchor="end" font-size="10" fill="#dc2626" font-weight="700">N.A.</text>' +
+    '<rect x="' + (x0 + covPx) + '" y="' + (y0 + covPx) + '" width="' + (bwPx - 2 * covPx) + '" height="' + (bhPx - 2 * covPx) + '" rx="4" fill="none" stroke="#2563eb" stroke-width="1.8"/>' +
+    extraLegs +
+    drawRow(r.nc, yC, rBarC, '#475569') +
+    drawRow(r.nt1, yT1, rBarT, '#b91c1c') +
+    drawRow(r.nt2, yT2, rBarT, '#dc2626') +
+    // Dimension bw
+    '<line x1="' + x0 + '" y1="' + (y0 + bhPx + 16) + '" x2="' + (x0 + bwPx) + '" y2="' + (y0 + bhPx + 16) + '" stroke="#475569" stroke-width="1.1"/>' +
+    '<line x1="' + x0 + '" y1="' + (y0 + bhPx + 11) + '" x2="' + x0 + '" y2="' + (y0 + bhPx + 21) + '" stroke="#475569" stroke-width="1.1"/>' +
+    '<line x1="' + (x0 + bwPx) + '" y1="' + (y0 + bhPx + 11) + '" x2="' + (x0 + bwPx) + '" y2="' + (y0 + bhPx + 21) + '" stroke="#475569" stroke-width="1.1"/>' +
+    '<text x="' + (x0 + bwPx / 2) + '" y="' + (y0 + bhPx + 30) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">bw = ' + CK.fmt(r.b, dLen) + ' ' + r.u.len + '</text>' +
+    // Dimension h
+    '<line x1="' + (x0 + bwPx + 18) + '" y1="' + y0 + '" x2="' + (x0 + bwPx + 18) + '" y2="' + (y0 + bhPx) + '" stroke="#475569" stroke-width="1.1"/>' +
+    '<line x1="' + (x0 + bwPx + 13) + '" y1="' + y0 + '" x2="' + (x0 + bwPx + 23) + '" y2="' + y0 + '" stroke="#475569" stroke-width="1.1"/>' +
+    '<line x1="' + (x0 + bwPx + 13) + '" y1="' + (y0 + bhPx) + '" x2="' + (x0 + bwPx + 23) + '" y2="' + (y0 + bhPx) + '" stroke="#475569" stroke-width="1.1"/>' +
+    '<text x="' + (x0 + bwPx + 25) + '" y="' + (y0 + bhPx / 2 + 4) + '" font-size="11" font-weight="700" fill="#1e293b">h=' + CK.fmt(r.h, dLen) + '</text>' +
+    // Callouts top
+    '<text x="' + (W / 2) + '" y="17" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">' +
+      'ดึง: ' + r.ntTotal + '-' + r.barT + (r.nt2 > 0 ? ' (' + r.nt1 + '+' + r.nt2 + ')' : '') + ' · ปลอก ' + r.barV + ' (' + r.legs + ' ขา) @ ' + CK.fmt(r.s, dLen) + ' ' + r.u.len +
+    '</text>' +
+  '</svg>';
+}
+
+function buildStrainStressSVG(r){
+  const W = 330, H = 290;
+  const topY = 38, botY = 236, bh = botY - topY;
+  const isNeg = r.sign === 'neg';
+  const cRatio = Math.max(0.08, Math.min(0.85, r.c / r.h));
+  const aRatio = Math.max(0.06, Math.min(0.80, r.a / r.h));
+  const dRatio = Math.max(0.65, Math.min(0.93, r.d / r.h));
+
+  const yComp = isNeg ? botY : topY;
+  const dir   = isNeg ? -1 : 1;
+  const yNA   = yComp + dir * cRatio * bh;
+  const yTens = yComp + dir * dRatio * bh;
+  const yBlkEnd = yComp + dir * aRatio * bh;
+  const blkTop = Math.min(yComp, yBlkEnd);
+  const blkH   = Math.abs(yBlkEnd - yComp);
+
+  // Strain diagram at xAxis1 = 76
+  const x1 = 76;
+  const ecuW = 34;
+  const etW  = Math.min(58, Math.max(18, (r.et / 0.003) * ecuW));
+
+  // Internal forces diagram at xAxis2 = 185
+  const x2 = 185;
+  const blkW = 42;
+  const yCc = blkTop + blkH / 2;
+
+  return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="แผนภาพความเครียดและหน่วยแรงภายในหน้าตัด">' +
+    '<text x="76" y="18" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">ความเครียด (ε)</text>' +
+    '<text x="225" y="18" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">แรงภายใน (Whitney)</text>' +
+    // Strain vertical reference
+    '<line x1="' + x1 + '" y1="' + topY + '" x2="' + x1 + '" y2="' + botY + '" stroke="#334155" stroke-width="1.5"/>' +
+    '<polygon points="' + x1 + ',' + yComp + ' ' + (x1 - ecuW) + ',' + yComp + ' ' + x1 + ',' + yNA.toFixed(1) + '" fill="rgba(29,78,216,0.16)" stroke="#1d4ed8" stroke-width="1.4"/>' +
+    '<polygon points="' + x1 + ',' + yNA.toFixed(1) + ' ' + (x1 + etW).toFixed(1) + ',' + yTens.toFixed(1) + ' ' + x1 + ',' + yTens.toFixed(1) + '" fill="rgba(185,28,28,0.14)" stroke="#b91c1c" stroke-width="1.4"/>' +
+    '<text x="' + (x1 - ecuW - 3) + '" y="' + (yComp + (isNeg ? -4 : 11)) + '" text-anchor="end" font-size="9.5" font-weight="700" fill="#1d4ed8">0.003</text>' +
+    '<text x="' + (x1 + etW + 3).toFixed(1) + '" y="' + (yTens + 3).toFixed(1) + '" font-size="9.5" font-weight="700" fill="#b91c1c">εt=' + CK.fmt(r.et, 4) + '</text>' +
+    '<text x="' + (x1 + 5) + '" y="' + (yNA + 3).toFixed(1) + '" font-size="9.5" fill="#dc2626" font-weight="700">c=' + CK.fmt(r.c, r.isSI ? 0 : 1) + '</text>' +
+
+    // Stress block & Forces
+    '<line x1="' + x2 + '" y1="' + topY + '" x2="' + x2 + '" y2="' + botY + '" stroke="#334155" stroke-width="1.5"/>' +
+    '<rect x="' + x2 + '" y="' + blkTop.toFixed(1) + '" width="' + blkW + '" height="' + Math.max(4, blkH).toFixed(1) + '" fill="rgba(29,78,216,0.18)" stroke="#1d4ed8" stroke-width="1.4"/>' +
+    '<text x="' + (x2 + blkW / 2) + '" y="' + (blkTop + blkH / 2 + 3).toFixed(1) + '" text-anchor="middle" font-size="9" font-weight="700" fill="#1e3a8a">0.85f\'c</text>' +
+    // Compression arrow Cc
+    '<line x1="' + (x2 + blkW + 26) + '" y1="' + yCc.toFixed(1) + '" x2="' + (x2 + blkW + 3) + '" y2="' + yCc.toFixed(1) + '" stroke="#1d4ed8" stroke-width="2"/>' +
+    '<polygon points="' + (x2 + blkW + 2) + ',' + yCc.toFixed(1) + ' ' + (x2 + blkW + 8) + ',' + (yCc - 3.5).toFixed(1) + ' ' + (x2 + blkW + 8) + ',' + (yCc + 3.5).toFixed(1) + '" fill="#1d4ed8"/>' +
+    '<text x="' + (x2 + blkW + 28) + '" y="' + (yCc + 3.5).toFixed(1) + '" font-size="9.5" font-weight="700" fill="#1d4ed8">Cc=' + CK.fmt(r.Cc_force, 1) + '</text>' +
+    // Tension arrow T
+    '<line x1="' + x2 + '" y1="' + yTens.toFixed(1) + '" x2="' + (x2 + 44) + '" y2="' + yTens.toFixed(1) + '" stroke="#b91c1c" stroke-width="2"/>' +
+    '<polygon points="' + (x2 + 46) + ',' + yTens.toFixed(1) + ' ' + (x2 + 39) + ',' + (yTens - 3.5).toFixed(1) + ' ' + (x2 + 39) + ',' + (yTens + 3.5).toFixed(1) + '" fill="#b91c1c"/>' +
+    '<text x="' + (x2 + 49) + '" y="' + (yTens + 3.5).toFixed(1) + '" font-size="9.5" font-weight="700" fill="#b91c1c">T=' + CK.fmt(r.T_force, 1) + '</text>' +
+
+    '<text x="' + (W / 2) + '" y="268" text-anchor="middle" font-size="10.5" font-weight="700" fill="#334155">φMn = ' + CK.fmt(r.phiMn, 2) + ' ' + r.u.mom + ' · φVn = ' + CK.fmt(r.phiVn, 2) + ' ' + r.u.force + '</text>' +
+  '</svg>';
+}
+
+/* ============================================================================
+   Help Popover Dictionary (ⓘ)
+   ============================================================================ */
+const HELP_MAP = {
+  fc:     { title: 'กำลังอัดประลัยคอนกรีต (f\'c)', desc: 'กำลังอัดประลัยของแท่งตัวอย่างคอนกรีตทรงกระบอกมาตรฐานที่อายุ 28 วัน (Cylinder Strength)', rec: 'งานอาคารทั่วไปใช้ 210–280 ksc (21–28 MPa) ห้ามใส่กำลังลูกบาศก์ (Cube) โดยไม่แปลงค่า', std: 'ACI 318-25 Table 19.2.1.1' },
+  fy:     { title: 'กำลังครากเหล็กเสริมหลัก (fy)', desc: 'หน่วยแรงครากต่ำสุดของเหล็กข้ออ้อยรับแรงดึงและรับแรงอัดตามแนวแกนคาน', rec: 'SD40 = 4,000 ksc (390–400 MPa), SD50 = 5,000 ksc (490–500 MPa)', std: 'มอก. 24 / ACI 318-25 §20.2' },
+  fyt:    { title: 'กำลังครากเหล็กปลอก (fyt)', desc: 'หน่วยแรงครากของเหล็กปลอกรับแรงเฉือน ระบบจำกัดค่าสูงสุดในการคำนวณแรงเฉือนไม่เกิน 4,200 ksc (420 MPa) ตามมาตรฐาน', rec: 'เหล็กกลม SR24 = 2,400 ksc (235–240 MPa), เหล็กข้ออ้อย SD40 = 4,000 ksc', std: 'ACI 318-25 Table 20.2.2.4(a)' },
+  bw:     { title: 'ความกว้างคาน (bw)', desc: 'ความกว้างของเอวคานคอนกรีตเสริมเหล็กที่รับแรงเฉือนและจัดเรียงเหล็กเสริม', rec: 'คานอาคารพักอาศัยทั่วไป 20–25 ซม., อาคารพาณิชย์/ช่วงยาว 25–40 ซม.', std: 'ACI 318-25 §9.3' },
+  h:      { title: 'ความลึกคานทั้งหมด (h)', desc: 'ความลึกตั้งแต่ผิวบนสุดถึงผิวล่างสุดของคานคอนกรีต', rec: 'ประมาณ L/12 ถึง L/10 สำหรับคานทั่วไป และตรวจสอบเทียบเกณฑ์ขั้นต่ำตาราง 9.3.1.1', std: 'ACI 318-25 Table 9.3.1.1' },
+  cov:    { title: 'ระยะหุ้มคอนกรีตสุทธิ (Concrete Cover)', desc: 'ระยะคอนกรีตหุ้มวัดจากผิวนอกคานถึงผิวนอกของเหล็กปลอก', rec: 'คานภายในอาคารไม่สัมผัสแดดฝน ≥ 3.0–4.0 ซม. (ตาม ACI §20.5.1.3.1 กำหนด 38 มม. / 4.0 ซม.)', std: 'ACI 318-25 Table 20.5.1.3.1' },
+  L:      { title: 'ความยาวช่วงคาน (Span L)', desc: 'ระยะช่วงคานศูนย์ถึงศูนย์เสา ใช้ตรวจสอบความลึกขั้นต่ำเพื่อควบคุมการแอ่นตัว', rec: 'ระบุหน่วยเป็นเมตร (ม.) เช่น 4.00, 5.00, 6.00 ม.', std: 'ACI 318-25 Table 9.3.1.1' },
+  sup:    { title: 'สภาพความต่อเนื่องของช่วงคาน', desc: 'สภาพจุดรองรับปลายคานทั้งสองด้านเพื่อกำหนดตัวหารความลึกขั้นต่ำ (L/16, L/18.5, L/21, L/8)', rec: 'เลือกตามสภาพโครงสร้างจริง หากความลึกน้อยกว่า h_min ต้องคำนวณการแอ่นตัวละเอียดเพิ่มเติม', std: 'ACI 318-25 Table 9.3.1.1' },
+  sign:   { title: 'ทิศทางโมเมนต์ดัด', desc: 'โมเมนต์บวก (กลางช่วงคาน) ทำให้ผิวล่างรับแรงดึง โมเมนต์ลบ (หัวเสา/คานยื่น) ทำให้ผิวบนรับแรงดึง', rec: 'สามารถบันทึกแยกชื่อชิ้นงาน เช่น B1-กลางคาน และ B1-หัวเสา ได้ผ่านปุ่ม 🏷 ด้านบน', std: 'ACI 318-25 §9.5' },
+  Mu:     { title: 'โมเมนต์ดัดประลัย (Mu)', desc: 'โมเมนต์ดัดสูงสุดที่คูณตัวคูณน้ำหนักบรรทุกประลัยแล้ว (เช่น 1.2DL + 1.6LL หรือ 1.4DL + 1.7LL)', rec: 'ต้องไม่เกินกำลังออกแบบ φMn ของหน้าตัด', std: 'ACI 318-25 §5.3 & §9.5.1' },
+  Vu:     { title: 'แรงเฉือนประลัย (Vu)', desc: 'แรงเฉือนประลัยที่หน้าตัดวิกฤต (ปกติวัดห่างจากขอบเสาออกไปเท่ากับ d เมื่อไม่มีแรงกระทำเป็นจุดใกล้เสา)', rec: 'ต้องไม่เกิน φVn = 0.75·(Vc + Vs)', std: 'ACI 318-25 §9.4.3.2 & §22.5' },
+  barT:   { title: 'ขนาดเหล็กรับแรงดึง', desc: 'ขนาดเหล็กข้ออ้อยฝั่งรับแรงดึง คำนวณพื้นที่หน้าตัดจาก π·d²/4 ตามมาตรฐาน มอก. 24', rec: 'นิยมใช้ DB12, DB16, DB20, DB25', std: 'มอก. 24-2559' },
+  nt1:    { title: 'จำนวนเหล็กดึง ชั้นที่ 1 (ริมนอก)', desc: 'จำนวนเส้นเหล็กดึงในแถวริมสุด ต้องมีอย่างน้อย 2 เส้น และมีช่องว่างสุทธิเทคอนกรีตผ่านได้', rec: 'ตรวจสอบระยะห่างสุทธิ s_clear ≥ max(2.5 ซม., db)', std: 'ACI 318-25 §25.2.1' },
+  nt2:    { title: 'จำนวนเหล็กดึง ชั้นที่ 2 (แถวใน)', desc: 'หากชั้นที่ 1 เรียงเต็มความกว้างคานแล้ว ให้วางซ้อนในชั้นที่ 2 เหนือเหล็กชั้นแรกโดยคั่นด้วยเหล็กท่อนสั้น ≥ 2.5 ซม.', rec: 'ใส่ 0 หากวางชั้นเดียว ระบบคำนวณศูนย์ถ่วงรวม d และระยะริมสุด dt แยกกันตาม ACI', std: 'ACI 318-25 §25.2.2' },
+  barC:   { title: 'ขนาดเหล็กฝั่งรับแรงอัด', desc: 'ขนาดเหล็กยืนฝั่งรับแรงอัด (เหล็กบนช่วงกลางคาน หรือเหล็กล่างบริเวณหัวเสา)', rec: 'อย่างน้อย 2 เส้นเพื่อผูกยึดมุมเหล็กปลอก', std: 'ACI 318-25 §22.2' },
+  nc:     { title: 'จำนวนเหล็กฝั่งรับแรงอัด', desc: 'จำนวนเส้นเหล็กฝั่งรับแรงอัด (ขั้นต่ำ 2 เส้นที่มุมปลอก)', rec: 'ช่วยเพิ่มความเหนียวและลดการแอ่นตัวระยะยาวจากคืบ (Creep)', std: 'ACI 318-25 §24.2.4' },
+  doubly: { title: 'การคิดกำลังเหล็กรับแรงอัดร่วมด้วย', desc: 'เลือก "คิดร่วมรับอัด" เพื่อคำนวณสมดุลแรงแบบคานเสริมเหล็กคู่ (Doubly-Reinforced) โดยตรวจการครากของเหล็กอัดจริง หรือเลือก "เป็นเหล็กหิ้วปลอก" เพื่อคิดเฉพาะเหล็กดึง', rec: 'หากคิดร่วมรับอัด ต้องจัดเหล็กปลอกโอบรัดเหล็กรับแรงอัดตามข้อกำหนด §9.7.6.4', std: 'ACI 318-25 §9.7.6.4' },
+  barV:   { title: 'ขนาดเหล็กปลอก (Stirrup)', desc: 'ขนาดเหล็กปลอกรับแรงเฉือนรอบหน้าตัดคาน', rec: 'นิยมใช้ RB6, RB9 (SR24) หรือ DB10, DB12 (SD40 สำหรับคานรับแรงเฉือนสูง)', std: 'ACI 318-25 §25.7.1' },
+  legs:   { title: 'จำนวนขาเหล็กปลอก', desc: 'จำนวนขาแนวตั้งของเหล็กปลอกที่ตัดผ่านระนาบรอยร้าวเฉือน (ปลอกเดี่ยว = 2 ขา, ปลอกคู่ = 4 ขา)', rec: 'คานกว้าง ≥ 35–40 ซม. นิยมใช้ปลอก 3–4 ขา', std: 'ACI 318-25 §9.7.6.2' },
+  s:      { title: 'ระยะเรียงเหล็กปลอก (s)', desc: 'ระยะห่างศูนย์ถึงศูนย์ของเหล็กปลอกตามความยาวคาน', rec: 'ต้องไม่เกิน min(d/2, 60 ซม.) หรือ min(d/4, 30 ซม.) เมื่อแรงเฉือนสูง', std: 'ACI 318-25 Table 9.7.6.2.2' },
+  proj:   { title: 'ชื่อโครงการ', desc: 'ระบุชื่อโครงการหรืออาคารเพื่อแสดงบนหัวรายงาน A4', rec: 'เว้นว่างได้หากต้องการเขียนด้วยมือภายหลัง' },
+  by:     { title: 'วิศวกรผู้คำนวณ', desc: 'ระบุชื่อวิศวกรผู้จัดทำรายการคำนวณนี้ (ระบบจะไม่ใส่ชื่อผู้พัฒนาลงในรายงานของคุณโดยเด็ดขาด)', rec: 'เว้นว่างไว้เป็นเส้นประสำหรับเซ็นชื่อได้' },
+  lic:    { title: 'เลขทะเบียนใบอนุญาต', desc: 'เลขใบอนุญาตประกอบวิชาชีพวิศวกรรมควบคุมของผู้คำนวณ', rec: 'เช่น ภย.XXXXX หรือ วย.XXXX' },
+  date:   { title: 'วันที่คำนวณ', desc: 'วันที่จัดทำรายการคำนวณ แสดงในรูปแบบ พ.ศ. บนรายงาน PDF', rec: 'ค่าเริ่มต้นเป็นวันที่ปัจจุบัน' }
+};
+
+/* ============================================================================
+   UI Binding & A4 Report Generation
+   ============================================================================ */
+function buildSummaryTableHTML(r){
+  const F = CK.fmt;
+  const rows = [
+    { name: 'โมเมนต์ดัดประลัย (Mu vs φMn)', demand: F(r.Mu, 2) + ' ' + r.u.mom, cap: F(r.phiMn, 2) + ' ' + r.u.mom, ratio: r.ratioM, ok: r.phiMn >= r.Mu - 1e-6 && r.et >= 0.004 - 1e-7 },
+    { name: 'แรงเฉือนประลัย (Vu vs φVn)', demand: F(r.Vu, 2) + ' ' + r.u.force, cap: F(r.phiVn, 2) + ' ' + r.u.force, ratio: r.ratioV, ok: r.phiVn >= r.Vu - 1e-6 && r.Vs <= r.VsMax + 1e-6 },
+    { name: 'ปริมาณเหล็กรับแรงดึงขั้นต่ำ (As vs As,min)', demand: 'As,min = ' + F(r.AsMin, r.isSI ? 0 : 2) + ' ' + r.u.area, cap: 'As = ' + F(r.As, r.isSI ? 0 : 2) + ' ' + r.u.area, ratio: r.As > 0 ? (r.AsMin / r.As) : 999, ok: r.As >= r.AsMin - 1e-6 },
+    { name: 'ระยะช่องว่างเทคอนกรีต (s_clear)', demand: '≥ ' + F(r.sClearMin, r.isSI ? 0 : 2) + ' ' + r.u.len, cap: F(r.sClear, r.isSI ? 1 : 2) + ' ' + r.u.len, ratio: r.sClear > 0 ? (r.sClearMin / r.sClear) : 999, ok: r.sClear >= r.sClearMin - 1e-6 },
+    { name: 'ระยะเรียงเหล็กปลอก (s vs s_max)', demand: F(r.s, r.isSI ? 0 : 1) + ' ' + r.u.len, cap: '≤ ' + F(r.sMax, r.isSI ? 0 : 1) + ' ' + r.u.len, ratio: r.sMax > 0 ? (r.s / r.sMax) : 999, ok: !(r.Vu > 0.5 * r.phiVc) || r.s <= r.sMax + 1e-6 }
+  ];
+
+  let html = '<div class="sum-tbl-wrap" style="display:block"><table class="sumtbl"><thead><tr>' +
+    '<th>รายการตรวจสอบหลัก</th><th class="r">ค่าต้องการ / เกณฑ์</th><th class="r">กำลัง / ค่าที่จัดให้</th><th class="r">อัตราส่วน</th><th class="c">ผลตรวจ</th>' +
+  '</tr></thead><tbody>';
+  rows.forEach(function(rw){
+    html += '<tr>' +
+      '<td><b>' + CK.esc(rw.name) + '</b></td>' +
+      '<td class="r">' + CK.esc(rw.demand) + '</td>' +
+      '<td class="r">' + CK.esc(rw.cap) + '</td>' +
+      '<td class="r">' + F(rw.ratio, 2) + '</td>' +
+      '<td class="c">' + CK.badgeHTML(rw.ok ? 'pass' : 'fail', rw.ok ? '✓ ผ่าน' : '✕ ไม่ผ่าน') + '</td>' +
+    '</tr>';
+  });
+  html += '</tbody></table></div>';
+  return html;
+}
+
+function buildReportHTML(state, meta, itemName){
+  const r = compute(state);
+  const F = CK.fmt;
+  const dLen = r.isSI ? 0 : 1;
+  const verdictCls = r.sumAll.nFail > 0 ? 'bad' : (r.sumAll.nWarn > 0 ? 'warn' : 'ok');
+  const verdictTitle = r.sumAll.nFail > 0
+    ? ('✕ หน้าตัดคานไม่ผ่านเกณฑ์ (' + r.sumAll.nFail + ' หัวข้อ)')
+    : (r.sumAll.nWarn > 0 ? '⚠ ผ่านเกณฑ์กำลัง (มีข้อสังเกตควรตรวจเพิ่ม)' : '✓ หน้าตัดคาน คสล. ผ่านเกณฑ์ตามมาตรฐาน ACI 318-25');
+  const verdictSub = 'หน้าตัด ' + F(r.b, dLen) + '×' + F(r.h, dLen) + ' ' + r.u.len +
+    ' · เหล็กดึง ' + r.ntTotal + '-' + r.barT + ' (As = ' + F(r.As, r.isSI ? 0 : 2) + ' ' + r.u.area + ')' +
+    ' · ปลอก ' + r.barV + ' (' + r.legs + ' ขา) @ ' + F(r.s, dLen) + ' ' + r.u.len +
+    ' · Mu/φMn = ' + F(r.ratioM, 2) + ', Vu/φVn = ' + F(r.ratioV, 2);
+
+  return CK.buildPrintDocHeaderHTML({
+      title: 'รายการคำนวณคานคอนกรีตเสริมเหล็ก (RC Beam)',
+      subtitle: 'วิธีออกแบบตามกำลัง (Strength Design)',
+      standard: 'ACI 318-25',
+      meta: meta,
+      itemName: itemName
+    }) +
+    '<div class="print-sec-title">1. ข้อมูลวัสดุ มิติหน้าตัด และแรงประลัย</div>' +
+    '<table class="ptbl"><tbody>' +
+      '<tr><th>คอนกรีต f\'c</th><td>' + F(r.fc, r.isSI ? 1 : 0) + ' ' + r.u.stress + '</td><th>เหล็กยืน fy / ปลอก fyt</th><td>' + F(r.fy, 0) + ' / ' + F(r.fyt, 0) + ' ' + r.u.stress + '</td></tr>' +
+      '<tr><th>ขนาดหน้าตัด bw × h</th><td>' + F(r.b, dLen) + ' × ' + F(r.h, dLen) + ' ' + r.u.len + ' (หุ้ม ' + F(r.cov, r.isSI ? 0 : 2) + ' ' + r.u.len + ')</td><th>ความยาวช่วง L</th><td>' + F(r.L_m, 2) + ' ม. (' + CK.esc(r.spInfo.label) + ')</td></tr>' +
+      '<tr><th>เหล็กรับแรงดึง (' + (r.sign === 'neg' ? 'เหล็กบน' : 'เหล็กล่าง') + ')</th><td>' + r.ntTotal + '-' + r.barT + (r.nt2 > 0 ? ' (ชั้นนอก ' + r.nt1 + ' + ชั้นใน ' + r.nt2 + ')' : '') + ' · As = ' + F(r.As, r.isSI ? 0 : 2) + ' ' + r.u.area + '</td><th>เหล็กฝั่งรับอัด / ปลอก</th><td>' + r.nc + '-' + r.barC + (r.useDoubly ? ' (คิดรับอัด)' : ' (เหล็กหิ้วปลอก)') + ' · ปลอก ' + r.barV + ' (' + r.legs + ' ขา) @ ' + F(r.s, dLen) + ' ' + r.u.len + '</td></tr>' +
+      '<tr><th>โมเมนต์ดัดประลัย Mu</th><td><b>' + F(r.Mu, 2) + ' ' + r.u.mom + '</b> (' + (r.sign === 'neg' ? 'โมเมนต์ลบ' : 'โมเมนต์บวก') + ')</td><th>แรงเฉือนประลัย Vu</th><td><b>' + F(r.Vu, 2) + ' ' + r.u.force + '</b></td></tr>' +
+    '</tbody></table>' +
+    '<div class="print-draw-grid">' +
+      '<div class="print-draw-cell"><h4>รูปหน้าตัดคานและการจัดเหล็กเสริม</h4>' + buildCrossSectionSVG(r) + '</div>' +
+      '<div class="print-draw-cell"><h4>แผนภาพความเครียดและหน่วยแรงภายใน</h4>' + buildStrainStressSVG(r) + '</div>' +
+    '</div>' +
+    CK.buildVerdictHTML(verdictCls, verdictTitle, verdictSub) +
+    '<div class="print-sec-title">2. ตรวจสอบมิติหน้าตัด ความลึกขั้นต่ำ และระยะเรียงเหล็ก</div>' +
+    CK.buildPrintSingleTableHTML(r.items2) +
+    '<div class="print-sec-title">3. ตรวจสอบกำลังรับโมเมนต์ดัด (Flexural Strength — ACI 318-25 §22.2)</div>' +
+    CK.buildPrintSingleTableHTML(r.items3) +
+    '<div class="print-sec-title">4. ตรวจสอบกำลังรับแรงเฉือนและเหล็กปลอก (Shear Strength — ACI 318-25 §22.5)</div>' +
+    CK.buildPrintSingleTableHTML(r.items4) +
+    CK.buildPrintSignHTML(meta);
+}
+
+// Expose pure engine for automated Node.js tests
+window.BeamCalc = {
+  REBAR_DB: REBAR_DB,
+  SPAN_DIV: SPAN_DIV,
+  defaultState: defaultState,
+  convertStateUnits: convertStateUnits,
+  compute: compute
+};
+
+if (!document.getElementById('appHeader')) return;
+
+const expanded2 = new Set(['2.1', '2.3']);
+const expanded3 = new Set(['3.1', '3.4']);
+const expanded4 = new Set(['4.1', '4.2', '4.5']);
+
+let lastCalc = null;
+
+const tool = CK.initTool({
+  toolId: 'beam',
+  toolTitle: 'รายการคำนวณคาน คสล. (ACI 318-25)',
+  itemLabel: 'คาน',
+  defaults: defaultState,
+  helpMap: HELP_MAP,
+  buildReportHTML: buildReportHTML,
+  onResetOrImport: function(st){
+    syncInputsFromState(st);
+    renderAll();
+  },
+  openDrawingSheet: function(st, openSheet, trig){
+    const r = lastCalc || compute(st);
+    openSheet('แบบหน้าตัดคานและแผนภาพหน่วยแรง',
+      '<div class="draw-grid">' +
+        '<div class="draw-box svg-wrap"><h4>หน้าตัดคาน คสล.</h4>' + buildCrossSectionSVG(r) + '</div>' +
+        '<div class="draw-box svg-wrap"><h4>ความเครียดและแรงภายใน</h4>' + buildStrainStressSVG(r) + '</div>' +
+      '</div>', trig, true);
+  },
+  openSummarySheet: function(st, openSheet, trig){
+    const r = lastCalc || compute(st);
+    const cls = r.sumAll.nFail > 0 ? 'bad' : (r.sumAll.nWarn > 0 ? 'warn' : 'ok');
+    const title = r.sumAll.nFail > 0 ? ('✕ ไม่ผ่าน ' + r.sumAll.nFail + ' รายการ') : '✓ ผ่านเกณฑ์กำลังครบทุกข้อ';
+    openSheet('สรุปผลการตรวจสอบคาน คสล.',
+      CK.buildVerdictHTML(cls, title, 'Mu/φMn = ' + CK.fmt(r.ratioM, 2) + ' · Vu/φVn = ' + CK.fmt(r.ratioV, 2)) +
+      buildSummaryTableHTML(r), trig, true);
+  }
+});
+
+const INPUT_KEYS = ['fc','fy','fyt','b','h','cov','L','sup','Mu','Vu','barT','nt1','nt2','barC','nc','barV','legs','s'];
+
+function syncUnitLabels(unit){
+  const isSI = unit === 'SI';
+  document.getElementById('unitBtnTH').setAttribute('aria-pressed', isSI ? 'false' : 'true');
+  document.getElementById('unitBtnSI').setAttribute('aria-pressed', isSI ? 'true' : 'false');
+  const map = isSI
+    ? { stress: 'MPa', len: 'มม.', force: 'kN', mom: 'kN-m' }
+    : { stress: 'ksc', len: 'ซม.', force: 'ตัน', mom: 'ตัน-ม.' };
+  document.querySelectorAll('[data-u]').forEach(function(el){
+    const k = el.getAttribute('data-u');
+    if (map[k]) el.textContent = map[k];
+  });
+}
+
+function syncInputsFromState(st){
+  syncUnitLabels(st.unit);
+  INPUT_KEYS.forEach(function(k){
+    const el = document.getElementById('in_' + k);
+    if (el && st[k] !== undefined) el.value = st[k];
+  });
+  document.querySelectorAll('.seg-btn[data-seg]').forEach(function(btn){
+    const seg = btn.dataset.seg;
+    btn.setAttribute('aria-pressed', String(st[seg]) === btn.dataset.val ? 'true' : 'false');
+  });
+}
+
+function renderAll(){
+  const st = tool.getState();
+  const r = compute(st);
+  lastCalc = r;
+
+  const dLen = r.isSI ? 0 : 1;
+  document.getElementById('liveSecLabel').textContent =
+    CK.fmt(r.b, dLen) + '×' + CK.fmt(r.h, dLen) + ' ' + r.u.len + ' · ' + r.ntTotal + '-' + r.barT;
+  document.getElementById('svgSecBox').innerHTML = buildCrossSectionSVG(r);
+  document.getElementById('svgStrainBox').innerHTML = buildStrainStressSVG(r);
+
+  CK.renderCheckList('chkSec2', 'badgeSec2', r.items2, null, expanded2);
+  CK.renderCheckList('chkSec3', 'badgeSec3', r.items3, null, expanded3);
+  CK.renderCheckList('chkSec4', 'badgeSec4', r.items4, null, expanded4);
+
+  const cls = r.sumAll.nFail > 0 ? 'bad' : (r.sumAll.nWarn > 0 ? 'warn' : 'ok');
+  const vTitle = r.sumAll.nFail > 0
+    ? ('✕ ไม่ผ่านเกณฑ์การตรวจสอบ (' + r.sumAll.nFail + ' ข้อ)')
+    : (r.sumAll.nWarn > 0 ? '⚠ กำลังผ่านเกณฑ์ (มีข้อสังเกตควรตรวจเพิ่ม)' : '✓ หน้าตัดคาน คสล. ผ่านเกณฑ์ครบทุกรายการ');
+  const vSub = 'โมเมนต์ดัด Mu / φMn = ' + CK.fmt(r.Mu, 2) + ' / ' + CK.fmt(r.phiMn, 2) + ' ' + r.u.mom + ' (' + CK.fmt(r.ratioM * 100, 1) + '%)' +
+    ' · แรงเฉือน Vu / φVn = ' + CK.fmt(r.Vu, 2) + ' / ' + CK.fmt(r.phiVn, 2) + ' ' + r.u.force + ' (' + CK.fmt(r.ratioV * 100, 1) + '%)';
+
+  document.getElementById('verdictBox').innerHTML = CK.buildVerdictHTML(cls, vTitle, vSub);
+  document.getElementById('summaryCard').innerHTML = buildSummaryTableHTML(r);
+  tool.updateHeaderStatus(cls, vTitle);
+}
+
+// Bind inputs
+INPUT_KEYS.forEach(function(k){
+  const el = document.getElementById('in_' + k);
+  if (!el) return;
+  const onChg = function(){
+    const st = tool.getState();
+    st[k] = el.tagName === 'SELECT' && isNaN(Number(el.value)) ? el.value : (el.tagName === 'SELECT' ? Number(el.value) : Number(el.value));
+    if (k === 'sup' || k === 'barT' || k === 'barC' || k === 'barV') st[k] = el.value;
+    tool.saveState();
+    renderAll();
+  };
+  el.addEventListener('input', onChg);
+  el.addEventListener('change', onChg);
+});
+
+document.querySelectorAll('.seg-btn[data-seg]').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    const seg = btn.dataset.seg;
+    const val = btn.dataset.val;
+    const st = tool.getState();
+    st[seg] = val;
+    tool.saveState();
+    syncInputsFromState(st);
+    renderAll();
+  });
+});
+
+document.getElementById('unitBtnTH').addEventListener('click', function(){
+  const next = convertStateUnits(tool.getState(), 'TH');
+  tool.setState(next);
+  syncInputsFromState(next);
+  renderAll();
+});
+document.getElementById('unitBtnSI').addEventListener('click', function(){
+  const next = convertStateUnits(tool.getState(), 'SI');
+  tool.setState(next);
+  syncInputsFromState(next);
+  renderAll();
+});
+
+document.getElementById('btnReset').addEventListener('click', function(){
+  tool.resetAll();
+});
+document.getElementById('btnOpenReportBottom').addEventListener('click', function(e){
+  tool.openReportOverlay(e.currentTarget);
+});
+
+syncInputsFromState(tool.getState());
+renderAll();
+
+})();
+</script>
+</body>
+</html>
