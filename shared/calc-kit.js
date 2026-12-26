@@ -380,7 +380,9 @@ function buildCheckListHTML(items, expandedSet){
     const isOpen = expandedSet ? expandedSet.has(it.key) : false;
     const stCls = it.stateType === 'fail' ? ' is-fail' : (it.stateType === 'warn' ? ' is-warn' : '');
     let bTxt = it.stateLabel;
-    if (!bTxt){
+    if (it.stateType === 'info' && (!bTxt || /^ℹ(\s*ข้อมูล)?$/.test(String(bTxt).trim()))){
+      bTxt = '';
+    } else if (!bTxt){
       if (it.stateType === 'pass') bTxt = '✓ ผ่าน';
       else if (it.stateType === 'fail') bTxt = '✕ ไม่ผ่าน';
       else if (it.stateType === 'warn') bTxt = '⚠ ตรวจเพิ่ม';
